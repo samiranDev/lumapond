@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Luma Pond · Five Worlds</title>
+<link rel="stylesheet" href="pond.css">
+<main>
+ <aside>
+  <img class="hero" src="art/sunlit-hero.png" alt=""><img class="logo" src="art/wordmark-sculpted.png" alt="Luma Pond">
+  <div class="chapter">Sunlit Pond</div>
+  <div class="picker"><button class="icon round" aria-label="Previous level" data-action="prev">&#xf63a;</button>
+   <div><small id="kind"></small><h1 id="title"></h1></div>
+   <button class="icon round" aria-label="Next level" data-action="next">&#xf63b;</button>
+  </div>
+  <p id="detail"></p>
+  <button class="leaf" data-action="demo"><span class="icon">&#xf00a0;</span>Watch combo</button>
+  <div class="shortcuts">
+   <button data-action="levels"><span class="icon">&#xf56d;</span>Levels</button>
+   <button data-action="reset"><span class="icon">&#xf00e9;</span>Restart</button>
+   <button data-action="settings"><span class="icon">&#xf0164;</span>Settings</button>
+  </div>
+ </aside>
+ <div id="frame">
+  <canvas id="pond" width="780" height="1688" aria-label="Marble shooter. Aim with the pointer and release to shoot. Tap the frog to swap. Use arrow keys to aim, Space to shoot, S to swap." tabindex="0"></canvas>
+  <div id="inputs"></div>
+  <div id="slot" hidden></div>
+ </div>
+</main>
+<dialog id="modal"></dialog>
+<div id="live" aria-live="polite"></div>
+<script src="energy.js"></script>
+<script src="course.js"></script>
+<script src="channel.js"></script>
+<script src="banks.js"></script>
+<script src="vortex.js"></script>
+<script src="worlds.js"></script>
+<script src="splash.js"></script>
+<script src="paint.js"></script>
+<script src="play.js"></script>
+</html>

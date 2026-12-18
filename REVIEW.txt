@@ -1,0 +1,38 @@
+LUMA POND   /   FIVE WORLDS   /   GARDEN CHANNEL
+Offline board and motion review  ·  18 December 2026
+
+Open index.html with the art folder beside it. Choose Watch combo to see the first match, fiery return and golden Fever transition. Tap the level medal to change worlds. Level 10 begins with Fever ready.
+
+Luma-Pond-Next.mp4 runs for 24.7 seconds with sound. Level 6 opens with marbles rolling out of the stone tunnel, a normal shot and a five-match cascade. From 6.5 to 12 seconds the video moves the chain faster to show the whole route and the warning. The whirlpool catches the first marble at 12 seconds. The rest of the video visits the other four ponds and shows Surge, Echo and Storm. Gameplay keeps its usual pace.
+
+All five worlds now build a continuous watercourse from a mathematical curve. The marble centers, aim test, stone edges, entrance and exit share the same distance coordinates. Both waves emerge from behind the tunnel lip. Floating Garden places the small waterfall on the side of the channel where it has space to spill into the pond. The route stays intact. The preview reuses one scenery sheet of twelve small props across levels. BANK-PROMPT.txt records its origin.
+
+As the chain enters the last five marble diameters, the lights on the whirlpool turn amber and the rim brightens. On a loss the lead marbles spiral down for 0.82 seconds before Luma offers a retry. Reduced motion skips the moving entrance and plunge. Frenzy still awards treasure. Whirlpool.png shows the approach and Result.png shows the retry screen.
+
+Ordinary matches on all levels now release short colored jets, glints and glass droplets. Reduced motion keeps a soft local glow. Power shots keep their original impact effects. Worlds.png puts all five materials side by side. Routes.jpg shows every level.
+
+Open Pause > Settings > Route finish. Finishes.png shows Garden Channel in the same order as the menu, from left to right.
+
+Carved (default) uses an inset channel with directional lighting and a polished lip.
+Water glass changes the translucency of the floor. Finishes tint the water without covering the carved banks.
+Satin softens reflections and makes the floor more opaque.
+
+Changing finishes leaves the current shot, score and cascade timing intact. The preview shades the channel once when loading the level or switching finishes, then reuses it during play. Marbles cast soft contact shadows. A pulse follows each match along both edges, and the edges turn gold during Fever.
+
+ 1–4    Jade Lagoon       Polished jade and swimming koi
+ 5–8    Floating Garden   Waterfalls, bamboo and the Garden Channel
+ 9–12   Crystal River     Blue crystal and sparkling reflections
+13–16   Sakura Garden     Rose quartz and drifting blossoms
+17–20   Golden Temple     Carved sandstone and firelight
+
+The large marble in the mouth fires first. The smaller one on Luma's back shows what comes next. Both colors stay together as you turn. Tap Luma to exchange ordinary marbles. Drag to aim and release to shoot. Tap a power to hold the board and preview its reach. Tap again to cancel before firing. A launched miss uses a charge. Use the level medal to switch levels and Pause for help, reduced motion, audio, half speed or a blank banner-space test. Keyboard controls are left and right arrows, Space to fire, S to swap and Escape to pause.
+
+Start with the red pair on Garden Channel. Watch the two blue ends light up for 400 ms, then meet, spark and start a cascade. Three matches fill the trial Fever meter. The frog and channel edges fade to gold over 320 ms. An amber halo replaces the three lotus decorations. Reduced motion applies the color change immediately. Fever gives three untimed power shots. The smaller marble previews the following shot even when a power is armed. Try the blue hunt on level 3, ice at 8 and instant Fever at 10. On levels divisible by five the result offers a free Pond Delivery gift for the next round.
+
+The 20 trials use twenty spline profiles across five worlds, with 12 Hybrid, four Think, two Challenge and two no-loss Frenzy rounds. There are two waves per level. A new wave waits for a shot. Hybrid slows while aiming, Think advances between shots, and Challenge runs faster. This review uses a simplified simulation. It resolves one shot and its chain reactions at a time. Levels and rewards are examples. Resizing or changing the banner allowance starts the level over. Closing the preview discards progress.
+
+Checks in desktop Chromium included all 20 opening shots at 360x640, 375x667, 390x844, 412x915, 800x1280 and 844x390. A scripted 390x844 playthrough cleared both waves on every level. Switching through all three finishes during a paused cascade preserved game state. Separate checks covered tap, swap, cancel, drag release, power spending, pause, Fever and reduced motion. Endpoint checks at 390x844, 360x640 and 844x390 covered approach, pause, disabled input during the plunge, retry, Frenzy and the reduced-motion shortcut. The MP4 is encoded at 60 fps. Device performance, touch comfort and player enjoyment still need phone testing.
+
+For a separate geometry check, run node verify-paths.cjs from this folder. It samples 10,000 seeds at 390x844, 390x632 and 610x390. Each size produced 10,000 distinct sampled route signatures and passed the length, clearance, separation and curvature checks. Seeds above 20 use mirrored and smoothly varied profiles. The playable review remains 20 levels. Difficulty, shot access and visual variety still need validation before any campaign expansion.
+
+The new environment atlas is documented in ART-PROMPT.txt. Other artwork and sounds come from the Luma Pond native project and Pondlight review. The dynamic power material is from the earlier Pondlight energy study. Fredoka and Flutter Material Icons are bundled with their licenses in art. No remote requests, billing, ads or analytics. This separate design preview does not modify Android 1.4.1, signing or saves.
