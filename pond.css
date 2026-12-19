@@ -27,7 +27,7 @@ aside p{max-width:295px;min-height:3.9em;font-size:18px;color:#dbf9f3;margin:12p
 .leaf .icon{font-size:33px}
 .shortcuts{margin:26px auto 0;width:80%}
 .shortcuts button{display:grid;gap:4px;font-size:15px;min-width:68px;color:#d6ffef;text-shadow:0 2px #002627}
-#frame{position:relative;box-shadow:0 0 0 2px #fff29e,0 0 0 5px #b87724,0 0 0 7px #48240d,0 22px 52px #00181999;border-radius:30px;overflow:hidden;background:#024551}
+#frame{position:relative;box-shadow:0 0 0 2px #f5fff8,0 0 0 5px #b5e0e7,0 0 0 7px #29617a,0 22px 52px #00181999;border-radius:30px;overflow:hidden;background:#024551}
 canvas{display:block;width:100%;height:auto;touch-action:none;user-select:none}
 #inputs{position:absolute;inset:0;pointer-events:none}
 #inputs button{pointer-events:auto;position:absolute;min-height:0;border-radius:30px}
@@ -89,4 +89,140 @@ dialog:has(.summary){padding:0;overflow-x:hidden}
  .result-scene{border:0;border-right:3px solid #f6b838}
  .result-scene .mascot{height:174px}
 }
+
+
+/* Independent result controls share the illustration's scale and safe space. */
+dialog.celebrate[open]{max-width:none;max-height:none;background:transparent;animation:none;box-shadow:none;overflow:hidden;border:0;padding:0;border-radius:0;outline:0}
+dialog.celebrate::backdrop{background:radial-gradient(ellipse,#0922185c,#00111ce3);backdrop-filter:blur(2px)}
+.stage{position:absolute;top:0;left:0;transform-origin:0 0}
+.stage canvas{position:absolute;inset:0}
+.stage .actor{position:absolute;width:180px;left:118px;top:28px;height:141px;border-radius:55%}
+.stage.flat .actor{left:66px;top:67px;height:189px}
+.stage .actor:disabled{cursor:default}
+.wins{position:absolute;top:477px;width:238px;left:89px}
+.stage:has([data-action="delivery"]) .wins{top:484px}
+.stage.flat .wins{top:315px;left:38px}
+.wins>div{display:flex;justify-content:center;gap:9px;margin-top:9px}
+.wins button{display:inline-grid;place-items:center;position:relative;min-height:var(--tap);height:58px;color:white;border-radius:60px;border:3px solid #fff9d9;font-weight:650;font-size:24px;letter-spacing:.2px;box-shadow:inset 0 2px 2px #ffffc6, inset 0 -4px 2px #01501c88,0 2px 0 1px #96562e,0 5px 6px #56220466;text-shadow:0 2px 1px #005523,0 -1px 1px #3e8501}
+.wins button:before{content:'';position:absolute;inset:3px 11% 58%;border-radius:70px 70px 35% 35%;background:linear-gradient(#ffffffe0,#ffffff0a);pointer-events:none}
+.wins .advance{height:59px;width:223px;background:linear-gradient(#cdff65,#91f41f 12%,#44d90a 45%,#11b807 50%,#019414 82%,#58db0c)}
+.wins .retry,.wins .map{background:linear-gradient(#c6fffd,#62faff 13%,#20d3f1 43%,#09b8e0 49%,#0089c5 84%,#17d8ed);text-shadow:0 2px 1px #005781;font-size:21px}
+.wins .retry{width:111px}
+.wins .map{width:max(58px,var(--tap));font-size:29px;font-weight:normal}
+.stage.flat .wins>div{margin-top:14px}
+
+
+/* Shared material palette. The board supplies the current pond accent. */
+body{--lacquer:linear-gradient(#ffb65a 0%,#ce5d1e 9%,#a3360b 48%,#922a0b 76%,#cc5613 95%,#ffbe61);
+ --fruit:linear-gradient(#d8ff59,#99f924 14%,#48d809 44%,#0eb810 49%,#028917 83%,#74dc07);
+ --pool:linear-gradient(#cefffb,#67f8ff 12%,#1dd7ef 40%,#09bade 48%,#008cc8 84%,#21d9f3);
+ --carved:inset 0 2px 2px #ffffd6, inset 0 -4px 3px #00482673,0 2px 0 1px #894321,0 5px 6px #52230052;
+ --pond-glass:linear-gradient(var(--pond-light),var(--pond-face) 28%,var(--pond-ink) 78%,var(--pond-face))}
+dialog:not(.celebrate){border:6px solid #af4512;background:radial-gradient(ellipse at 48% 45%,#fff9e8 15%,#ffedc9 75%,#ffce84);
+ box-shadow:0 0 0 2px #ffb45e,0 0 0 5px #703011,0 5px 0 5px #54210a,0 16px 36px #001c24bc,inset 0 2px 9px #b2622199,inset 0 0 0 3px #ffeab3;
+ color:#693817;scrollbar-width:thin}
+dialog:not(.celebrate) h2{display:block;margin:0 auto 13px;width:fit-content;max-width:88%;padding:9px 22px 11px;background:var(--lacquer);
+ color:#fff9e8;border-radius:42% 42% 20px 20px / 13px 13px 18px 18px;box-shadow:0 3px 0 #752506,0 6px 6px #90330442,inset 0 0 0 2px #ffb76788;
+ font-size:clamp(22px,6.3vw,27px);text-shadow:0 2px 0 #762407,0 3px 2px #672103}
+dialog:has(.close) h2{margin-left:0;max-width:calc(100% - 30px);padding-inline:13px}
+dialog:not(.celebrate) .close,aside .round{background:var(--pond-glass);border:2px solid #fffbd8;box-shadow:var(--carved);border-radius:50%;color:white;text-shadow:0 2px 1px var(--pond-ink)}
+dialog:not(.celebrate) .close{top:15px;right:9px}
+dialog:not(.celebrate) .menu{gap:10px;margin-bottom:5px}
+dialog:not(.celebrate) .menu button,aside .shortcuts button,.wins .retry,.wins .map,.leaf{
+ background:var(--pool);color:#fffefa;border:3px solid #ffffdf;border-radius:99px;text-shadow:0 2px 1px #00628a;box-shadow:var(--carved);font-weight:625}
+.leaf,.wins .advance{background:var(--fruit);border-color:#ffffe2;text-shadow:0 2px 1px #025607;box-shadow:var(--carved)}
+.wins .map{font-weight:normal}
+aside .shortcuts{width:100%;gap:10px}
+aside .shortcuts button{flex:1;padding:5px;gap:0;font-size:14px;border-radius:19px}
+dialog:not(.celebrate) .setting,dialog:not(.celebrate) .grid button,dialog:not(.celebrate) select{
+ background:linear-gradient(#fffdf3,#ffefc6 45%,#ffdf9e);border:2px solid #fffdf0;box-shadow:0 2px 0 #a66834,inset 0 -2px 4px #eda85e88}
+.setting span,.world .grid button.chosen{color:white;background:var(--pond-glass);text-shadow:0 2px 2px var(--pond-ink)}
+.setting span{min-width:62px;text-align:center;border-radius:26px;padding:5px 7px}
+.setting[aria-pressed=false] span{background:linear-gradient(#b68662,#825134)}
+dialog:not(.celebrate) .grid button.chosen{background:var(--pond-glass);box-shadow:var(--carved)}
+dialog:not(.celebrate) .result-scene{border-color:var(--pond-face)}
+@media(max-width:355px){dialog:not(.celebrate){padding-inline:10px}dialog:not(.celebrate) h2{font-size:20px}.setting{padding-inline:7px}.setting select{max-width:53%}}
+
+
+dialog:not(.celebrate) .setting[aria-pressed]{color:#693817}
+dialog:not(.celebrate):has([data-action="celebrate3"]) .leaf{display:flex;width:min(215px,92%);margin:14px auto}
+
+
+dialog .mix{display:grid;grid-template-columns:auto minmax(0,1fr) 46px;gap:6px;align-items:center}
+.mix input{min-width:0;width:100%;height:42px;margin:0;accent-color:var(--pond-ink)}
+.mix output{font-size:16px;text-align:right;font-variant-numeric:tabular-nums}
+dialog:has(.mix) .setting{margin-block:6px}
+dialog:has(.mix) p{font-size:15px;margin:8px 0 0}
+
+
+/* Pause uses the Victory illustration at one uniform scale. */
+dialog.resting[open]{animation:appear .22s ease-out}
+dialog.resting::backdrop{background:radial-gradient(ellipse,#052f3357,#001d26cb);backdrop-filter:blur(1.6px)}
+.nap canvas{width:320px;left:48px;top:7px;filter:drop-shadow(0 5px 6px #002d2c66)}
+.pauseFrame{position:absolute;width:400px;height:502px;left:8px;top:141px;background:url(art/victory-frame.png) center top/100% auto no-repeat;color:#75360e;filter:drop-shadow(0 7px 7px #0020296b)}
+.pauseFrame h2{position:absolute;inset:39px 0 auto;font-size:49px;color:#fffde5;font-weight:650;text-shadow:0 1px #9f320c,0 2px #923207,0 4px #802708,0 6px 3px #76200a85}
+.pauseFrame h2:has(svg){top:22px;height:90px}
+.pauseFrame h2 svg{width:100%;height:90px;overflow:visible}
+.pauseFrame h2 text{fill:#fffde5;font:650 49px Fredoka;paint-order:stroke;stroke:#9f320c;stroke-width:.8px}
+.restBadge{position:absolute;left:122px;top:104px;width:156px;padding:4px 0;font-size:23px;font-weight:620;color:#ffffef;border-radius:30px;text-shadow:0 2px 1px var(--pond-ink);background:var(--pond-glass);box-shadow:inset 0 1px #fffabc,0 2px var(--pond-ink),0 4px #fff8d1}
+.restName,.restStats{position:absolute;width:100%;top:151px;font-weight:630;font-size:30px;text-shadow:0 2px #fff8dd}
+.restStats{top:192px;font:520 20px Fredoka;color:#935125}
+.restStats span{font-size:18px;color:#ce8443;padding:0 4px}
+.pauseFrame .wins{top:226px;left:67px;width:266px}
+.pauseFrame .wins .advance{width:252px;height:67px;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:31px}
+.pauseFrame .advance .icon{font-size:43px;margin-left:-14px}
+.restOptions{position:absolute;top:306px;left:50px;width:300px;display:flex;justify-content:space-between}
+.pondChoice{width:92px;display:flex;align-items:center;flex-direction:column;gap:6px;font-size:18px;font-weight:600;line-height:1.05;text-shadow:0 2px 2px #fffde7}
+.pondChoice .icon,.restClose{border-radius:50%;width:var(--tap);height:var(--tap);font-size:35px;background:var(--pool);color:#fffefa;text-shadow:0 2px 1px #005677;border:3px solid #fffde4;box-shadow:var(--carved)}
+.restClose{position:absolute;top:10px;right:11px;font-size:30px;background:var(--pond-glass);text-shadow:0 2px 1px var(--pond-ink)}
+.restHelp{position:absolute;left:117px;top:405px;width:166px;min-height:var(--tap);font-size:20px;font-weight:590;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#c98944}
+.nap.flat .pauseFrame{top:4px;left:323px}
+.nap.flat canvas{left:2px;top:96px}
+.nap.flat .wins{left:-296px;top:280px}
+.nap.flat .restName{top:168px;font-size:32px}
+.nap.flat .restStats{top:218px;font-size:23px}
+.nap.flat .restOptions{top:279px}
+.nap.flat .restHelp{top:398px}
+.nap button:focus-visible{outline:3px solid var(--pond-ink);outline-offset:3px}
+.nap button:focus:not(:focus-visible){outline:none}
+body.still dialog.resting[open]{animation:none}
+
+/* The desktop page is a review surround. Popups belong to the game screen. */
+#screen-shade{position:absolute;left:0;top:0;width:100%;z-index:5;pointer-events:none;
+ background:radial-gradient(ellipse,#052f3357,#001d26cb);backdrop-filter:blur(1.6px)}
+#screen-shade[hidden]{display:none}
+#modal{position:fixed;inset:auto;margin:0;translate:-50% -50%;
+ width:min(368px,calc(var(--screen-width) - 24px));
+ max-width:calc(var(--screen-width) - 12px);max-height:calc(var(--screen-height) - 28px);
+ overscroll-behavior:contain}
+#modal::backdrop{background:transparent;backdrop-filter:none}
+#modal.celebrate{max-width:calc(var(--screen-width) - 2px);max-height:calc(var(--screen-height) - 2px)}
+#modal:not(.celebrate):has(.summary){display:block}
+#modal:not(.celebrate) .result-scene{border-right:0;border-bottom:4px solid #f6b838}
+#modal.screen-landscape:not(.celebrate):has(.summary){width:min(570px,calc(var(--screen-width) - 24px));display:grid;grid-template-columns:39% 61%}
+#modal.screen-landscape .result-scene{border-bottom:0;border-right:3px solid #f6b838}
+/* Rotation keeps the frozen board intact. An unusually narrow letterbox uses
+   a scrolling card with readable controls rather than overlapping buttons. */
+#modal.tiny-screen.celebrate{width:calc(var(--screen-width) - 12px)!important;height:auto!important;
+ max-height:calc(var(--screen-height) - 16px);overflow-y:auto;padding:8px;border:3px solid #ad501e;
+ border-radius:18px;background:linear-gradient(#fff9e6,#ffe6ae);box-shadow:inset 0 0 0 2px #fff6d1}
+#modal.tiny-screen .stage{position:relative;width:100%!important;height:auto!important;transform:none!important;--tap:48px!important}
+#modal.tiny-screen .stage canvas{position:relative;inset:auto;width:100%;height:auto;filter:none}
+#modal.tiny-screen .pauseFrame{position:relative;inset:auto;width:100%;height:auto;background:none;filter:none}
+#modal.tiny-screen .pauseFrame h2{position:static;font-size:23px;text-align:left;margin:2px 0 15px;color:#853e15;text-shadow:0 1px #fff}
+#modal.tiny-screen .pauseFrame h2:has(svg){height:auto}
+#modal.tiny-screen .pauseFrame h2 svg{display:none}
+#modal.tiny-screen .pauseFrame h2:has(svg)::after{content:'Paused'}
+#modal.tiny-screen .restBadge,#modal.tiny-screen .restName,#modal.tiny-screen .restStats{position:static;width:100%;font-size:16px;margin:8px 0}
+#modal.tiny-screen .restStats{font-size:13px}
+#modal.tiny-screen .restClose{top:-4px;right:-3px;width:48px;height:48px;font-size:25px}
+#modal.tiny-screen .wins,#modal.tiny-screen .pauseFrame .wins{position:static;width:100%;margin:12px 0}
+#modal.tiny-screen .wins .advance{width:100%;min-height:48px;height:48px;font-size:17px}
+#modal.tiny-screen .wins>div{flex-wrap:wrap}
+#modal.tiny-screen .advance .icon{font-size:26px;margin:0}
+#modal.tiny-screen .restOptions{position:static;width:100%;display:grid;gap:8px}
+#modal.tiny-screen .pondChoice{width:100%;min-height:48px;flex-direction:row;gap:8px;font-size:16px}
+#modal.tiny-screen .pondChoice .icon{width:48px;height:48px;font-size:26px;flex-shrink:0}
+#modal.tiny-screen .restHelp{position:static;width:100%;min-height:48px;margin-top:8px;font-size:16px}
+#modal.tiny-screen .actor{display:none}
 

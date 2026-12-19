@@ -1,0 +1,48 @@
+LUMA POND / SUNLIT PARADISE GAMEPLAY FINISH / 19 DECEMBER 2026
+
+SCENERY PASS SUPERSEDED: the user rejected the extra clusters as excessive
+and inconsistent with the themes. See CALM-SCENE-NOTES.txt for the current pass.
+
+Resumed session 01a28d3c-8f1b-73d2-b85b-bf46ded9af34 after its usage-limit stop.
+Continues the user's "fix now" request for the main gameplay presentation.
+
+Open index.html for the interactive offline review. The latest visual exports
+use Paradise-* filenames; the older Board.png/Worlds.png and earlier videos
+document previous review passes. Victory.html and Pause.html remain available.
+
+The main board now shares chestnut wood, warm ivory, sculpted green controls,
+bright world-colored counters and glass power sockets with the popup direction.
+The five worlds retain their own stone/channel and scenery colors. The original
+glass marbles, overhead Luma, entrance and deep whirlpool stay recognizable.
+New independently scaled lily, lotus, rocks/leaves and waterfall sprites add
+detail without stretching a composed image. PARADISE-ART.txt records the exact
+original image-generation prompt. All four new sprites share art/paradise.png.
+
+Scenery is prepared once per board. Placement uses a separate deterministic
+random stream, rejects footprints near the course, shooter and HUD, and keeps
+the opening aim corridor clear. The moving water/channel are calmer; decoration
+stops while aiming or with reduced motion. Pause freezes the board. Banner
+tests reserve a separate space below it. No SDK, remote request or permission
+was added.
+
+Desktop Chromium checks passed all twenty opening matches at nine viewports:
+320x568, 360x640, 375x667, 390x844, 412x915, 800x1280, 844x390, 640x360 and
+1280x780. Checks covered 48px control bounds, route/shooter/opening-corridor
+clearance, tap swap, power arm/cancel and launch spending, material changes
+without simulation changes, 400ms anticipation, five-match cascade/Fever,
+pause/settings/resume, reduced motion, quiet aiming, Victory and separate
+50/90/150px banner reservations. These are desktop checks, not phone results.
+
+Paradise-Gameplay-20261219.mp4 is a silent twelve-second design capture encoded
+at 60 fps: an ordinary shot, anticipation, fiery return and cascades, followed
+by the other four worlds and power impacts. It uses scripted play in the real
+preview; it does not demonstrate Android frame pacing. The interactive review
+retains its existing Dewdrop Drift music and sounds.
+
+The prototype's course.js, channel.js, splash.js, vortex.js, music.js and energy.js
+match the previous portable package byte for byte. Pause and Victory now use
+the pictured game screen as their layout boundary (see POPUP-SCREEN-FIX.txt).
+This is a visual prototype update. Native Android 1.4.1, its Rocket/Rainbow/Bloom,
+source, saves, private signing and release binaries were not changed. Approval
+is still needed before any port to Android. Real-phone performance, audio and
+touch comfort remain unverified.

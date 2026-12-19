@@ -9,7 +9,7 @@ const names=['Reed Cove','Willow Way','Lotus Wings','Lazy River','Pearl Pool',
 const worlds=['Jade Lagoon','Floating Garden','Crystal River','Sakura Garden','Golden Temple']
 
 let world=0,feverSince=0
-let powerChain=false
+let chainPower=-1
 function feverGlow(){
  if(!fever)return 0
  if(reduced)return 1
@@ -39,7 +39,7 @@ function pick(){
 function setup(n){
  level=(n+19)%20+1;mode=modeOf(level);geometry();seed=109+level
  clock=animTime=score=cleared=turn=combo=recoil=charge=wait=0
- plunge=0;started=ended=powerChain=false;shot=join=aim=drag=trick=swapAnim=null;fx=[]
+ plunge=0;started=ended=false;chainPower=-1;shot=join=aim=drag=trick=swapAnim=null;fx=[]
  feverSince=-1;fever=level===10?3:0;arm=fever?0:-1;stock=[2,2,2];entry=0
  const k=level===1?1:level===2?2:level===6?8:min(8,floor((focus-44)/D))
  const pattern=[4,0,0,1,3,3,2,2,3,1,1,0,0,4,4,3,0,1,1,3,3,0,0,1,2,2,4]
@@ -105,7 +105,8 @@ function effect(kind,p,c=1,life=.52,text='',src=null){
 function fire(a){
  if(ended||paused||plunge||shot||join||wait>0||entry>0||swapAnim||turn>0)return
  started=true;combo=0;angle=a;const hit=target(a)
- powerChain=arm!==-1
+ // Remember the launch even when Fever immediately arms a different power.
+ chainPower=arm
  shot={a,i:arm,c:loaded,...hit,tHit:hit.t,t:37};recoil=.19;aim=null;trick=null
  if(arm!==-1){
   if(fever)fever--;else stock[arm]--
@@ -115,12 +116,13 @@ function fire(a){
 }
 function remove(list,p,power=-1){
  combo++
+ const traced=chainPower===0||chainPower===1
  const removed=new Set()
  for(const b of list){
-  if(b.ice&&power<0){b.ice=false;effect('crack',point(b.s),3);continue}
+  if(b.ice&&power<0){b.ice=false;effect(traced?'spark':'crack',point(b.s),3);continue}
   removed.add(b)
-  if(powerChain)effect('pop',point(b.s),b.c,.43)
-  else effect('splash',point(b.s),b.c,.4,'',{depth:combo,offset:removed.size-1})
+  if(chainPower===2)effect('pop',point(b.s),b.c,.43)
+  else if(!traced||combo>1)effect('splash',point(b.s),b.c,.4,'',{depth:combo,offset:removed.size-1})
   if(b.fly)effect('rescue',point(b.s),1,1.15)
  }
  balls=balls.filter(b=>!removed.has(b))
@@ -130,7 +132,7 @@ function remove(list,p,power=-1){
  }
  cleared+=[...removed].filter(v=>!v.added).length
  const gain=removed.size*50*combo;score+=gain
- if(power>=0)effect('magic',p,power,.58,'',list.map(b=>point(b.s)))
+ if(power===2)effect('magic',p,power,.58,'',list.map(b=>point(b.s)))
  effect('rail',p,combo,combo>=3?.82:.48,'',list[0]?.s??0)
  effect('score',p,1,.75,(combo>1?'×'+combo+'   ':'')+'+'+gain)
  audio(combo>1?'bloom':'crush',1+min(combo-1,4)*.11);bell(combo)
@@ -163,19 +165,34 @@ function settle(){
  sync()
  if(mode==='Think'&&arm<0)turn=.32
 }
+function traceImpact(i,p,a,t,group,pivot){
+ // Capture only the affected marbles, before removal and any pullback.
+ effect(i===0?'surge':'echo',p,pivot.c,.36,'',{
+  from:origin(a,max(37,t-56)),pivot:group.indexOf(pivot),
+  nodes:group.map(v=>({...point(v.s),c:v.c,pops:i===0||(group.length>=3&&!v.ice)}))
+ })
+}
 function impact(){
  const {b,i,c,side,a,t}=shot;shot=null
- if(!b){effect('miss',origin(a,t-24),c,.4);settle();return}
+ if(!b){effect(i===0||i===1?'fade':'miss',origin(a,t-24),c,.4);settle();return}
  let p=point(b.s)
- if(i===0||i===2){remove(affected(b,i),p,i);return}
+ if(i===0||i===2){
+  const group=affected(b,i)
+  if(i===0)traceImpact(i,p,a,t,group,b)
+  remove(group,p,i);return
+ }
  let index=balls.indexOf(b)+(side>0?1:0)
  const add={c:i===1?b.c:c,s:b.s+(side>0?D:0),added:true}
- if(i===1)effect('magic',p,i,.5,'',[p])
  balls.splice(index,0,add)
  for(let j=index+1;j<balls.length;j++)balls[j].s=max(balls[j].s,balls[j-1].s+D)
  let group=run(add)
+ // Inserting before the hit shifts the original marble one slot.
+ if(i===1)traceImpact(i,p,a,t,group,side>0?b:add)
  if(group.length>=3)remove(group,p)
- else{effect('insert',p,add.c,.28);audio('hit');settle()}
+ else{
+  if(i!==1)effect('insert',p,add.c,.28)
+  audio('hit');settle()
+ }
 }
 function finish(win){
  if(mode==='Frenzy'&&!win){score+=100;win=true}
@@ -230,7 +247,7 @@ function advance(dt){
   for(let j=i;j<balls.length&& (j===i||balls[j].s-balls[j-1].s<=D+amount+.01);j++)balls[j].s-=amount
   if(r.s-l.s<=D+.001){
    r.s=l.s+D;const p=point(l.s+D*.5)
-   effect(powerChain?'contact':'spark',p,1,.31)
+   effect(chainPower===2?'contact':'spark',p,1,.31)
    let group=run(l)
    if(group.length>=3)remove(group,p);else{audio('hit');settle()}
   }

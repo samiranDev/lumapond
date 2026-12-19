@@ -3,13 +3,14 @@
 const materials=[
  // floor, reflected light, edge, entrance accent
  [[18,101,96],[98,226,198],[181,255,219],'#b6ffe3'],
- [[0,56,65],[5,174,164],[177,255,246],'#ffdd86'],
+ [[4,69,81],[24,195,181],[190,255,242],'#ffdd86'],
  [[30,67,137],[63,172,250],[158,246,255],'#9eeaff'],
  [[35,29,80],[169,91,157],[255,205,220],'#ffcede'],
  [[16,63,69],[68,153,124],[255,241,159],'#ffe498']
 ]
 const finishNames=['Carved','Water glass','Satin']
 let routeFinish=0
+let sunlitRipples=true,pondBed
 let seam=17.6
 let edges=[],edgePath=[],stream=[],springs=[]
 function waterLayer(){
@@ -29,7 +30,7 @@ function waterLayer(){
   springs=[[],[[.215,.235],[.455,.17],[.321,.939]],[[.304,.10],[.15,.83],[.88,.79]],[[.88,.103],[.187,.892]],[[.15,.133],[.85,.13]]][world].map(([u,v])=>loc(u,v))
  }
  c.restore()
- c.fillStyle=gradient(0,H,['#03102f4a','#00182a18','#00182a08','#03182c18','#04152c6a'])
+ c.fillStyle=gradient(0,H,['#08273e5a','#f6fcad0d','#00182a02','#02565e0e','#04152c6a'])
  c.fillRect(0,0,W,H)
 }
 function makeEdges(){
@@ -106,7 +107,7 @@ function road(){
   const sun=max(0,lightDir),shade=max(0,-lightDir)
   const wave=sin(x*.028+y*.019)+.64*sin(y*.057-x*.038)+.37*cos(x*.094+y*.07)
   const curve=d/seam,wall=curve*curve
-  let surface=.26+.097*wave+.32*lightDir*curve-.08*wall
+  let surface=.30+.026*wave+.36*lightDir*curve-.09*wall
   if(bamboo&&!glassy)surface+=.052*sin(x*.04+y*.09+wave)
   if(crystal)surface+=.14*max(0,sin(x*.048+y*.06+wave*.8))
   const occlusion=.19*wall+.58*shade*wall+.36*bell(d-16.9,2.1)
@@ -114,7 +115,7 @@ function road(){
   const reflected=bell(d-14.8-.3*wave,.72)*sun*sun*(.48+.13*wave)
   const glint=bell(d-17.25,.85)*(.32+shade*.42)
   const rim=bell(d-17.4,.85)
-  const shine=(satin ? .32 : 1)*(sheen+reflected)
+  const shine=(satin ? .32 : 1)*(sheen+reflected+.12*bell(d-7.3-wave,5)*sun)
   const a=unit(1-occlusion)
   const mixLight=unit(surface+shine)
   const alpha=lerp(opacity,1,unit(wall*.9+shine))*(1-unit((d-17.2)/1.15))
@@ -135,7 +136,12 @@ function road(){
  surface.width=surface.height=0
 }
 function buildBase(){
- base=layer(W,H);makeEdges();waterLayer();sculptBanks();road();dressBanks();drawEntrance();outlet()
+ base=layer(W,H);makeEdges();routeWater.build();waterLayer()
+ pondBed=null
+ if(sunlitRipples){
+  pondBed=base;pondLight.build();pondLight.depth(c,world);base=layer(W,H)
+ }
+ sculptBanks();road();dressBanks();drawEntrance();outlet()
  c=ctx
 }
 function koi(x,y,a,s,t){
@@ -150,6 +156,7 @@ function koi(x,y,a,s,t){
  c.restore()
 }
 function scenery(t){
+ routeWater.paint(t)
  if(!reduced){
   // Drawing under the path is clipped to a small clear patch inside the loop.
   if(world===0||world===1){
@@ -167,7 +174,7 @@ function scenery(t){
    }
    c.restore()
   }
-  channelMotion(t)
+  if(!aim)channelMotion(t)
   if(world===1)for(const p of springs){
    const f=t*.85%1;ripple(p.x,p.y,6+14*f,.52*(1-f))
   }
@@ -204,5 +211,5 @@ function scenery(t){
   }
   c.restore()
  }
- leaf(anchor.x,anchor.y+3,54,-.7)
+ leaf(anchor.x,anchor.y+3,56,-.1)
 }

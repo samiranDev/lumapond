@@ -86,7 +86,7 @@ const energy=(()=>{
   return dest.el
  }
  const tints=['#ff620a','#00cfff','#c143ff']
- function draw(c,i,x,y,r,t,size=128){
+ function draw(c,i,x,y,r,t,size=128,charge=0,elapsed=-1){
   if(r<.2)return
   const s=render(i,t,size),tint=tints[i]
   c.save();c.translate(x,y);c.scale(r,r)
@@ -94,6 +94,7 @@ const energy=(()=>{
   glow.addColorStop(0,tint+'ed');glow.addColorStop(.13,tint+'70');glow.addColorStop(.45,tint+'22');glow.addColorStop(1,tint+'00')
   c.fillStyle=glow;c.fillRect(-1.62,-1.62,3.24,3.24)
   c.drawImage(s,-1,-1,2,2)
+  inclusions.draw(c,i,charge,elapsed)
   c.globalCompositeOperation='lighter'
   for(let j=0;j<6;j++){
    const a=j*2.4+t*tau/6*(j%2?1:-1)+i,dx=.977*cos(a),dy=.977*sin(a)

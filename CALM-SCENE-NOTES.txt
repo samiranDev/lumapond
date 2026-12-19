@@ -1,0 +1,31 @@
+CALMER, THEME-CONSISTENT GAMEPLAY / 19 DECEMBER 2026
+
+User correction: the added design items did not blend with each theme and
+there were too many of them.
+
+Removed the whole extra placement pass: no added floating rock/leaf clusters,
+pink lotuses or standalone waterfalls in the open shooting water. The original
+world scenery remains. Fewer ornaments line the recessed route, with no paired
+secondary clusters and less dense moss. The course, original side spillway,
+entrance, whirlpool, glossy marbles and frog stay intact. The new atlas is now
+used only for the single lily pad beneath Luma, at one uniform scale.
+
+Popup correction is retained: Pause, Victory and utility dialogs fit inside
+the pictured game screen. Only that screen dims; the desktop surround remains
+visible. See POPUP-SCREEN-FIX.txt for layout and interaction checks.
+
+The HUD now has a genuinely bowed wooden ribbon with an integrated center
+medallion, and a curved three-socket power cradle. The rejected rectangular
+bar artwork is no longer loaded. Source landmarks share the same uniform
+transform as the artwork, so the marbles and native hit areas sit on the
+carved sockets in both orientations. The score field fits its ivory wing.
+The Paused heading follows the wooden banner's arch with an accessible label.
+See HUD-SCULPTED-ART.txt for the original built-in imagegen prompt and asset.
+
+Channel water now has continuous downstream curved ripples, replacing the
+small blinking dashes. See WATER-FLOW-NOTES.txt. This remains a visual study.
+
+Latest review exports use Calm-* names. Paradise-* images and video document
+the busier, superseded scenery pass. The interactive index.html is current.
+All changes remain in this separate preview. Native Android 1.4.1, signing,
+saves, music, power rules and route/cascade simulation remain unchanged.

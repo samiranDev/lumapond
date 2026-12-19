@@ -1,0 +1,18 @@
+LUMA POND / CURVED SCULPTED HUD / 19 DECEMBER 2026
+Built-in image_gen tool, using original Luma Pond popup art and the rejected rectangular HUD as style/reference inputs.
+Current production asset: art/hud-arched-v2.png (1898x829, transparent PNG).
+The earlier art/hud-sculpted.png is superseded and is no longer loaded.
+Frame rectangles and source landmarks are in jade.js; rendering and hit controls share one uniform transform per object. No text or icons are baked in.
+
+FINAL PROMPT
+Use case: stylized-concept. Produce ONE transparent sprite atlas of TWO original HUD STRUCTURES for Luma Pond, in two wide horizontal rows, each centered in its own half. Image 1 (victory-frame.png): original Luma Pond STYLE reference: match the rich rounded lacquered orange-chestnut wood, luminous warm ivory, soft bevel highlights, gentle shadows and polished 3D sculpting. Image 2 (hud-sculpted.png): previous attempt being replaced because its silhouette is too rectangular. CHANGE THE SILHOUETTES substantially. Maintain the same 3D material quality.
+
+TOP ROW: a beautifully ARCHED, sculpted wooden game header. A long WIDE BOWED RIBBON with a visible flowing wave silhouette and curled rounded wooden ends. Its top edge rises gracefully toward the center. Its lower edge swoops DOWN toward the middle, flowing around one INTEGRATED round level medallion in the center. The medallion projects visibly below the ribbon; it has a deep rounded chestnut-wood rim and a completely blank ivory round inset. The left and right wings of the bowed header have smooth blank ivory inset faces for later native score/stars and wave controls. Sculpted rolled wooden lips, curved reflective highlights, soft inset shadows, obvious 3D depth. Central medallion at exactly 50% width. The ribbon itself is slender enough for a phone HUD; the whole object is about 4.6 times wider than its maximum height. No straight rectangular border. No text or symbols.
+
+BOTTOM ROW: a matching SCULPTED CURVED CRADLE for three power marbles, shaped like a wide elegant BOW or crescent wooden boat with rounded upward-curling ends. The center rises slightly to cradle the three sockets, and a sweeping curved lower front lip gives it a thick rounded three-dimensional profile. There are exactly THREE empty round recessed sockets centered at normalized x=0.28, 0.50, 0.72 of the total object width, all aligned at the same height. Each socket has a rounded polished chestnut rim and a smooth dark warm-brown concave interior, ready to receive a separately rendered bright glass marble. The sockets are about 16% of the total object width in diameter. Raised curved bevels, broad soft top reflections and rich inset contact shadows. The whole cradle is about 4.6 times wider than its maximum height. The front edge must have a strong flowing arch, NOT a straight rectangular or pill outline. Blank wood only, with a small blank center area under the sockets for a later native meter.
+
+Composition: true transparent alpha outside both objects, each structure takes 94% of the canvas width, generous clean transparent gutter between rows. Front-facing orthographic UI assets, no perspective skew. These are separate compact game UI components, NOT full screens or posters. Keep the two wood colors, lighting and rounded profile completely consistent. Soft lighting from upper left. Clean professional 3D casual game render.
+
+No words, letters, numbers, glyphs, logos, actual marbles, gold-metal ornament, extra circles, flowers, leaves, rocks, vines, pegs, nails, scenery or background. No flat vector outlines, no dirty wood, no rectangular tray silhouettes.
+
+SHA256 art/hud-arched-v2.png: 749d5585fed2054de1f6221f31e3186fe73cd3be1dc850bd463a1758749d8e31

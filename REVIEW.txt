@@ -1,5 +1,58 @@
 LUMA POND   /   FIVE WORLDS   /   GARDEN CHANNEL
-Offline board and motion review  ·  18 December 2026
+Offline board and motion review  ·  19 December 2026
+
+LATEST GAMEPLAY PRESENTATION
+Current: bowed 3D wooden header, curved socket cradle with fitted controls,
+arched Paused title, fewer props and continuous route-water motion.
+See Calm-Worlds-20261219.png, Curved-Pause-Desktop-20261219.png and
+Calm-Gameplay-20261219.mp4. Reload an already-open tab to use the latest art.
+Latest correction: extra floating decoration clusters removed and route-edge
+ornaments reduced. See CALM-SCENE-NOTES.txt, Calm-Worlds-20261219.png and
+Calm-Gameplay-20261219.mp4. Older Paradise-* exports show the superseded pass.
+Popups now stay inside the pictured phone/game screen. See
+POPUP-SCREEN-FIX.txt and Popup-In-Screen-Desktop-20261219.png.
+See PARADISE-REVIEW.txt for the completed Sunlit Paradise gameplay pass.
+Latest exports: Paradise-Board-20261219.png, Paradise-Worlds-20261219.png,
+Paradise-Landscape-20261219.png and Paradise-Gameplay-20261219.mp4.
+Open index.html for the current interactive version. Older exports below
+document earlier review passes. Native Android 1.4.1 remains unchanged.
+
+PAUSE
+Open Pause.html to start on the paused board. Pause.mp4 shows a silent four-second loop on a staged level 6 cascade. Luma yawns and rests on a floating lily. The popup has a separate animation clock. Reduced motion holds the pose still.
+
+Use Resume or the close button to play again. Settings, Levels and How to play return to Pause when closed. Picking a level, starting Watch combo or using Restart starts a new run. The level picker serves as the prototype navigation hub. This preview has no separate Home screen. Watch combo remains in Levels and How to play.
+
+Resizing while paused fits the existing board to the available space so a shot or cascade stays intact. A rotated board can have extra margins. The prototype still restarts on a resize during active gameplay. All review changes stay separate from the native Android app.
+
+DEWDROP DRIFT
+Open index.html and press Watch combo or interact with the board to start the music. Pause and open Settings for Music, Volume and Sound effects. These preferences are stored only in this browser when local storage is available. Game progress remains temporary. Music stops on pause, results, loss of focus and backgrounding. Resume continues the track from its previous position.
+
+Dewdrop-Drift.mp3 is a 32-bar listening mix at 105 BPM. Dewdrop-Gameplay.mp4 is a short edited demonstration using existing gameplay footage and effects with the new music. In play, the plucked melody, keys, bass and percussion soften during aiming. A synchronized bell and percussion layer comes forward on cascades, Wave 2 and Frog Fever. The shooting plop and Victory sounds are preserved.
+
+compose.cjs synthesizes the score from scratch. The two offline MP3 parts are bundled in art/drift.js so the game can decode them from a local file. music.js handles the mix and pause behavior. There are no external audio requests, recordings or third-party samples.
+
+VICTORY POPUP
+Open Victory.html to choose one, two or three stars with sound. Victory.mp4 shows the three-star level 10 example. These are staged scores for reviewing the animation. In index.html, clear a level to see the same popup with your own score. The three thresholds match the board at one third, two thirds and the full score meter. A partially cleared no-loss treasure round can have empty slots.
+
+Tap the panel to skip the celebration. Tap Luma after the celebration to watch it again. Replay restarts the level. The grid opens the level picker. Every fifth level still offers Pond Delivery. Its Storm is added only when you collect the delivery. All other wins offer Continue. Reduced motion shows the settled result immediately with no moving frog or star sounds.
+
+The victory animation is a separate prototype for review. It uses the original frame described in VICTORY-ART.txt, a jointed frog drawn in code, and new synthesized audio. The first star lands at 1.04 seconds, the next at 1.36 and the third at 1.68. The board stays paused. The animation does not change ratings, powers or native saves.
+
+The header and power dock use the same rounded profile in all five ponds. In Settings, Bar color defaults to By world. Jade Lagoon uses mint jade, Floating Garden uses leaf green, Crystal River uses ice blue, Sakura Garden uses coral pink and Golden Temple uses apricot. The manual choices, including Orchid, stay in effect until you select By world or close the preview. Worlds.png shows the five default combinations.
+
+Watch Power-Glass.mp4 to see the three plasma marbles enlarged. The small sun, rainbow loop and white-gold bolt appear in the dock, in Luma's mouth and in flight. All three use the original plasma currents. Selecting a power draws energy into its center. The selection glow stays steady with reduced motion. Gameplay, power spending, impact rules and the dotted aim line are unchanged.
+
+Sunlit ripples are on by default. The blue pond uses 96 interpolated light maps over 13.6 seconds, with a separate slow drift. The reflections dim after the first shot and freeze while aiming or paused. Reduced motion removes moving reflections. Turn off Sunlit ripples for the original water. The artwork and movement are original, guided by the supplied screen recording. No frames or sounds from that recording are part of the game.
+
+Tap the centered level badge to choose a level. The left meter shows the animated score and three stars. The right counter shows the wave and the number of marbles left across both waves. Levels 3 and 11 also show progress toward the blue marble bonus. Landscape uses side rails.
+
+The stars are visual milestones only. They light at one third, two thirds and all of a score target of 50 points per starting marble across both waves. Extra points and combos can light them early. Win conditions, rewards and the native Android star system are unchanged. A glossy gold star lands in each blue slot with a short bounce, a sweeping highlight and a few sparks. Multiple stars earned together arrive 160 ms apart. Watch Star-Moment.mp4 for a close-up of a level 6 combo. Fever.png shows all three lit and the simplified dock without lotus decorations.
+
+The bottom dock shows stock on each power and three Fever segments. Tap a power to see its name and effect. Tap again to cancel a stocked power. During Fever the badges show the shared free shots. The small green play button on level 6 starts the combo preview. Reduced motion turns off score easing, star animations and power lift. A test banner in Settings uses its own space below the board.
+
+Watch Surge-and-Echo.mp4 for both powers at normal speed and in slow motion. Echo starts at 5.2 seconds. Echo-Lightning.mp4 shows just the Echo shots. To try either power, open index.html, wait for the marbles, select the power and shoot the red pair.
+
+Surge sends orange and gold flames across up to five marbles. Echo carries the rainbow from its flight trail into branching lightning along the connected group. It still copies the hit color and leaves a pair on the board. Neither power produces expanding rings. All four shot types share a dotted guide without target outlines, glow or markers. The impacts fade within 360 ms, before the fiery return. Reduced motion replaces the branches with gentle light. Storm keeps its previous effects.
 
 Open index.html with the art folder beside it. Choose Watch combo to see the first match, fiery return and golden Fever transition. Tap the level medal to change worlds. Level 10 begins with Fever ready.
 
@@ -9,7 +62,7 @@ All five worlds now build a continuous watercourse from a mathematical curve. Th
 
 As the chain enters the last five marble diameters, the lights on the whirlpool turn amber and the rim brightens. On a loss the lead marbles spiral down for 0.82 seconds before Luma offers a retry. Reduced motion skips the moving entrance and plunge. Frenzy still awards treasure. Whirlpool.png shows the approach and Result.png shows the retry screen.
 
-Ordinary matches on all levels now release short colored jets, glints and glass droplets. Reduced motion keeps a soft local glow. Power shots keep their original impact effects. Worlds.png puts all five materials side by side. Routes.jpg shows every level.
+Ordinary matches on all levels release short colored jets, glints and glass droplets. Reduced motion keeps a soft local glow. Worlds.png puts all five materials side by side. Routes.jpg shows every level.
 
 Open Pause > Settings > Route finish. Finishes.png shows Garden Channel in the same order as the menu, from left to right.
 
@@ -25,14 +78,20 @@ Changing finishes leaves the current shot, score and cascade timing intact. The 
 13–16   Sakura Garden     Rose quartz and drifting blossoms
 17–20   Golden Temple     Carved sandstone and firelight
 
-The large marble in the mouth fires first. The smaller one on Luma's back shows what comes next. Both colors stay together as you turn. Tap Luma to exchange ordinary marbles. Drag to aim and release to shoot. Tap a power to hold the board and preview its reach. Tap again to cancel before firing. A launched miss uses a charge. Use the level medal to switch levels and Pause for help, reduced motion, audio, half speed or a blank banner-space test. Keyboard controls are left and right arrows, Space to fire, S to swap and Escape to pause.
+The large marble in the mouth fires first. The smaller one on Luma's back shows what comes next. Both colors stay together as you turn. Tap Luma to exchange ordinary marbles. Drag to aim and release to shoot. Tap a power to hold the board and read its effect. Tap again to cancel before firing. A launched miss uses a charge. Use the level medal to switch levels and Pause for help, reduced motion, audio, half speed or a blank banner-space test. Keyboard controls are left and right arrows, Space to fire, S to swap and Escape to pause.
 
-Start with the red pair on Garden Channel. Watch the two blue ends light up for 400 ms, then meet, spark and start a cascade. Three matches fill the trial Fever meter. The frog and channel edges fade to gold over 320 ms. An amber halo replaces the three lotus decorations. Reduced motion applies the color change immediately. Fever gives three untimed power shots. The smaller marble previews the following shot even when a power is armed. Try the blue hunt on level 3, ice at 8 and instant Fever at 10. On levels divisible by five the result offers a free Pond Delivery gift for the next round.
+Start with the red pair on Garden Channel. Watch the two blue ends light up for 400 ms, then meet, spark and start a cascade. Three matches fill the trial Fever meter. The frog and channel edges fade to gold over 320 ms. An amber halo lights up behind Luma. Reduced motion applies the color change immediately. Fever gives three untimed power shots. The smaller marble previews the following shot even when a power is armed. Try the blue hunt on level 3, ice at 8 and instant Fever at 10. On levels divisible by five the result offers a free Pond Delivery gift for the next round.
 
 The 20 trials use twenty spline profiles across five worlds, with 12 Hybrid, four Think, two Challenge and two no-loss Frenzy rounds. There are two waves per level. A new wave waits for a shot. Hybrid slows while aiming, Think advances between shots, and Challenge runs faster. This review uses a simplified simulation. It resolves one shot and its chain reactions at a time. Levels and rewards are examples. Resizing or changing the banner allowance starts the level over. Closing the preview discards progress.
 
 Checks in desktop Chromium included all 20 opening shots at 360x640, 375x667, 390x844, 412x915, 800x1280 and 844x390. A scripted 390x844 playthrough cleared both waves on every level. Switching through all three finishes during a paused cascade preserved game state. Separate checks covered tap, swap, cancel, drag release, power spending, pause, Fever and reduced motion. Endpoint checks at 390x844, 360x640 and 844x390 covered approach, pause, disabled input during the plunge, retry, Frenzy and the reduced-motion shortcut. The MP4 is encoded at 60 fps. Device performance, touch comfort and player enjoyment still need phone testing.
 
 For a separate geometry check, run node verify-paths.cjs from this folder. It samples 10,000 seeds at 390x844, 390x632 and 610x390. Each size produced 10,000 distinct sampled route signatures and passed the length, clearance, separation and curvature checks. Seeds above 20 use mirrored and smoothly varied profiles. The playable review remains 20 levels. Difficulty, shot access and visual variety still need validation before any campaign expansion.
+
+For the Surge and Echo revision, 720 simulation snapshots across 240 opening shots matched the previous prototype. The checks covered all 20 levels, four shot types and three board sizes. Desktop Chromium checks at 390x844, 360x640 and 844x390 covered both powers, ring removal, pairs, cascades, pause, reduced motion, free and stocked shots, and Storm.
+
+The world color, power and aim update passed control and layout checks at six viewport sizes plus two reserved banner configurations. At the opening level 6 target, pixels in a 19-unit radius of the marble matched the unaimed view for normal shots and all three powers.
+
+Browser checks also covered the five automatic color mappings across all 20 levels, manual overrides during pause, toggling ripples without moving the chain, all three powers in flight and at impact, and reduced motion.
 
 The new environment atlas is documented in ART-PROMPT.txt. Other artwork and sounds come from the Luma Pond native project and Pondlight review. The dynamic power material is from the earlier Pondlight energy study. Fredoka and Flutter Material Icons are bundled with their licenses in art. No remote requests, billing, ads or analytics. This separate design preview does not modify Android 1.4.1, signing or saves.

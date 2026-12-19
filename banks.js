@@ -8,6 +8,14 @@ const banks=[
  ['#382714','#7b461c','#be7927','#efb54f','#fff19c',[11,7,11,1]]
 ]
 let mouthAngle=0,fall=null
+// The four original props share one square atlas. Uniform destination sizes
+// preserve every silhouette; none is a stretched full-board image.
+function paradiseProp(i,x,y,size,turn=0){
+ const img=art.paradise,w=img.width/2,h=img.height/2
+ c.save();c.translate(x,y);c.rotate(turn)
+ c.drawImage(img,(i%2)*w,floor(i/2)*h,w,h,-size/2,-size/2,size,size)
+ c.restore()
+}
 function prop(i,x,y,size,turn=0){
  const img=art['bank-props'],w=img.width/4,h=img.height/3
  c.save();c.translate(x,y);c.rotate(turn)
@@ -77,11 +85,11 @@ function dressBanks(){
  for(const side of [-1,1]){
   if(world<=1){
    // Irregular moss grows on the cap, leaving the water-facing bevel intact.
-   for(let s=2;s<lengthPx-10;s+=1.4){
+   for(let s=2;s<lengthPx-10;s+=2.5){
     const cover=.55*sin(s*.084+side)+.3*cos(.137*s+level)+.21*sin(s*.235)
     if(cover<.06||fall&&fall.side===side&&abs(s-fall.s)<14)continue
     const p=edge(s,side*(R+6.5+rng()*2))
-    const r=1+cover*4
+    const r=.9+cover*2.3
     if(centerDistance(p.x,p.y)<R+r+.5)continue
     circle(p.x,p.y+1,r,'#33480f')
     for(let j=0;j<6;j++){
@@ -92,7 +100,7 @@ function dressBanks(){
     }
    }
   }
-  for(let s=25+rng()*47;s<lengthPx-36;s+=58+117*rng()){
+  for(let s=25+rng()*47;s<lengthPx-36;s+=90+160*rng()){
    if(fall&&abs(fall.s-s)<38&&side===fall.side)continue
    const size=23+rng()*22,idx=types[floor(rng()*types.length)]
    const p=edge(s,side*(R+size*.40+2))
@@ -101,15 +109,7 @@ function dressBanks(){
    if(wide?(p.x<103||p.x>W-103):(p.y<105||p.y>H-142))continue
    c.save();c.shadowColor='#001b2190';c.shadowOffsetY=4;c.shadowBlur=5
    prop(idx,p.x,p.y,size,rng()*.86-.43)
-   const u=edge(s+size*.4,side*(R+10))
-   if(centerDistance(u.x,u.y)>R+8)prop(types[0],u.x,u.y,size*.59,.5)
    c.restore()
-   if(world===1||world===0){
-    for(let k=-1;k<=1;k+=2){
-     const q=edge(s+k*size*.46,side*(seam+5))
-     if(centerDistance(q.x,q.y)>R+5)prop(1,q.x,q.y,13+rng()*8,k*1.2)
-    }
-   }
   }
  }
  if(fall)drawFall(0,true)
@@ -212,12 +212,4 @@ function drawFall(t,bed){
 }
 function channelMotion(t){
  if(fall)drawFall(t,false)
- c.save();c.lineCap='round'
- for(let i=0;i<28;i++){
-  const s=18+(t*36+i*lengthPx/28)%(lengthPx-55)
-  const z=(i%2?1:-1)*R*(.58+.21*sin(i*31+t))
-  c.globalAlpha=.34*max(0,sin(t*2+i*8.4))**2
-  pathStroke(section(s,s+6+i%7,z),'#bfffff',1)
- }
- c.restore()
 }

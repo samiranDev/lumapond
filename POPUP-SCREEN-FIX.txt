@@ -1,0 +1,31 @@
+POPUPS INSIDE THE PICTURED GAME SCREEN / 19 DECEMBER 2026
+
+User correction: the desktop-centered Pause obscured the phone preview, making
+its actual mobile size impossible to judge.
+
+Follow-up: the Paused heading now follows an SVG text path along the wooden
+banner's arch, while the heading retains its readable accessibility label.
+Latest exports use Curved-Pause-* names; earlier screenshots predate this.
+
+All dialogs now center and fit inside the displayed game canvas, excluding
+the reserved banner area. The desktop navigation column remains visible.
+Only the game screen dims and blurs. Pause and Victory use one uniform scale
+and choose portrait/landscape from the game screen, not the browser window.
+Settings, Levels, Help and Try again use the same boundary and scroll inside
+it if needed. Native dialog focus, keyboard handling and modal semantics stay.
+
+An open popup follows browser resizing and page scrolling. Resizing preserves
+the paused simulation. Extremely small letterboxed views use a scrollable card
+with readable controls, rather than overlapping enlarged tap targets.
+
+Checks: six popup types at 1920x920, 1366x768, 390x844, 360x640, 320x568,
+844x390 and 640x360. Each popup and dimming layer stayed within the game screen.
+Normal Pause and Victory controls stayed reachable with at least 48px targets.
+Portrait-to-landscape pause preserved the shot/cascade, with reachable scrolling
+controls in the narrow frozen-board view. Settings/Back/Resume preserved the
+five-match cascade. These are Chromium checks; native Android is unchanged.
+
+Open Pause.html, or reload index.html and tap Pause. Updated views:
+Popup-In-Screen-Desktop-20261219.png
+Pause-In-Screen-20261219.png
+Pause-In-Screen-Landscape-20261219.png

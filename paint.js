@@ -1,7 +1,5 @@
 // Cached scenery, carved track and glass sprites. All geometry is in board units.
 let c=ctx,art={},glass=[],goldFrog,contactShadow
-const gold=['#fffddd','#ffde58','#ffa820','#b4530a','#ffd336']
-const timber=['#f9ab47','#cb6d24','#a34815','#843810','#ac5218']
 const green=['#d5ff8b','#9ce829','#55bc08','#178200','#91d707']
 function layer(w,h){let e=document.createElement('canvas');e.width=w*2;e.height=h*2;c=e.getContext('2d');c.scale(2,2);return e}
 function gradient(y,h,colors){
@@ -36,15 +34,9 @@ function label(text,x,y,size,fill='#fff9de',edge='#63300b',width=3,font='Fredoka
  c.fillStyle=fill;c.fillText(text,x,y)
 }
 function coin(x,y,r,colors=green){
- circle(x,y+3,r+1,'#42200c');circle(x,y,r+1,'#763f10')
- circle(x,y,r,gradient(y-r,2*r,gold));circle(x,y,r-3,'#824412')
+ circle(x,y+3,r+1,'#032325');circle(x,y,r+1,'#065d35')
+ circle(x,y,r,gradient(y-r,2*r,['#f9ffdf','#92f451','#309519','#146836']));circle(x,y,r-3,'#0d483d')
  circle(x,y,r-4.5,gradient(y-r+4,2*r-8,colors));glint(x-r*.53,y-r*.79,r*.16)
-}
-function wood(x,y,w,h,r){
- box(x-1,y+4,w+2,h,r,'#24160999');box(x-1,y-1,w+2,h+3,r,'#713107')
- box(x,y,w,h,r,gradient(y,h,gold));box(x+3,y+3,w-6,h-6,r-3,'#693007')
- box(x+4,y+4,w-8,h-8,r-4,gradient(y,h,timber))
- box(x+9,y+5,w-18,3,2,'#ffca6a68')
 }
 function prepare(){
  prepareSplash()
@@ -68,6 +60,10 @@ function marble(i,x,y,r=R){
  c.drawImage(glass[i],x-r,y-r,r*2,r*2)
 }
 function leaf(x,y,r,a){
+ if(art.paradise){
+  c.save();c.shadowColor='#002c345c';c.shadowBlur=8;c.shadowOffsetY=5
+  paradiseProp(0,x,y,r*2,a);c.restore();return
+ }
  c.save();c.translate(x,y);c.rotate(a)
  for(let j=0;j<3;j++){
   c.beginPath();c.arc(0,j===0?3:0,r-j*.65,.14,tau-.14);c.lineTo(r*.22,0);c.closePath()
@@ -86,6 +82,10 @@ function ripple(x,y,r,a){
 }
 function board(){
  const t=animTime
+ if(pondBed){
+  c.drawImage(pondBed,0,0,W,H)
+  if(!reduced)pondLight.paint(t)
+ }
  c.drawImage(base,0,0,W,H)
  scenery(t)
  if(!reduced)for(let i=0;i<10;i++){
@@ -96,7 +96,7 @@ function board(){
  funnel()
  if(join)attraction()
  const guide=!plunge&&!shot&&!join&&!entry&&!wait&&(aim||!started||arm>=0)
- let hit=guide?target(angle):null,lit=guide?affected(hit.b,arm):[]
+ const hit=guide?target(angle):null
  if(guide){
   let d=min(hit.t,hypot(W,H)),a=angle
   c.save();c.beginPath();c.rect(wide?82:0,wide?0:80,wide?W-162:W,wide?H:H-200);c.clip()
@@ -116,7 +116,6 @@ function board(){
   if(plunge&&s>=lengthPx){plungeBall(b,s);continue}
   const {x,y}=point(s)
   c.drawImage(contactShadow,x-R-6,y-R-4,D+14,D+14)
-  if(lit.includes(b)){light(x,y,28,'#ffce33');circle(x,y,R+2+sin(t*4)*.55,'#fffcd4',2.4)}
   marble(b.c,x,y)
   c.globalAlpha=1
   if(b.ice){circle(x,y,R,'#a3ffff88');circle(x,y,R,'#e9ffff',2);label('ac_unit',x,y,21,'white','#2466a1',2,'Material')}
@@ -144,7 +143,7 @@ function board(){
    let u=(t*1.3+j*.2)%1,d=37-u*21
    light(muzzle.x+cos(j*1.26+t)*d,muzzle.y+sin(j*1.26+t)*d,4,energy.tints[arm],sin(PI*u))
   }
-  energy.draw(c,arm,muzzle.x,muzzle.y,17,t,72)
+  energy.draw(c,arm,muzzle.x,muzzle.y,17,t,72,1,reduced?-1:clock-meters.liftStart)
  }
  else if(!swapAnim)marble(loaded,muzzle.x,muzzle.y,R*(1-recoil/.19))
  if(shot)flight()
@@ -172,7 +171,7 @@ function attraction(){
   const f=1-delay/.4
   for(const b of [l,r]){
    const p=point(b.s);light(p.x,p.y,30+f*10,'#ffae19')
-   if(powerChain)circle(p.x,p.y,17+f*2,'#ffeb8c',2)
+   if(chainPower===2)circle(p.x,p.y,17+f*2,'#ffeb8c',2)
   }
   if(!reduced)for(let i=0;i<6;i++){
    let p=point(mix(l.s,r.s,(i+f*2)/8));glint(p.x,p.y+sin(i*7+f*6)*5,2+f*3)
@@ -204,6 +203,106 @@ function bolt(p,q,t){
  for(const [w,col] of [[11,'#9c19ff72'],[5,'#db62ff'],[2,'#ffffff']]){c.strokeStyle=col;c.lineWidth=w;c.stroke()}
 }
 const rainbow=['#ff3a4b','#ff922c','#fef344','#60fa73','#32dbff','#9072ff','#fa89ff']
+// A tapered, forked bolt. Continuous bends keep the white core connected
+// to both ends without re-rolling the shape or touching gameplay randomness.
+function echoArc(p,q,time,seed,strength){
+ const dx=q.x-p.x,dy=q.y-p.y,d=hypot(dx,dy)
+ if(d<1||strength<=0)return
+ const nx=-dy/d,ny=dx/d,phase=seed*5+time*39
+ const amp=min(7,d*.19),path=new Path2D()
+ path.moveTo(p.x,p.y)
+ const steps=d>40?11:7
+ for(let k=1;k<=steps;k++){
+  const u=k===steps?1:(k+.38*sin(k*4+seed))/steps
+  const v=amp*sin(PI*u)*(.78*sin(phase+2.36*k)+.46*cos(.64*phase+1.1*k*k))
+  const x=p.x+dx*u+nx*v,y=p.y+dy*u+ny*v
+  path.lineTo(x,y)
+  if(k===floor(steps*.46)){
+   const bend=amp*(v<0?-1:1)
+   path.lineTo(x+dx*.14+nx*bend,y+dy*.14+ny*bend)
+   path.lineTo(x+dx*.11+nx*bend*1.3,y+dy*.11+ny*bend*1.3)
+   path.lineTo(x+dx*.32+nx*bend*2,y+dy*.32+ny*bend*2)
+   path.moveTo(x,y)
+  }
+ }
+ c.save();c.globalAlpha=strength;c.lineJoin=c.lineCap='round'
+ // Stack the same spectrum as the flight trail across each fork. Keep
+ // its order consistent on both sides of the strike.
+ const spacing=min(d/14,1.95)*(.58+.42*strength)*(seed&&dx<0?-1:1)
+ c.lineWidth=19;c.strokeStyle='#6b35ff45';c.stroke(path)
+ rainbow.forEach((col,k)=>{
+  const offset=(k-3)*spacing
+  c.save();c.translate(nx*offset,ny*offset)
+  c.lineWidth=abs(spacing)+1.15;c.strokeStyle=col;c.stroke(path);c.restore()
+ })
+ c.lineWidth=1.45;c.strokeStyle='#ffffff';c.stroke(path)
+ c.restore()
+}
+function surgeJet(p,q,time,seed,strength){
+ const dx=q.x-p.x,dy=q.y-p.y,d=hypot(dx,dy)
+ if(d<1||strength<=0)return
+ c.save();c.translate(p.x,p.y);c.rotate(atan2(dy,dx))
+ c.lineCap='round';c.lineJoin='round'
+ const phase=seed*7+time*35
+ for(const side of [-1,1,0]){
+  const bend=side*min(13,d*.44)+sin(phase+side)*3
+  c.beginPath();c.moveTo(0,0)
+  if(side){
+   // Each tongue trails off independently instead of closing on the spine.
+   const tip=d*(side>0?.81:.64)
+   c.bezierCurveTo(tip*.45,-bend*.18,tip*.56,bend*.97,tip,bend*.73)
+  }else c.bezierCurveTo(d*.34,bend*1.65,d*.58,-bend*.52,d,0)
+  c.globalAlpha=strength*(side ? .79 : 1)
+  for(const [w,col] of [[16,'#ff3a003b'],[9,'#ff4a02'],[5,'#ffbb00'],[2.3,'#fffbd0']]){
+   c.lineWidth=w*(side ? .53 : 1)*strength;c.strokeStyle=col;c.stroke()
+  }
+ }
+ c.restore()
+}
+function powerImpact(f,t){
+ const {nodes,pivot,from}=f.src,solar=f.kind==='surge'
+ const connect=solar?surgeJet:echoArc
+ if(reduced){
+  nodes.forEach((p,j)=>light(p.x,p.y,22,solar?'#ff9c19':rainbow[j*3%7],.48*(1-t)))
+  return
+ }
+ // The flight contracts into the hit. Both branches fade before pullback.
+ const tail=clamp(t/.58)**2
+ connect({x:mix(from.x,f.x,tail),y:mix(from.y,f.y,tail)},f,f.age,0,1-tail)
+ const stagger=.29/max(pivot,nodes.length-1-pivot,1)
+ for(let j=0;j<nodes.length;j++){
+  const p=nodes[j],lag=abs(j-pivot)*stagger,u=clamp((t-lag)/(1-lag))
+  if(p.pops&&u<.21){
+   const r=R*(1-(u/.21)**2)
+   c.drawImage(glass[p.c],p.x-r,p.y-r,2*r,2*r)
+  }
+  if(j!==pivot){
+   const prev=nodes[j+Math.sign(pivot-j)],reach=clamp(1+(t-lag)/stagger)
+   const end={x:mix(prev.x,p.x,reach),y:mix(prev.y,p.y,reach)}
+   connect(prev,end,f.age,j+1,clamp((.84-t)/.44))
+  }
+  if(t<lag)continue
+  const hot=(1-u)**2
+  light(p.x,p.y,30,solar?'#ff6000':rainbow[j*3%7],hot)
+  light(p.x,p.y,15,solar?'#ffcc24':'#59eaff',hot*(solar ? .85 : .45))
+  c.save();c.globalAlpha=hot
+  glint(p.x,p.y,12*hot)
+  c.restore()
+  for(let k=0;k<4;k++){
+   const a=j*2.1+k*2.4,dist=(15+9*sin(a*4))*(1-hot)
+   const x=p.x+cos(a)*dist,y=p.y+sin(a)*dist+9*u*u
+   const r=(k%2?2:3)*sin(PI*sqrt(u))
+   if(solar){
+    c.save();c.translate(x,y);c.rotate(a);c.globalAlpha=1-u*u
+    c.drawImage(splashes[k%2?1:2].flame,-6*r,-1.5*r,7*r,3*r);c.restore()
+   }else{
+    const col=rainbow[(j*4+k)%7]
+    c.save();c.translate(x,y);c.rotate(a+u*3)
+    box(-r,-r,2*r,2*r,r*.35,col);box(-r*.7,-r*.7,r,r,r*.2,'#ffffffbb');c.restore()
+   }
+  }
+ }
+}
 function flight(){
  const {a,i,t}=shot,p=origin(a,t)
  if(!reduced){
@@ -219,7 +318,7 @@ function flight(){
    }
   }
  }
- if(i>=0)energy.draw(c,i,p.x,p.y,17,animTime,72)
+ if(i>=0)energy.draw(c,i,p.x,p.y,17,animTime,72,1)
  else marble(shot.c,p.x,p.y)
 }
 function particles(f){
@@ -235,12 +334,14 @@ function particles(f){
   light(x,y,30,'#ffff0c');c.drawImage(art.reward,x-25,y-17,50,34)
  }else if(kind==='splash'||kind==='spark'){
   matchSplash(f,t)
+ }else if(kind==='echo'||kind==='surge'){
+  powerImpact(f,t)
+ }else if(kind==='fade'){
+  light(x,y,15,color[f.c],.42*(1-t))
  }else if(reduced){
   circle(x,y,17,'#fff9bf',2)
  }else if(kind==='magic'){
-  if(f.c===2){if(t<.63)for(const p of src)bolt({x,y},p,clock)}
-  else if(f.c===1)rainbow.forEach((v,j)=>circle(x,y,10+j*3+u*47,v,2.5))
-  else{light(x,y,90*u,'#ff8612');circle(x,y,75*u,'#ffea61',5*(1-t));circle(x,y,90*u,'#ff8805',2)}
+  if(t<.63)for(const p of src)bolt({x,y},p,clock)
  }else{
   const burst=kind==='pop'||kind==='contact',seam=kind==='contact'
   const tint=seam?'#ffae1a':color[f.c]
@@ -256,61 +357,4 @@ function particles(f){
   }
  }
  c.restore()
-}
-function hud(){
- let {pause,levelBtn,pads,watch}=layout
- const left=total-cleared
- if(wide){
-  wood(7,14,71,H-28,29);label('Score',42,114,15);label(score,42,140,19)
-  label('Wave',42,175,16);label(stage+' / 2',42,199,18)
-  label(left+' left',42,235,15)
-  wood(W-77,30,70,H-60,29)
- }else{
-  wood(18,14,W-36,57,22)
-  label('Score',123,31,15,'#fff299');label(score.toLocaleString('en-US'),123,52,24)
-  line(175,24,175,60,2,'#74320d');line(177,24,177,60,1,'#ffb961')
-  label('Wave '+stage+'/2',223,33,16);label(left+' left',289,33,14,'#fff299')
-  box(193,46,116,13,6,'#f8b84e');box(194,45,114,12,6,'#522307')
-  box(196,47,max(5,110*cleared/total),8,4,gradient(47,8,green))
-  wood(58,H-89,274,65,24)
- }
- coin(levelBtn.x,levelBtn.y,31,['#fffb91','#ffbb23','#ff8412'])
- label('Level',levelBtn.x,levelBtn.y-10,13,'#7b3406','#ffed9a',1.5)
- label(level,levelBtn.x,levelBtn.y+9,24,'#ffffff','#913809',3.5)
- coin(pause.x,pause.y,28);label('pause',pause.x,pause.y,30,'white','#336407',2,'Material')
-
- for(let i=0;i<3;i++){
-  const p=pads[i],x=p.x,y=p.y,on=i===arm
-  if(on)light(x,y,46,'#fff70b')
-  coin(x,y,29,['#552109','#130e24','#522b0a'])
-  if(on)circle(x,y,30,'#fff9ad',3)
-  c.save();if(!stock[i]&&!fever)c.globalAlpha=.5
-  energy.draw(c,i,x,y,on?24:22,reduced?0:floor(animTime*18)/18,72);c.restore()
-  circle(x+20,y+12,11,'#ffda52');circle(x+20,y+12,9,on?'#349603':'#683314')
-  label(on?'check':fever?fever:stock[i],x+20,y+12,14,'#ffffed','#4c2608',1,on?'Material':'Fredoka')
-  label(powers[i],x,y+33,15,'#fffbe5','#522909',3.5)
- }
- let info=entry?'Wave '+stage+'  ·  Get ready':fever?'Frog Fever  ·  '+fever+' free':arm>=0?intro[arm]:wait>0?(remaining?'Wave clear!':'Beautiful!'):!started?(level===2&&loaded!==2?'Tap the frog to swap':stage===2?'Wave 2  ·  Shoot when ready':loaded===2?'Aim at the red pair':'Tap the frog to swap'):mode==='Think'?'Think  ·  Take your time':mode==='Frenzy'?'Frenzy  ·  No loss':join?'Chain reaction!':'Tap the frog to swap'
- if(!wide){
-  if(aim&&arm===-1)info='Release to shoot'
-  if(arm>=0&&!fever)info=powers[arm]+'  ·  '+intro[arm]
-  if(danger()>.04&&!aim&&!wait&&!entry)info=plunge?'Into the whirlpool!':'Watch the whirlpool!'
-  label(info,195,H-116,16.5,'#fffde9','#003a39',4)
-  if(!started&&!entry&&stage===1&&!trick&&!fever&&arm<0&&level===6){
-   coin(watch.x,watch.y,18);label('play_arrow',watch.x,watch.y,22,'#ffffed','#166609',1,'Material')
-  }
-  if(level===3||level===11){
-   marble(3,100,83,9);label(min(3,hunt)+'/3',126,83,14,'#fffde0','#053c3e',3)
-  }
-  if(!fever){
-   label('Fever',168,83,14,'#fffbb1','#003739',3)
-   for(let j=0;j<3;j++){
-    const x=195+25*j
-    box(x,79,23,9,4,'#0a3941');box(x+1,80,21,6,3,j<charge?gradient(80,6,gold):'#388082')
-   }
-  }else label('Frog Fever',195,84,16,'#fff892','#824308',3)
- }else{
-  label(fever?'Free '+fever:charge+'/3',42,H-107,15,'#ffed6c')
-  label('Fever',42,H-126,13)
- }
 }
