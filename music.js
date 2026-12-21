@@ -88,25 +88,33 @@ const pondMusic=(()=>{
   get status(){return {loaded:!!tracks,active:sources.length,offset,vol:main?.gain.value,high:accent?.gain.value,cutoff:tone?.frequency.value,seconds:tracks?.map(t=>t.duration)}}}
 })()
 
-// A soft wooden strike with a hollow, water-like tail. One cached D4 voice.
-// Retune only the playback rate, without using the board's random sequence.
+// A single launch has two soft mallet contacts. Render both into one buffer
+// so their spacing stays precise, even on a slow frame or when effects stop.
 function pondTong(rate){
  const data=new Float32Array(Math.round(rate*.46))
- for(let i=0;i<data.length;i++){
-  const t=i/rate
-  const attack=Math.sin(Math.min(1,t/.011)*Math.PI/2)**2
-  const phi=2*Math.PI*293.6648*(t+.0024*(1-Math.exp(-t/.022)))
-  const body=Math.sin(phi)*Math.exp(-t/.091)
-  const shell=.33*Math.sin(2.006*phi)*Math.exp(-t/.052)+.14*Math.sin(2.82*phi)*Math.exp(-t/.032)
-  const water=.22*Math.sin(.5*phi)*Math.exp(-t/.055)+.10*Math.sin(1.009*phi)*Math.exp(-t/.146)
-  data[i]=.128*attack*(body+shell+water)*Math.min(1,(data.length-1-i)/(rate*.035))
+ function strike(delay,hz,gain,decay){
+  const start=Math.round(rate*delay)
+  for(let i=start;i<data.length;i++){
+   const t=(i-start)/rate
+   const rise=Math.sin(Math.min(1,t/.005)*Math.PI/2)**2
+   const phase=2*Math.PI*hz*(t+.00048*(1-Math.exp(-t/.012)))
+   // The octave carries the hollow body on small phone speakers.
+   const body=(Math.sin(phase)+.19*Math.sin(phase*1.006))*Math.exp(-t/decay)
+   const rim=.66*Math.sin(phase*2.002)*Math.exp(-t/.048)
+            +.24*Math.sin(phase*3.008)*Math.exp(-t/.027)
+   const mallet=(.27*Math.sin(phase*4.16)+.11*Math.sin(phase*5.43))*Math.exp(-t/.011)
+   data[i]+=gain*rise*(body+rim+mallet)*Math.min(1,(data.length-1-i)/(rate*.032))
+  }
  }
+ strike(0,246.942,.143,.054)
+ strike(.132,220,.110,.072)
  return data
 }
-const tongPhrase=[0,2,0,-3,0,2,5,2]
+// Small differences in touch, with the same two notes on every launch.
+const tongPhrase=[1,.993,1.007,.997]
 let tongBuffer,tongIndex=0
 function playTong(){
- const rate=2**(tongPhrase[tongIndex]/12)
+ const rate=tongPhrase[tongIndex]
  tongIndex=(tongIndex+1)%tongPhrase.length
  if(!ac)return rate
  if(!tongBuffer){
