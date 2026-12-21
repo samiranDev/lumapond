@@ -1043,7 +1043,7 @@ const pondMap=(()=>{
   resume=!initial&&!ended
   current=initial?1:ended&&victory.visible?min(names.length,level+1):level
   refitAfterResult=false
-  dismiss();silence();paused=true;active=true
+  dismiss();stopEffects();paused=true;active=true
   document.body.classList.add('mapping')
   canvas.inert=$('inputs').inert=true
   if(resume)fitPaused()
@@ -1387,7 +1387,7 @@ function createPondSpin(coin,gem){
   return distance-peak*span/2.62*(1-clamp((t-coast)/span))**2.62
  }
  function clickNote(t){
-  if(t-lastSound<.085||!sound||film||!ac||document.hidden)return
+  if(t-lastSound<.085||!ac||!effectsAllowed())return
   lastSound=t
   const o=ac.createOscillator(),g=ac.createGain(),now=ac.currentTime
   o.frequency.setValueAtTime(590,now);o.frequency.exponentialRampToValueAtTime(245,now+.05)
@@ -1954,7 +1954,7 @@ function createSpinTreasure(sheet,coin,gem,again,weekly=null){
   const sequence=[[.95,523],[1.17,659],[1.29,784],[1.43,1047],[1.63,1319]]
   while(nextNote<sequence.length&&t>=sequence[nextNote][0]){
    const [at,freq]=sequence[nextNote++]
-   if(t-at>.13||!ac||!sound||document.hidden||film||reduced)continue
+   if(t-at>.13||!ac||!effectsAllowed()||reduced)continue
    const o=ac.createOscillator(),g=ac.createGain(),now=ac.currentTime
    o.frequency.value=freq
    g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.05,now+.015)
@@ -2786,7 +2786,7 @@ function createAirdrop(coin,gem,heart){
   }
  }
  function impact(frequency,volume,duration){
-  if(!ac||!sound||document.hidden||film||reduced)return
+  if(!ac||!effectsAllowed()||reduced)return
   const o=ac.createOscillator(),g=ac.createGain(),at=ac.currentTime
   o.type='sine';o.frequency.value=frequency
   o.frequency.exponentialRampToValueAtTime(frequency*.66,at+duration)

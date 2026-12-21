@@ -15,7 +15,7 @@ const pondMusic=(()=>{
   try{localStorage.setItem(key,JSON.stringify({enabled,volume,effects:sound}))}catch{}
  }
  function load(){
-  if(!ac||!enabled||!volume||tracks||decoding||failed||film)return
+  if(!ac||audioAway||document.hidden||!enabled||!volume||tracks||decoding||failed||film)return
   decoding=true
   Promise.all(driftTracks.map(b64=>{
    const raw=atob(b64),data=new Uint8Array(raw.length)
@@ -54,11 +54,13 @@ const pondMusic=(()=>{
  }
  function update(){
   if(!ac||!tracks)return
-  if(!enabled||!volume||document.hidden||film||paused||ended||plunge||ac.state!=='running'){stop();return}
+  if(!enabled||!volume||audioAway||document.hidden||film||ac.state!=='running'){stop();return}
   if(!sources.length)play()
   const now=ac.currentTime
-  const lift=fever?1:now<sparkUntil?.87:stage===2?.49:0
-  const focus=!!aim,calm=wait>0||(!started&&stage===2)
+  // Keep the same loop in menus and results. Only the mix follows the screen.
+  const resting=paused||ended||!!plunge
+  const lift=resting?0:fever?1:now<sparkUntil?.87:stage===2?.49:0
+  const focus=!resting&&!!aim,calm=resting||wait>0||(!started&&stage===2)
   const state=[lift,focus,calm,volume].join('/')
   if(state===latest)return
   latest=state
@@ -86,3 +88,35 @@ const pondMusic=(()=>{
   get status(){return {loaded:!!tracks,active:sources.length,offset,vol:main?.gain.value,high:accent?.gain.value,cutoff:tone?.frequency.value,seconds:tracks?.map(t=>t.duration)}}}
 })()
 
+// A soft wooden strike with a hollow, water-like tail. One cached D4 voice.
+// Retune only the playback rate, without using the board's random sequence.
+function pondTong(rate){
+ const data=new Float32Array(Math.round(rate*.46))
+ for(let i=0;i<data.length;i++){
+  const t=i/rate
+  const attack=Math.sin(Math.min(1,t/.011)*Math.PI/2)**2
+  const phi=2*Math.PI*293.6648*(t+.0024*(1-Math.exp(-t/.022)))
+  const body=Math.sin(phi)*Math.exp(-t/.091)
+  const shell=.33*Math.sin(2.006*phi)*Math.exp(-t/.052)+.14*Math.sin(2.82*phi)*Math.exp(-t/.032)
+  const water=.22*Math.sin(.5*phi)*Math.exp(-t/.055)+.10*Math.sin(1.009*phi)*Math.exp(-t/.146)
+  data[i]=.128*attack*(body+shell+water)*Math.min(1,(data.length-1-i)/(rate*.035))
+ }
+ return data
+}
+const tongPhrase=[0,2,0,-3,0,2,5,2]
+let tongBuffer,tongIndex=0
+function playTong(){
+ const rate=2**(tongPhrase[tongIndex]/12)
+ tongIndex=(tongIndex+1)%tongPhrase.length
+ if(!ac)return rate
+ if(!tongBuffer){
+  const samples=pondTong(ac.sampleRate)
+  tongBuffer=ac.createBuffer(1,samples.length,ac.sampleRate)
+  tongBuffer.copyToChannel(samples,0)
+ }
+ const node=ac.createBufferSource()
+ node.buffer=tongBuffer;node.playbackRate.value=rate
+ node.connect(ac.destination)
+ notes.add(node);node.onended=()=>notes.delete(node)
+ node.start()
+}

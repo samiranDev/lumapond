@@ -246,7 +246,9 @@ Use Resume or the close button to play again. Settings, Levels and How to play r
 Resizing while paused fits the existing board to the available space so a shot or cascade stays intact. A rotated board can have extra margins. The prototype still restarts on a resize during active gameplay. All review changes stay separate from the native Android app.
 
 DEWDROP DRIFT
-Open index.html and press Watch combo or interact with the board to start the music. Pause and open Settings for Music, Volume and Sound effects. These preferences are stored only in this browser when local storage is available. Game progress remains temporary. Music stops on pause, results, loss of focus and backgrounding. Resume continues the track from its previous position.
+Open index.html. If the browser waits for permission to play audio, tap anywhere. The music continues across Home, Map, rewards, levels, Pause and results. It softens in menus and while aiming. It stops when the game loses focus or moves to the background, then resumes from the same position. Music, Volume and Sound effects are independent browser preferences in Settings.
+
+Listen to Pond-Tong-Preview.mp3 for ten seconds of shots with music. Each launch plays one soft wooden tong with a rounded water resonance. The notes follow a short phrase in the key of Dewdrop Drift. The same synthesized voice is available in art/shot.wav for browsers without Web Audio. Earlier videos demonstrate the previous sound mix.
 
 Dewdrop-Drift.mp3 is a 32-bar listening mix at 105 BPM. Dewdrop-Gameplay.mp4 is a short edited demonstration using existing gameplay footage and effects with the new music. In play, the plucked melody, keys, bass and percussion soften during aiming. A synchronized bell and percussion layer comes forward on cascades, Wave 2 and Frog Fever. The shooting plop and Victory sounds are preserved.
 

@@ -1,20 +1,32 @@
 const modal=$('modal'),playing=new Set(),notes=new Set()
 let ac,last=0,ready=false,film=false,refitAfterResult=false
+let audioAway=document.hidden||!document.hasFocus()
+function effectsAllowed(){return sound&&!film&&!audioAway&&!document.hidden}
 function unlock(){
- if((sound||pondMusic.enabled)&&window.AudioContext&&!film){
-  ac??=new AudioContext()
-  if(ac.state==='suspended')ac.resume()
-  pondMusic.load()
+ if(audioAway||document.hidden||film||(!sound&&!pondMusic.enabled)||!window.AudioContext)return
+ if(!ac){
+  ac=new AudioContext()
+  ac.onstatechange=()=>{if(ac.state==='running')pondMusic.load();pondMusic.update()}
  }
+ if(ac.state==='running')pondMusic.load()
+ else if(ac.state==='suspended'||ac.state==='interrupted')ac.resume().catch(()=>{})
 }
+// A browser may wait for a gesture anywhere, including the Home artwork.
+for(const type of ['pointerdown','pointerup','keydown','click'])document.addEventListener(type,unlock,true)
 function audio(name,rate=1){
- if(!sound||film||document.hidden)return
- let s=new Audio('art/'+name+'.wav');s.volume=name==='shot'?.62:.32;s.playbackRate=rate
+ if(!effectsAllowed())return
+ if(name==='shot'){
+  rate=playTong()
+  if(ac)return
+ }
+ const s=new Audio('art/'+name+'.wav')
+ s.volume=name==='shot'?1:.32;s.playbackRate=rate
+ if(name==='shot')s.preservesPitch=false
  playing.add(s);s.onended=()=>playing.delete(s);s.play().catch(()=>playing.delete(s))
 }
 function bell(n){
  pondMusic.match(n)
- if(!ac||!sound||film||document.hidden)return
+ if(!ac||!effectsAllowed())return
  const now=ac.currentTime
  for(const {hz,delay,volume} of awardNotes(n)){
   const o=ac.createOscillator(),g=ac.createGain(),at=now+delay
@@ -24,7 +36,7 @@ function bell(n){
   o.connect(g).connect(ac.destination);o.start(at);o.stop(at+.44)
  }
 }
-function silence(){pondMusic.stop();for(let s of playing)s.pause();playing.clear();for(let o of notes)o.stop();notes.clear()}
+function stopEffects(){for(let s of playing)s.pause();playing.clear();for(let o of notes)o.stop();notes.clear()}
 function surfaceSize(){
  const st=getComputedStyle(document.querySelector('main'))
  const w=innerWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight)
@@ -124,7 +136,7 @@ function show(html,canClose=true){
  lesson.close()
  restPanel.close()
  victory.close()
- paused=true;aim=drag=null;silence()
+ paused=true;aim=drag=null;stopEffects()
  modal.innerHTML=(canClose?'<button class="icon close" aria-label="Close" data-action="back">&#xf647;</button>':'')+html
  placeDialog();$('screen-shade').hidden=false
  if(!modal.open)modal.showModal()
@@ -185,7 +197,7 @@ function action(a){
  if(['pause','levels','settings','help','feverInfo'].includes(a)){panel(a);return}
  if(['music','sound'].includes(a)){
   if(a==='music')pondMusic.toggle()
-  else{sound=!sound;pondMusic.save()}
+  else{sound=!sound;if(!sound)stopEffects();pondMusic.save()}
   unlock()
   const b=modal.querySelector('[data-action="'+a+'"]')
   const on=a==='sound'?sound:pondMusic.enabled
@@ -204,7 +216,7 @@ function action(a){
  if(a==='back'){if(fromPause)return panel('pause');dismiss();if(ended)result(!balls.length||mode==='Frenzy');return}
  if(a==='swap'){swap();return}
  if(a.startsWith('power')){power(+a.slice(5));return}
- dismiss();silence()
+ dismiss();stopEffects()
  if(a==='demo'){setup(6);trick=.72;sync();return}
  else if(a.startsWith('go'))setup(+a.slice(2))
  else {setup(level+(a==='prev'?-1:a==='reset'?0:1));if(a==='gift'){stock[2]++;sync()}}
@@ -272,9 +284,21 @@ window.onkeydown=e=>{
  if(e.key==='s')swap()
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();angle+=e.key==='ArrowLeft'?-.035:.035;aim=true}
 }
-function quiet(){silence();if(ready&&!paused&&!ended&&!film)panel('pause')}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet()})
+function quiet(){
+ audioAway=true
+ pondMusic.stop();stopEffects()
+ if(ready&&!paused&&!ended&&!film)panel('pause')
+}
+function returnToPond(){
+ if(document.hidden||!document.hasFocus())return
+ audioAway=false
+ if(ready)unlock()
+}
+document.addEventListener('visibilitychange',()=>document.hidden?quiet():returnToPond())
 window.addEventListener('blur',quiet)
+window.addEventListener('focus',returnToPond)
+window.addEventListener('pagehide',quiet)
+window.addEventListener('pageshow',returnToPond)
 // Fit the same frozen world after a viewport change, without restarting a wave.
 function fitPaused(){
  const st=getComputedStyle(document.querySelector('main'))
@@ -357,6 +381,7 @@ async function start(){
  else lesson.open(true)
  loader.advance()
  loader.finish()
+ returnToPond()
  last=performance.now()
  requestAnimationFrame(loop)
 }

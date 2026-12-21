@@ -218,7 +218,7 @@ const pondFinish=(()=>{
   return out
  }
  function soundAt(left){
-  if(!ac||film||!sound||document.hidden||reduced)return
+  if(!ac||!effectsAllowed()||reduced)return
   const rate=slow ? .5 : 1
   if(playingNode&&notes.has(playingNode)&&playingNode.playbackRate.value===rate)return
   if(playingNode&&notes.has(playingNode))playingNode.stop()

@@ -259,9 +259,9 @@ function star(at,f,number){
   if(!s.still&&!film)s.frame=requestAnimationFrame(tick)
  }
  function begin(s,skip=false){
-  cancelAnimationFrame(s.frame);silence()
+  cancelAnimationFrame(s.frame);stopEffects()
   s.start=performance.now();s.node=null
-  if(sound&&!skip&&!s.still&&ac&&!film&&!document.hidden){
+  if(effectsAllowed()&&!skip&&!s.still&&ac){
    const buffer=ac.createBuffer(1,44100*4,44100)
    buffer.copyToChannel(soundCache[s.n],0)
    const node=ac.createBufferSource()
@@ -274,7 +274,7 @@ function star(at,f,number){
  }
  function close(){
   if(!active)return
-  cancelAnimationFrame(active.frame);silence();active=null
+  cancelAnimationFrame(active.frame);stopEffects();active=null
   $('screen-shade').style.removeProperty('opacity')
   modal.classList.remove('celebrate')
   modal.style.removeProperty('width');modal.style.removeProperty('height')

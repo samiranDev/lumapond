@@ -20,7 +20,7 @@ function drainPosition(i){
  return mix(start,packed,close)+travel
 }
 function drainSound(){
- if(!sound||!ac||film||document.hidden)return
+ if(!ac||!effectsAllowed())return
  const n=floor((sinkTime-plunge)/.106)
  if(n<=drainLast||sinkTime-plunge>drainSpan)return
  drainLast=n
