@@ -13,7 +13,13 @@ let routeFinish=0
 let sunlitRipples=true,pondBed
 let seam=17.6
 let edges=[],edgePath=[],stream=[],springs=[]
+// The two surfaces share the exact artwork, uniform crop, tint and light field.
 function waterLayer(){
+ const locations=paintWaterBed(c,W,H,wide,world)
+ if(locations)springs=locations
+}
+function paintWaterBed(c,W,H,wide,world){
+ let locations
  c.save()
  if(wide){c.translate(0,H);c.rotate(-PI/2)}
  const a=wide?H:W,b=wide?W:H
@@ -27,11 +33,15 @@ function waterLayer(){
   const k=max(a/sw,b/sh),w=sw*k,h=sh*k,x=(a-w)/2,y=(b-h)/2
   c.drawImage(img,img.width*(world-1)/4+2,0,sw,sh,x,y,w,h)
   const loc=(u,v)=>wide?{x:y+v*h,y:H-x-u*w}:{x:x+u*w,y:y+v*h}
-  springs=[[],[[.215,.235],[.455,.17],[.321,.939]],[[.304,.10],[.15,.83],[.88,.79]],[[.88,.103],[.187,.892]],[[.15,.133],[.85,.13]]][world].map(([u,v])=>loc(u,v))
+  locations=[[],[[.215,.235],[.455,.17],[.321,.939]],[[.304,.10],[.15,.83],[.88,.79]],[[.88,.103],[.187,.892]],[[.15,.133],[.85,.13]]][world].map(([u,v])=>loc(u,v))
  }
  c.restore()
- c.fillStyle=gradient(0,H,['#08273e5a','#f6fcad0d','#00182a02','#02565e0e','#04152c6a'])
+ const tint=c.createLinearGradient(0,0,0,H)
+ ;['#08273e5a','#f6fcad0d','#00182a02','#02565e0e','#04152c6a'].forEach((col,i)=>tint.addColorStop(i/4,col))
+ c.fillStyle=tint
  c.fillRect(0,0,W,H)
+ pondLight.depth(c,W,H)
+ return locations
 }
 function makeEdges(){
  const smooth=path.map((p,i)=>{
@@ -139,7 +149,7 @@ function buildBase(){
  base=layer(W,H);makeEdges();routeWater.build();waterLayer()
  pondBed=null
  if(sunlitRipples){
-  pondBed=base;pondLight.build();pondLight.depth(c,world);base=layer(W,H)
+  pondBed=base;pondLight.build();base=layer(W,H)
  }
  sculptBanks();road();dressBanks();drawEntrance();outlet()
  c=ctx

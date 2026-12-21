@@ -1,8 +1,58 @@
+// Coordinates in the 400-unit victory frame. The usable ribbon lies between
+// y=38 and y=82 at the middle, falling about 11 units at either shoulder.
+const ribbonCache=new Map()
+function ribbonTitle(title){
+ if(ribbonCache.has(title))return ribbonCache.get(title)
+ const tile=document.createElement('canvas')
+ tile.width=1200;tile.height=336
+ const g=tile.getContext('2d')
+ g.scale(3,3);g.lineJoin='round';g.textBaseline='alphabetic'
+ g.font='650 46px Fredoka'
+ const m=g.measureText(title)
+ const descender=m.actualBoundingBoxDescent>4
+ const scale=min(1,220/(m.actualBoundingBoxLeft+m.actualBoundingBoxRight),
+  (descender?39:35)/(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent))
+ const center=(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2
+ const baseline=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2+(descender?3:0)
+ let prefix=''
+ for(const char of title){
+  prefix+=char
+  const width=g.measureText(char).width
+  const x=(g.measureText(prefix).width-width/2-center)*scale
+  g.save()
+  g.translate(200+x,58.7+.00108*x*x);g.rotate(Math.atan(.00216*x))
+  g.scale(scale,scale);g.translate(-width/2,baseline)
+  g.lineWidth=1.9;g.strokeStyle='#8b2a09';g.fillStyle='#963609'
+  g.strokeText(char,0,2.8);g.fillText(char,0,2.8)
+  g.strokeText(char,0,0)
+  const face=g.createLinearGradient(0,-m.actualBoundingBoxAscent,0,m.actualBoundingBoxDescent)
+  face.addColorStop(0,'#ffffff');face.addColorStop(.62,'#fffef1');face.addColorStop(1,'#ffeaa2')
+  g.fillStyle=face;g.fillText(char,0,0);g.restore()
+ }
+ if(ribbonCache.size>=6)ribbonCache.delete(ribbonCache.keys().next().value)
+ ribbonCache.set(title,tile)
+ return tile
+}
+function frameTitle(title){
+ return '<h2 id="restTitle" aria-label="'+title+'"></h2>'
+}
+function fitFrame(wrap){
+  const heading=wrap.querySelector('#restTitle')
+  if(!heading.firstChild)heading.appendChild(ribbonTitle(heading.getAttribute('aria-label')))
+  const screen=placeDialog()
+  const wide=screen.width>screen.height*1.25&&screen.height<600
+  const w=wide?730:416,h=wide?510:650
+  const k=min((screen.width-6)/w,(screen.height-8)/h,1.28)
+  wrap.classList.toggle('flat',wide)
+  Object.assign(wrap.style,{width:w+'px',height:h+'px',transform:'scale('+k+')'})
+  wrap.style.setProperty('--tap',max(64,48.2/k)+'px')
+  modal.style.width=w*k+'px';modal.style.height=h*k+'px'
+}
 // Luma's independent nap clock never advances the game or plays audio.
 const restPanel=(()=>{
  let current=null
  const poses=[]
- function lily(g,t){
+ function lily(g,t,portrait){
   g.save()
   g.translate(160,124+3*sin(t*PI/2));g.rotate(.018*sin(t*PI/2))
   function ellipse(x,y,w,h,fill){
@@ -26,9 +76,11 @@ const restPanel=(()=>{
    ellipse(x-r*.3,y-r*.48,r*.35,r*.21,'#fff')
   }
   const tick=floor(t*30)%120,frame=tick%60,img=poses[floor(tick/60)]
-  if(img?.complete&&img.naturalWidth)g.drawImage(img,frame%10*320,floor(frame/10)*320,320,320,-88,-161,176,176)
+  if(portrait)g.drawImage(portrait,-88,-161,176,176)
+  else if(img?.complete&&img.naturalWidth)g.drawImage(img,frame%10*320,floor(frame/10)*320,320,320,-88,-161,176,176)
   else g.drawImage(luma3d.draw(t,-1),-88,-161,176,176)
   g.restore()
+  if(portrait)return
   for(let i=0;i<6;i++){
    const x=[54,248,82,273,28,229][i]+4*sin(t*PI/2+i),y=[55,28,22,75,90,63][i]+6*cos(t*PI/2+i)
    const r=1.65+.9*sin(t*PI+2.24*i)
@@ -51,15 +103,7 @@ const restPanel=(()=>{
  }
  function resize(){
   if(!current)return false
-  const screen=placeDialog()
-  const wide=screen.width>screen.height*1.25&&screen.height<600
-  const w=wide?730:416,h=wide?510:650
-  const k=min((screen.width-6)/w,(screen.height-8)/h,1.28)
-  const wrap=current.wrap
-  wrap.classList.toggle('flat',wide)
-  Object.assign(wrap.style,{width:w+'px',height:h+'px',transform:'scale('+k+')'})
-  wrap.style.setProperty('--tap',max(64,48.2/k)+'px')
-  modal.style.width=w*k+'px';modal.style.height=h*k+'px'
+  fitFrame(current.wrap)
   return true
  }
  function close(){
@@ -72,7 +116,7 @@ const restPanel=(()=>{
  function open(){
   const item=(action,icon,word)=>btn(action,'<span class="icon" aria-hidden="true">'+icon+'</span>'+word,'pondChoice')
   show('<div class="stage nap"><canvas width="640" height="328" aria-hidden="true"></canvas>'+
-   '<section class="pauseFrame"><h2 id="restTitle" aria-label="Paused"><svg viewBox="0 0 400 90" aria-hidden="true"><defs><path id="restTitleCurve" d="M70 79 Q200 49 330 79"/></defs><text><textPath href="#restTitleCurve" startOffset="50%" text-anchor="middle">Paused</textPath></text></svg></h2>'+
+   '<section class="pauseFrame">'+frameTitle('Paused')+''+
    '<div class="restBadge">Level '+level+'</div><div class="restName">'+names[level-1]+'</div>'+
    '<div class="restStats">Wave '+stage+' / 2 <span>•</span> '+score.toLocaleString('en-US')+' points</div>'+
    '<div class="wins">'+btn('back','<span class="icon" aria-hidden="true">&#xf00a0;</span>Resume','advance')+'</div>'+
@@ -90,6 +134,6 @@ const restPanel=(()=>{
   if(!reduced&&!film)current.raf=requestAnimationFrame(animate)
   modal.focus({preventScroll:true})
  }
- return {open,close,draw,resize,get visible(){return !!current}}
+ return {open,close,draw,resize,lily,get visible(){return !!current}}
 })()
 

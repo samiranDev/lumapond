@@ -1,4 +1,4 @@
-﻿// Glass inclusions. Bake the three reliefs once above the original moving
+// Glass inclusions. Bake the three reliefs once above the original moving
 // material. All dimensions are in a sphere with radius 100.
 const inclusions=(()=>{
  const tau=2*Math.PI
@@ -72,7 +72,18 @@ const inclusions=(()=>{
   const s=colors(g.createRadialGradient(0,2,5,0,2,79),col+'fa',col+'cf',col+'79',col+'00')
   g.fillStyle=s;g.fillRect(-85,-85,170,170)
  }))
+ // Deep curved crystal shell, stable highlights above the moving plasma.
  const glass=stamp(g=>{
+  const lens=g.createRadialGradient(0,0,57,0,0,100)
+  gem(g,new Path2D('M-100 0 A100 100 0 1 1 100 0 A100 100 0 1 1 -100 0'),
+      colors(lens,'#14042200','#2104312a','#11022488','#fff4fc50'))
+  g.lineCap='round'
+  for(const [radius,start,end,width,tint] of [[93,3.19,5.91,4,'#ffffeed4'],[91,.11,1.53,4,'#fff8fd99'],[78,.48,1.28,4,'#fff9dba3'],[84,2.02,2.75,2,'#fffcef88']]){
+   g.beginPath();g.arc(0,0,radius,start,end);g.lineWidth=width;g.strokeStyle=tint;g.stroke()
+  }
+  const cap=new Path2D('M-81 -28 Q-48 -106 39 -77 Q67 -65 26 -60 Q-35 -61 -81 -28')
+  gem(g,cap,colors(g.createLinearGradient(0,-88,0,-36),'#ffffffff','#fff5fc70','#ffffff03'))
+  g.beginPath();g.ellipse(60,53,11,5,-.88,0,tau);g.fillStyle='#ffffffbd';g.fill()
   g.beginPath();g.ellipse(-34,-66,31,8,-.47,0,tau)
   g.fillStyle=colors(g.createLinearGradient(-40,-80,-28,-56),'#ffffffc4','#ffffff31','#ffffff00');g.fill()
   g.beginPath();g.ellipse(-61,-48,6,4,-.72,0,tau);g.fillStyle='#ffffffd9';g.fill()
@@ -81,7 +92,7 @@ const inclusions=(()=>{
  function draw(g,i,charge,elapsed){
   g.save()
   g.drawImage(depths[i],-1,-1,2,2)
-  const r=1+.055*charge
+  const r=1.12+.045*charge
   g.drawImage(icons[i],-r,-r,2*r,2*r)
   if(charge>0){
    g.save();g.globalCompositeOperation='lighter';g.globalAlpha*=.26*charge

@@ -97,20 +97,20 @@ const victory=(()=>{
  function info(s,t){
   const {n,points,count,totalCount,gift,lv,treasure,flat}=s
   const title=treasure?'Treasure!':'Victory!'
-  for(let i=4;i>=0;i--)label(title,0,65+i,49,i?'#923207':gradient(45,41,['#ffffff','#fffef9','#ffecaa']),i?'#822006':'#9f320c',3)
+  c.drawImage(ribbonTitle(title),-200,0,400,112)
   box(-76,105,152,39,19,'#fffbe1')
   const palette=finishes[barStyle]
   box(-75,104,150,38,19,gradient(104,38,[palette.glow,palette.ink,palette.ink]))
   box(-73,106,146,32,17,gradient(106,32,[palette.glow,palette.rim,palette.ink,palette.rim]))
-  label('Level '+lv,0,122,24,'#ffffef',palette.ink,3)
+  label('Level '+lv,0,122,24,pondColors.ivory,palette.ink,3)
   for(const dir of [-1,1]){
    circle(91*dir,123,5,palette.ink);circle(91*dir,122,4,palette.rim);circle(90*dir,120,1.8,'#fff')
   }
   const ratio=rise(t,lastHit(n)-.05,lastHit(n)+.32)
   const y=flat?265:gift?258:270
   c.save();c.globalAlpha*=rise(t,lastHit(n)-.04,lastHit(n)+.14)
-  label(round(points*ratio).toLocaleString('en-US')+' points',0,y,31,'#75330d','#fff8db',3)
-  label(count+' / '+totalCount+' cleared',0,y+30,20,'#92501f','#fff8db',2)
+  label(round(points*ratio).toLocaleString('en-US')+' points',0,y,31,pondColors.wood,'#fff8db',3)
+  label(count===totalCount?'All marbles cleared!':count+' / '+totalCount+' cleared',0,y+30,20,'#92501f','#fff8db',2)
   c.restore()
   if(gift){
    const a=t-lastHit(n)-.06
@@ -119,7 +119,7 @@ const victory=(()=>{
    const k=1+.09*hump(a,.13,.23)
    c.scale(k,k)
    box(-89,-17,178,38,16,'#8e3e0e');box(-89,-19,178,37,16,gradient(-19,37,['#eeaa53','#c16925','#a94714']))
-   energy.draw(c,2,-59,0,24,floor(t*24)/24,72)
+   energy.draw(c,2,-59,0,24,t)
    label('+1 Storm',23,0,22,'#fffce4','#7c280b',2)
    c.restore()
   }else if(flat){
@@ -149,7 +149,11 @@ const victory=(()=>{
   c.lineJoin='round';c.lineCap='round'
   const ax=s.flat?157:208,ay=s.flat?184:119
   const panelX=s.flat?516:208,panelY=s.flat?2:140
-  const fade=rise(t,0,.23),slide=77*(1-rise(t,0,.38))-8*hump(t,.28,.18)
+  const fade=rise(t,0,.30),slide=63*(1-rise(t,0,.40))-5*hump(t,.31,.21)
+  if(!s.shaded){
+   $('screen-shade').style.opacity=rise(t,0,.38)
+   if(t>=.38)s.shaded=true
+  }
   c.globalAlpha=fade
   c.translate(ax,ay+slide)
   rays(t)
@@ -226,7 +230,14 @@ function star(at,f,number){
  for(let i=0;i<len;i++)out[i]=.52*Math.tanh(out[i]*1.42)
  return new Float32Array(out)
  }
- let active=null
+ let active=null,warmed=null
+ const soundCache=[]
+ function warm(){
+  const n=stars()
+  warmed={n,poses:new Map()}
+  preload(warmed,0);preload(warmed,1)
+ }
+ function prepare(){for(let i=0;i<=3;i++)soundCache.push(track(i))}
  function layoutScene(s){
   const screen=placeDialog()
   s.flat=screen.height<screen.width*.78&&screen.height<630
@@ -252,7 +263,7 @@ function star(at,f,number){
   s.start=performance.now();s.node=null
   if(sound&&!skip&&!s.still&&ac&&!film&&!document.hidden){
    const buffer=ac.createBuffer(1,44100*4,44100)
-   buffer.copyToChannel(track(s.n),0)
+   buffer.copyToChannel(soundCache[s.n],0)
    const node=ac.createBufferSource()
    node.buffer=buffer;node.connect(ac.destination)
    notes.add(node);node.onended=()=>notes.delete(node)
@@ -264,19 +275,22 @@ function star(at,f,number){
  function close(){
   if(!active)return
   cancelAnimationFrame(active.frame);silence();active=null
+  $('screen-shade').style.removeProperty('opacity')
   modal.classList.remove('celebrate')
   modal.style.removeProperty('width');modal.style.removeProperty('height')
   modal.removeAttribute('aria-label')
  }
+ function stars(){return [1,2,3].filter(i=>score/(total*50)>=i/3).length}
  function open(){
   const gift=level%5===0,treasure=mode==='Frenzy'
-  const n=[1,2,3].filter(i=>score/(total*50)>=i/3).length
+  const n=stars()
   const title=(treasure?'Treasure':'Victory')+', level '+level+', '+n+' of 3 stars, '+score+' points, '+cleared+' of '+total+' cleared.'+(gift?' Pond Delivery, one extra Storm.':'')
   const buttons=btn(gift?'delivery':'next',gift?'Pond Delivery':level===20?'Back to level 1':'Continue','advance')+
    '<div>'+btn('reset','Replay','retry')+'<button class="icon map" aria-label="Levels" data-action="levels">&#xf56d;</button></div>'
   show('<div class="stage"><canvas aria-hidden="true"></canvas><button class="actor" aria-label="Skip or replay celebration"></button><div class="wins" inert>'+buttons+'</div></div>',false)
   modal.classList.add('celebrate');modal.setAttribute('aria-label',title);$('live').textContent=title
-  const s=active={poses:new Map(),n,gift,treasure,lv:level,points:score,count:cleared,totalCount:total,still:reduced,screen:modal.querySelector('canvas'),actions:modal.querySelector('.wins')}
+  const s=active={poses:warmed?.n===n?warmed.poses:new Map(),n,gift,treasure,lv:level,points:score,count:cleared,totalCount:total,still:reduced,screen:modal.querySelector('canvas'),actions:modal.querySelector('.wins')}
+  warmed=null
   layoutScene(s)
   s.screen.onclick=()=>{if(!s.finished)begin(s,true)}
   const actorButton=modal.querySelector('.actor')
@@ -295,8 +309,5 @@ function star(at,f,number){
   score=n===3?2850:Math.ceil(n*total*50/3)
   cleared=n===3?total:floor(total*n/3);meters.score=score;board();open()
  }
- return {open,close,resize,preview,sample,track,seek:t=>render(active,t)}
+ return {prepare,warm,stars,open,close,resize,preview,sample,track,seek:t=>render(active,t),get visible(){return !!active}}
 })()
-
-
-

@@ -1,0 +1,18 @@
+CURRENT PREVIEW CHECKS / 19 DECEMBER 2026
+
+PASS 180 opening matches: all 20 levels at nine viewport sizes, from 320x568
+through tablet/desktop and both landscape sizes. Controls retain 48px targets.
+PASS swap, arm/cancel, launch-only spending, finish/material isolation,
+400ms anticipation, five-match cascade/Fever, reduced motion and quiet aiming.
+PASS 50/90/150px separate banner reservations, pause/settings/resume and Victory.
+PASS six popup types in seven viewports, all within the pictured game screen.
+PASS transparent desktop backdrop; only the game screen dims and blurs.
+PASS arched Paused heading and its accessible name; compact rotation controls.
+PASS frozen-board portrait-to-landscape rotation and resumed cascade.
+PASS changing the banner reservation repositions an already-open dialog.
+PASS all 60 route/size combinations: water moves downstream, stays within the
+wet lane and leaves the simulation snapshot unchanged. Aim, pause and reduced
+motion freeze its clock. This is decorative animation, not fluid simulation.
+
+Headless Chromium checks do not establish physical-phone frame rates or comfort.
+Native Android source, signed releases, signing and saves were not changed.

@@ -1,8 +1,229 @@
-LUMA POND   /   FIVE WORLDS   /   GARDEN CHANNEL
-Offline board and motion review  ·  19 December 2026
+LUMA POND   /   FIVE WORLDS   /   HOME AND MAP
+Playable offline review, 21 December 2026
 
-LATEST GAMEPLAY PRESENTATION
-Current: bowed 3D wooden header, curved socket cradle with fitted controls,
+Extract the ZIP and open sunlit-current/index.html in a current browser.
+
+Startup uses a plain teal background, progress bar and percentage.
+The center is available for the publisher logo. The game opens automatically
+when the images, fonts and first scene are ready.
+
+Home and Map use the gameplay canvas dimensions on phones. They share its
+safe-area allowance and optional test banner. All artwork keeps its
+proportions. The preview does not measure Android hardware performance.
+
+Open Sunlit-Review.html for the current 20 screenshots. Sunlit-Contrast-20261221.mp4
+is a silent, frame-stepped animation study of the reward flow. Earlier films and
+screenshots are historical studies. Use index.html for the latest live colors.
+
+Home keeps the juggling frog, lily pad and waterfall. Koi swim on the Map.
+Home has no fish, orbiting lights or animated rings around Luma. The five
+worlds share a teal water tint. Changes of scenery and route material stay
+visible. CSS and canvas controls share ivory, red wood, jade and gold tones.
+Green buttons confirm actions and cyan buttons offer alternatives. Settings
+still lets you change the HUD. The portrait and landscape menu surfaces fit
+the screen independently while an existing game is paused.
+
+Button reflections move behind the type. Slim edges keep the map numbers,
+score, wave count and aim dots visible over changing backgrounds. The daily
+calendar uses solid lettering over the moving gold highlights.
+
+Play starts the indicated level. The Map tab opens the scrolling trail.
+Tap any numbered jewel to play that level. The locator brings the current
+stop back into view. Use the cottage to return Home.
+
+Tap the profile to cycle outfits. Tap the heart to preview a missing life.
+A 15-minute countdown replaces Full in the same space. Tap again to
+return to five hearts. This preview does not charge lives for playing.
+Pass, Events, No Ads and Shop replay their animations.
+Tap the dragonfly delivery to open Special Airdrop. The latches release,
+the lid swings around its rear hinges and the rewards rise from behind
+the front rim. Soft pink light crosses the quilted lining. The background
+light runs at 20% of the initial bright version. Try it switches between
+Golden Luma and the original. Preview shows a celebration. Wear for now
+applies the costume and five gold-rimmed marble colors for this session.
+Use the same steps to remove the look or reload. This is separate from
+the free Royal Luma reward. The $1.99 price and consumables are examples.
+There is no payment, inventory grant, store service or account.
+
+Daily and Spin use slow golden rays behind the rewards. Reduced motion
+keeps these lights still and shows the open chest immediately. Daily has
+an ivory calendar, gold binding, red lacquer rails, lotus corners and the
+animated power marbles. The calendar counts collected days in
+this cycle. Day 7 sits below the first six days on phones and occupies
+the right-hand column in landscape. Each claim is free. Skipping days
+preserves the reward sequence and all collection progress.
+
+Days 1 through 6 give 100 coins, 2 gems, Surge, 250 coins, 5 gems, then
+Echo and Storm. A bonus power stays available across levels until launched
+after the normal stock is spent. Day 7 opens Luma's chest for 10 gems and
+a collectible marble. The trail then repeats. Six marble colors rotate.
+My collection lets you change the marble, try the Sun hat at 14 collected
+days, meet Dart at 21 and wear Royal Luma at 30. These appear on Home.
+
+The preview shares Spin's local browser wallet. Use the same browser and
+address to keep progress. If browser storage is unavailable, the rewards
+last only for this session. There are no accounts, ads or real purchases.
+The Surge, Echo and Storm gifts use the same animated glass as gameplay.
+Surge stays inside the sphere. Reduced motion skips the reward flight.
+
+Spin opens Spin & Earn over the softly blurred pond. For testing,
+tap Spin now or the wheel center. Tap Spin again after a win. There is no
+ad or five-hour wait. The demo video stays inactive. Luma grips the wheel,
+winds up and pushes. The wheel reflects in his eyes. After the stop,
+a hinged treasure chest opens, Luma jumps up and the prize appears.
+Tap Reveal now to skip ahead. Luma keeps waving and blinking while the
+prize floats and the water ripples. Closing the popup stops the animation.
+Reduced motion goes straight to a still prize. The reward is credited once.
+Luma-Ivory-Spin-20261221.mp4 is a silent, frame-stepped recording of one
+spin and the continuing celebration. Ivory-Spin-Start-20261221.png,
+Ivory-Spin-Chest-20261221.png and Ivory-Spin-Win-20261221.png show
+the wheel, chest and prize. The interactive preview includes the rising notes.
+
+Spin uses the Home pond, cream type, jade counters and green Play finish.
+An ivory face (#FFFCF2) sits on a red lacquered wooden base (#A0220A)
+with gold trim, glass droplets and lights. The centre stays a gold star in a blue jewel. Its ring follows
+the speed of the spin and sparks travel to the winning section.
+The Airdrop colors carry into an original 3D chest with a hinged red lid,
+rounded gold bands, a blue star clasp and a soft reflection on the water.
+The model is drawn in islands.js. No reference frames or video are bundled.
+
+Each of the eight slots has a 12.5% chance on every spin. The first random
+byte selects the prize. The second places the pointer within that slot.
+The preview credits the result once at launch. Closing the popup or
+reloading restores the prize and balances when browser storage is available.
+These test coins and gems have no real value or connection to Android saves.
+
+During play, tap the level medal or choose Levels from Pause. Selecting
+the highlighted level or choosing Home and Resume continues the same
+board. Picking a different level starts another round. A win advances
+the map up to level 20. Best stars remain until the page is reloaded.
+
+The home and trail use the original Luma Pond artwork, the pond model,
+procedural lighting, Fredoka and Material Icons. No reference screenshots
+were bundled. Android 1.4.1 and its saved games remain unchanged.
+
+Open HUD.html to compare Royal Jade, Floating Lotus and Premium Adventure
+in portrait and landscape. Select a picture to play with that design.
+Learn-with-Luma-20261221.mp4 shows a silent loop of Luma teaching a match.
+Golden-Stardust-20261221.mp4 starts after Play and shows the route opening,
+the five-match cascade and a Surge shot with sound. Stardust-Closeup-20261221.mp4
+shows the same cascade at half speed without audio. The earlier Score-Fireworks
+and Fever-Pearls recordings show older floating scores.
+Fever-Closeup-20261221.mp4 follows the little frog through three matches
+and all three free shots. The last hit starts charging the next Fever.
+The two Royal-Jade recordings show earlier designs.
+
+Tap the little frog by the powers to check progress. Once the opening
+marbles settle on Level 6, tap the little frog and choose Watch combo.
+Each match lights one pearl. Luma wakes up, smiles and turns gold with
+a crown. Each free power shot uses one pearl. There is no timer.
+The four expressions use the original 3D frog model. No jar or lotus
+is used for Fever. The top stars sit in three equal spaces with colors
+matched to each style. Power marbles and their rims scale together.
+
+In portrait, Pause is on the lower left. Open Pause, then Settings and
+HUD style to switch designs while keeping the current score and board.
+Accent changes the level jewel and menu colors. Choose By world to match
+the environment. A fresh load defaults to Royal Jade unless the link
+specifies a style. Landscape keeps the controls on the sides.
+
+Earlier power demonstrations use the former interface.
+Loaded-Powers-20261221.mp4 compares the three loaded marbles side by side.
+Living-Powers-20261221.mp4 shows separate shots on level 6 at normal speed.
+Surge starts at 0 seconds, Echo at 4 seconds and Storm at 8 seconds.
+In the playable preview, tap a power in the dock to load it and tap again
+to cancel. Drag to aim, then release to fire. Try this before earning Fever.
+
+The following older recordings show the previous power artwork.
+Glass-Closeup-20261221.mp4 follows the marble at Luma's mouth for six seconds.
+Glass-Play-20261221.mp4 shows both waves of level 6 through the victory dance.
+Glass-Whirlpool-20261221.mp4 starts with a split chain near the whirlpool.
+The clips use scripted, fixed-step playback with a synchronized audio mix.
+Older River and Calm videos show previous versions.
+The Android game, purchases, advertising, signing and saves remain unchanged.
+
+THE CURRENT VERSION
+The lesson waits for Play. Tap the wave counter to reopen it during a
+level. Resume keeps the current shot, score, powers and chain in place.
+On levels 5 and 20 the goal describes the no-loss Frenzy rule. Blue
+Marble Hunt on levels 3 and 11 stays optional. The lesson, Pause and
+Victory use one curved title renderer and the same illustrated frame.
+Luma points toward the match, follows the shot and cheers at the pop.
+The lesson uses two original 102-frame sheets rendered from luma3d.js
+at 30 frames per second. Portrait and landscape use different hand poses.
+The floating score uses regular Fredoka. A single match releases fine
+gold dust. At ×2 and ×3, trails rise beside the amount and a small multiplier
+appears above it. From ×4 on, individual digits release arcing fireworks and
+the chime rises through three notes. Only the latest award shows text.
+Reduced motion holds the example still and fades the score without sparks.
+Match points and multipliers are unchanged.
+
+After Play a firefly traces the route without repeating the goal.
+Tap the board or press Space
+to skip the opening. Marbles roll out of the tunnel. Aim at the red pair on
+level 6 and release. Tap Luma to swap. Tap the level medal for all 20 levels.
+Open Pause for How to play or use Watch combo in the desktop sidebar.
+
+Each wave rolls gently as soon as it enters. Between shots, aiming or
+selecting a power slows the current. The four former turn-based levels
+are now Adventure levels. Levels 8 and 18 are Challenge. Levels 5 and 20 are
+no-loss Frenzy. No turn-based mode remains. The new coils and switchbacks
+are about 55% longer on average at 390 x 844, with unchanged wave counts.
+Aim still uses the real first collision.
+
+Watch the small flame inside the red marble. The marks rotate in 3D as
+the marbles move and reverse during pullback. The light stays fixed on
+the glass. Luma turns with the aim, blinks and recoils. The mouth band
+is gone. To compare with the earlier static art, turn off Rolling glass
+in Settings. Reduced motion keeps the new glass but stops its rotation.
+
+The left panel shows level, score and star progress. The right panel
+shows the wave, marbles left and any Marble Hunt count. The dock shows
+stock and Fever progress. Select a power to see its name and effect.
+Inside Surge, flames curl around a molten sun.
+Echo contains a twisting rainbow ribbon. Storm has branching lightning.
+At Luma's mouth, only the contents move. A small contact shadow replaces
+the burst of light and moving sparks. The motion accelerates on release.
+Reduced motion stops all three cores. The dock retains its selection light.
+Power impacts, match effects, 400 ms anticipation,
+fiery pullback, Fever and the existing victory performance are preserved.
+After the last match, blue and gold trails race along the lane, popping
+pearls in sequence. They meet at Luma and open a lotus before the dance.
+On a loss, the gaps close and the entire remaining chain spirals into
+the pool before Try again appears. Tap to skip either ending. Reduced
+motion skips the opening trace, final light trails and whirlpool plunge.
+
+CHECKS
+All three HUD styles passed live switching, control placement and
+non-overlap checks at 320 x 568, 390 x 844 and 844 x 390. The comparison
+page and direct style links were tested separately.
+Checked the three power loops, moving cores, stationary reduced-motion
+poses, pause, muzzle clearance, launch continuity, spending and impacts.
+A scripted browser player cleared both waves on all 20 boards. Opening
+shots and control bounds passed at nine viewport sizes, including 320 x 568,
+360 x 640, 390 x 844, 844 x 390 and tablet layouts. Checked banner separation,
+pause, reduced motion, skip, power spending, swap, cascade and result states.
+Rolling poses retraced the same path on 20 levels at three sizes. All 240
+simulated drains carried the last marble below the surface without moving
+the underlying game pieces. The launch pose matched the loaded marble.
+The geometry test sampled 10,000 seeds at each of three sizes. Only levels
+1-20 have the new longer routes. The remaining seeds test the older generator.
+Review gameplay feel and performance on phones separately.
+
+ARTWORK
+build-powers.cjs generates 120 frames of each power with depth-tested
+geometry, colored glass, diffusion and fixed reflections. The preview
+loads art/surge-loop.png, art/echo-loop.png and art/storm-loop.png.
+Each 1280 x 1536 sheet contains ten columns of 128 px square frames.
+Only regeneration needs Node and ffmpeg. The six-second loops use the
+game clock and blend adjacent frames. The previous solar-glass.png
+and inclusions.js are retained for reference and no longer loaded.
+
+EARLIER REVIEW NOTES, 19 DECEMBER 2026
+The dated information below documents previous studies and their exports.
+The current version above supersedes their route, mode and control details.
+
+Previous version with bowed 3D wooden header, curved socket cradle with fitted controls,
 arched Paused title, fewer props and continuous route-water motion.
 See Calm-Worlds-20261219.png, Curved-Pause-Desktop-20261219.png and
 Calm-Gameplay-20261219.mp4. Reload an already-open tab to use the latest art.
@@ -82,7 +303,7 @@ The large marble in the mouth fires first. The smaller one on Luma's back shows 
 
 Start with the red pair on Garden Channel. Watch the two blue ends light up for 400 ms, then meet, spark and start a cascade. Three matches fill the trial Fever meter. The frog and channel edges fade to gold over 320 ms. An amber halo lights up behind Luma. Reduced motion applies the color change immediately. Fever gives three untimed power shots. The smaller marble previews the following shot even when a power is armed. Try the blue hunt on level 3, ice at 8 and instant Fever at 10. On levels divisible by five the result offers a free Pond Delivery gift for the next round.
 
-The 20 trials use twenty spline profiles across five worlds, with 12 Hybrid, four Think, two Challenge and two no-loss Frenzy rounds. There are two waves per level. A new wave waits for a shot. Hybrid slows while aiming, Think advances between shots, and Challenge runs faster. This review uses a simplified simulation. It resolves one shot and its chain reactions at a time. Levels and rewards are examples. Resizing or changing the banner allowance starts the level over. Closing the preview discards progress.
+The prototype uses two waves per level. A new wave waits for a shot. The simulation resolves one shot and its chain reactions at a time. Levels and rewards are examples. Resizing during play or changing the banner allowance starts the level over. Closing the preview discards level progress.
 
 Checks in desktop Chromium included all 20 opening shots at 360x640, 375x667, 390x844, 412x915, 800x1280 and 844x390. A scripted 390x844 playthrough cleared both waves on every level. Switching through all three finishes during a paused cascade preserved game state. Separate checks covered tap, swap, cancel, drag release, power spending, pause, Fever and reduced motion. Endpoint checks at 390x844, 360x640 and 844x390 covered approach, pause, disabled input during the plunge, retry, Frenzy and the reduced-motion shortcut. The MP4 is encoded at 60 fps. Device performance, touch comfort and player enjoyment still need phone testing.
 

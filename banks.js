@@ -1,4 +1,4 @@
-﻿// Terrain follows the distance samples used for collision. These five palettes
+// Terrain follows the distance samples used for collision. These five palettes
 // and twelve small scenery sprites are shared across all route seeds.
 const banks=[
  ['#063536','#135542','#4a997a','#87d5a3','#eaffbd',[8,8,4,3]],
@@ -158,7 +158,7 @@ function emerge(b){
  const y=b.s<0?0:dy*cos(mouthAngle)-dx*sin(mouthAngle)
  c.translate(x,y);c.rotate(-mouthAngle)
  c.drawImage(contactShadow,-R-6,-R-4,D+14,D+14)
- marble(b.c,0,0)
+ marble(b.c,0,0,R,sphere.lane(b,b.s))
  circle(0,0,R,'rgba(0,12,25,'+(.68*clamp((R-b.s)/D))+')')
  if(b.ice){circle(0,0,R,'#a3ffff88');label('ac_unit',0,0,21,'white','#2466a1',2,'Material')}
  if(b.fly)label('star',7,-8,18,'#fff883','#99500d',2,'Material')

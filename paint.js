@@ -1,5 +1,5 @@
 // Cached scenery, carved track and glass sprites. All geometry is in board units.
-let c=ctx,art={},glass=[],goldFrog,contactShadow
+let c=ctx,art={},glass=[],contactShadow
 const green=['#d5ff8b','#9ce829','#55bc08','#178200','#91d707']
 function layer(w,h){let e=document.createElement('canvas');e.width=w*2;e.height=h*2;c=e.getContext('2d');c.scale(2,2);return e}
 function gradient(y,h,colors){
@@ -39,6 +39,10 @@ function coin(x,y,r,colors=green){
  circle(x,y,r-4.5,gradient(y-r+4,2*r-8,colors));glint(x-r*.53,y-r*.79,r*.16)
 }
 function prepare(){
+ energy.prepare()
+ sphere.prepare()
+ victory.prepare()
+ pondFinish.prepare()
  prepareSplash()
  contactShadow=layer(44,44)
  const occlusion=c.createRadialGradient(22,22,9,22,22,22)
@@ -50,14 +54,15 @@ function prepare(){
   c.drawImage(art['sunlit-marbles'],u-199,v-199,398,398,0,0,64,64)
   glass.push(el)
  }
- const im=art['frog-shooter-top']
- goldFrog=layer(140,128);c.filter='hue-rotate(-37deg) saturate(1.65) brightness(1.12)'
- c.drawImage(im,0,0,140,128);c=ctx
+ c=ctx
 }
-function marble(i,x,y,r=R){
+let rollingGlass=true
+function marble(i,x,y,r=R,pose=sphere.identity){
  if(r<=0)return
+ if(c===ctx&&pondMap.special.equipped)return pondMap.special.jewel(i,x,y,r,reduced?sphere.identity:pose)
  circle(x,y+2.5,r+.6,'#03181777');circle(x,y+.6,r+.5,'#132a2d')
- c.drawImage(glass[i],x-r,y-r,r*2,r*2)
+ if(rollingGlass)sphere.draw(i,x,y,r,reduced?sphere.identity:pose)
+ else c.drawImage(glass[i],x-r,y-r,r*2,r*2)
 }
 function leaf(x,y,r,a){
  if(art.paradise){
@@ -94,29 +99,31 @@ function board(){
   if(r>.3)glint(x,y,r)
  }
  funnel()
+ riverShow()
  if(join)attraction()
- const guide=!plunge&&!shot&&!join&&!entry&&!wait&&(aim||!started||arm>=0)
+ const guide=!ended&&!plunge&&!shot&&!join&&!entry&&!wait&&(aim||!started||arm>=0)
  const hit=guide?target(angle):null
  if(guide){
   let d=min(hit.t,hypot(W,H)),a=angle
   c.save();c.beginPath();c.rect(wide?82:0,wide?0:80,wide?W-162:W,wide?H:H-200);c.clip()
   for(let j=64+(reduced?0:clock*23%14);j<d-7;j+=14){
-   let {x,y}=origin(a,j);circle(x,y,3.1,'#00343987');circle(x,y,2.35,'#fffee3')
+   let {x,y}=origin(a,j);circle(x,y,3.45,'#003439c4');circle(x,y,2.35,'#fffee3')
   }
   c.restore()
  }
- // An insertion can push the head beyond the lip in one step. Start the
- // presentation at contact without moving the simulation or compressing gaps.
- const overrun=plunge?max(0,balls.at(-1).s-lengthPx):0
- const progress=plunge?1-plunge/sinkTime:0
- for(const b of balls){
+ // Drain along the original track. Score and marble positions stay frozen.
+ const sinking=plunge>0
+ if(sinking)drainWater()
+ for(let j=0;j<balls.length;j++){
+  if(ended&&mode!=='Frenzy')break
+  const b=balls[j]
   if(b.s<=-R-9)continue
   if(b.s<R+4){emerge(b);continue}
-  const s=b.s-overrun+D*2*progress*(.45+.55*progress)
-  if(plunge&&s>=lengthPx){plungeBall(b,s);continue}
+  const s=sinking?drainPosition(j):b.s
+  if(sinking&&s>=lengthPx){plungeBall(b,s);continue}
   const {x,y}=point(s)
   c.drawImage(contactShadow,x-R-6,y-R-4,D+14,D+14)
-  marble(b.c,x,y)
+  marble(b.c,x,y,R,sphere.lane(b,s))
   c.globalAlpha=1
   if(b.ice){circle(x,y,R,'#a3ffff88');circle(x,y,R,'#e9ffff',2);label('ac_unit',x,y,21,'white','#2466a1',2,'Material')}
   if(b.fly){light(x+7,y-8,13,'#ffdb13');label('star',x+7,y-8,18,'#fff883','#99500d',2,'Material')}
@@ -133,27 +140,32 @@ function board(){
   c.restore()
  }
  let kick=reduced?0:sin(recoil/.19*PI)*6
- let muzzle=origin(angle,37-kick),h=(37/.36)*(1+.012*sin(t*3)),w=h*1312/1199
- c.save();c.translate(muzzle.x,muzzle.y);c.rotate(angle+PI/2)
- if(glow<1)c.drawImage(art['frog-shooter-top'],-w/2,-h*.14,w,h)
- if(glow>0){c.globalAlpha=glow;c.drawImage(goldFrog,-w/2,-h*.14,w,h)}
+ const load=reduced?1:clamp((.15-recoil)/.115)
+ const seated=load*load*(3-2*load)
+ const muzzle=origin(angle,37-kick-7*(1-seated))
+ const pose=shooter3d.shooter(angle,t,kick,fever>0||pondMap.special.equipped,!!aim,reduced,pondMap.special.equipped&&!fever)
+ c.save()
+ c.shadowColor='#002029b0';c.shadowOffsetY=7;c.shadowBlur=9
+ c.drawImage(pose,x-112*.55,y-119*.55,224*.55,224*.55)
  c.restore()
- if(arm>=0){
-  if(!fever&&!reduced&&!aim)for(let j=0;j<5;j++){
-   let u=(t*1.3+j*.2)%1,d=37-u*21
-   light(muzzle.x+cos(j*1.26+t)*d,muzzle.y+sin(j*1.26+t)*d,4,energy.tints[arm],sin(PI*u))
-  }
-  energy.draw(c,arm,muzzle.x,muzzle.y,17,t,72,1,reduced?-1:clock-meters.liftStart)
- }
- else if(!swapAnim)marble(loaded,muzzle.x,muzzle.y,R*(1-recoil/.19))
+ if(arm>=0)energy.held(c,arm,muzzle.x,muzzle.y,17*seated,clock,angle)
+ else if(!swapAnim&&seated>0)marble(loaded,muzzle.x,muzzle.y,R*(.26+.74*seated),sphere.free(-PI/2,clock*2.35-(1-seated)*1.2))
  if(shot)flight()
- for(const f of fx)if(f.kind!=='rail')particles(f)
+ let award
+ for(const f of fx){
+  if(f.kind==='score')award=f
+  else if(f.kind!=='rail')particles(f)
+ }
+ if(award){
+  for(const f of fx)if(f.kind==='score'&&f!==award&&!reduced)drawAward(f,award.age)
+  drawAward(award)
+ }
  // The spare sits on the back of the frog, behind the firing axis at every angle.
  const p=origin(angle,-29-kick)
  coin(p.x,p.y,14,['#155145','#002730','#0b4c39'])
  if(!swapAnim){
-  if(fever>1)energy.draw(c,[1,2,0][3-fever],p.x,p.y,10.5,animTime,72)
-  else marble(arm>=0?loaded:next,p.x,p.y,10.5)
+  if(fever>1)energy.draw(c,[1,2,0][3-fever],p.x,p.y,10.5,clock)
+  else marble(arm>=0?loaded:next,p.x,p.y,10.5,sphere.free(.35,clock*1.35))
  }
  hud()
  if(swapAnim){
@@ -318,17 +330,38 @@ function flight(){
    }
   }
  }
- if(i>=0)energy.draw(c,i,p.x,p.y,17,animTime,72,1)
- else marble(shot.c,p.x,p.y)
+ if(i>=0)energy.draw(c,i,p.x,p.y,17,shot.spin+2*(clock-shot.spin),1)
+ else marble(shot.c,p.x,p.y,R,sphere.shotPose(a,shot.spin,t-37))
+}
+// Pick one nearby clear patch per impact. Keep the points anchored there
+// while the remaining marbles move and the next cascade forms.
+const awardPositions=new WeakMap()
+function awardPosition(f){
+ if(awardPositions.has(f))return awardPositions.get(f)
+ const left=wide?88:6,top=wide?7:76,bottom=H-(wide?36:132)
+ const pieces=balls.filter(b=>b.s>0).map(b=>point(b.s))
+ const dx=anchor.x-f.x,dy=anchor.y-f.y,dir=atan2(dy,dx)
+ let best=Infinity,spot
+ for(const d of [64,90,118]){
+  for(let i=0;i<16;i++){
+   const a=dir+i*PI/8
+   const x=clamp(f.x+cos(a)*d,left+60,W-left-60)
+   const y=clamp(f.y+sin(a)*d,top+54,bottom-30)
+   const gap=(p)=>hypot(max(0,abs(p.x-x)-44),max(0,abs(p.y-y)-26))
+   let cost=d+16*(1-cos(a-dir))+max(0,67-gap(anchor))*9+max(0,21-gap(f))*10
+   for(const b of pieces)cost+=max(0,21-gap(b))*7
+   if(cost<best){best=cost;spot={x,y}}
+  }
+ }
+ awardPositions.set(f,spot)
+ return spot
 }
 function particles(f){
  let {x,y,kind,src}=f,t=f.age/f.life,u=1-(1-t)**3
  c.save();c.globalAlpha=clamp((1-t)*2)
- if(kind==='score'||kind==='fever'){
-  const goldText=kind==='fever'||f.text.startsWith('×')
-  let shift=kind==='fever'?76:32
-  const textY=y<165&&kind==='score'?y+39+(reduced?0:u*16):y-shift-(reduced?0:u*17)
-  label(f.text,clamp(x,wide?136:70,W-(wide?136:70)),clamp(textY,wide?20:104,H-(wide?25:151)),goldText?25:20,goldText?'#fff373':'#fcffec','#71420d',4)
+ if(kind==='fever'){
+  c.translate(x,y-76-(reduced?0:u*17))
+  awardText(f.text,0,0,22,'#fff373')
  }else if(kind==='rescue'){
   if(!reduced)y-=u*90
   light(x,y,30,'#ffff0c');c.drawImage(art.reward,x-25,y-17,50,34)

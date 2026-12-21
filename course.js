@@ -1,4 +1,4 @@
-﻿// Route geometry and simulation for the offline concept review.
+// Route geometry and simulation for the offline concept review.
 const $=id=>document.getElementById(id), canvas=$('pond'), ctx=canvas.getContext('2d')
 const {min,max,cos,sin,PI,hypot,atan2,floor,abs,round,sqrt}=Math, tau=2*PI
 const clamp=(v,a=0,b=1)=>max(a,min(b,v)), mix=(x,y,t)=>x+(y-x)*t
@@ -16,13 +16,13 @@ function feverGlow(){
  const t=clamp((clock-feverSince)/.32)
  return t*t*(3-2*t)
 }
-const modeOf=n=>[2,4,9,13].includes(n)?'Think':[8,18].includes(n)?'Challenge':[5,20].includes(n)?'Frenzy':'Hybrid'
-const tips={Think:'The chain steps forward after each shot. Take your time between turns.',Hybrid:'The chain waits for your first shot and slows while you aim.',Challenge:'The current runs faster here. Pick a power to stop the chain and plan.',Frenzy:'A no-loss treasure round. Clear the marbles before they slip away.'}
+const modeOf=n=>[8,18].includes(n)?'Challenge':[5,20].includes(n)?'Frenzy':'Adventure'
+const tips={Adventure:'The marbles roll gently from the start. Aim to slow the current.',Challenge:'The current runs faster here. Aim to slow the current.',Frenzy:'A no-loss treasure round. Clear the marbles before they slip away.'}
 const color=['#8cfa45','#ffce28','#ff4c38','#36c7ff','#ff57ed'],powers=['Surge','Echo','Storm']
 const intro=['Blasts up to five neighbors','Copies the color it hits','Clears every ball of one color']
 let D=30,R=D/2
 let W,H,wide,scale,anchor,path=[],lengthPx,focus,base,layout,level=6,mode,clock=0
-let hunt=0,balls,shot,fx,join,aim,angle,loaded,next,arm,stock,fever,charge,score,cleared,total,started,ended,turn,combo,recoil,trick,swapAnim,entry,seed,drag,chosenHint,stage,wait,remaining,animTime
+let hunt=0,balls,shot,fx,join,aim,angle,loaded,next,arm,stock,fever,charge,score,cleared,total,started,ended,combo,recoil,trick,swapAnim,entry,seed,drag,chosenHint,stage,wait,remaining,animTime
 let reduced=matchMedia('(prefers-reduced-motion:reduce)').matches,sound=true,slot=0,slow=false,paused=false
 const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
 function point(s){
@@ -38,7 +38,7 @@ function pick(){
 }
 function setup(n){
  level=(n+19)%20+1;mode=modeOf(level);geometry();seed=109+level
- clock=animTime=score=cleared=turn=combo=recoil=charge=wait=0
+ clock=animTime=score=cleared=combo=recoil=charge=wait=0
  plunge=0;started=ended=false;chainPower=-1;shot=join=aim=drag=trick=swapAnim=null;fx=[]
  feverSince=-1;fever=level===10?3:0;arm=fever?0:-1;stock=[2,2,2];entry=0
  const k=level===1?1:level===2?2:level===6?8:min(8,floor((focus-44)/D))
@@ -102,14 +102,16 @@ function effect(kind,p,c=1,life=.52,text='',src=null){
  fx.push({kind,x:p.x,y:p.y,c,life,text,src,age:0})
  if(text)$('live').textContent=text
 }
+function powerCount(i){return stock[i]+pondMap.daily.reserve(i)}
 function fire(a){
- if(ended||paused||plunge||shot||join||wait>0||entry>0||swapAnim||turn>0)return
+ if(ended||paused||plunge||shot||join||wait>0||entry>0||swapAnim)return
+ if(arm!==-1&&!fever&&!stock[arm]&&!pondMap.daily.spend(arm))return
  started=true;combo=0;angle=a;const hit=target(a)
  // Remember the launch even when Fever immediately arms a different power.
  chainPower=arm
- shot={a,i:arm,c:loaded,...hit,tHit:hit.t,t:37};recoil=.19;aim=null;trick=null
+ shot={a,spin:clock,i:arm,c:loaded,...hit,tHit:hit.t,t:37};recoil=.19;aim=null;trick=null
  if(arm!==-1){
-  if(fever)fever--;else stock[arm]--
+  if(fever)fever--;else if(stock[arm])stock[arm]--
   arm=fever?[1,2,0][2-fever]:-1
  }else{loaded=next;next=pick()}
  audio('shot');sync()
@@ -134,7 +136,7 @@ function remove(list,p,power=-1){
  const gain=removed.size*50*combo;score+=gain
  if(power===2)effect('magic',p,power,.58,'',list.map(b=>point(b.s)))
  effect('rail',p,combo,combo>=3?.82:.48,'',list[0]?.s??0)
- effect('score',p,1,.75,(combo>1?'×'+combo+'   ':'')+'+'+gain)
+ effect('score',p,1,combo>=4?1.2:combo>1?1.05:.95,(combo>1?'Combo ×'+combo+', ':'')+'+'+gain,{combo,gain})
  audio(combo>1?'bloom':'crush',1+min(combo-1,4)*.11);bell(combo)
  if(!fever&&power===-1&&charge<3){
   charge=min(3,charge+1)
@@ -144,9 +146,14 @@ function remove(list,p,power=-1){
    audio('win');sync()
   }
  }
- settle()
+ // Locate the original hit on the lane before a clear, including Storm.
+ const finalBall=balls.length?null:list.reduce((best,b)=>{
+  const q=point(b.s),d=hypot(q.x-p.x,q.y-p.y)
+  return d<best.d?{d,s:b.s}:best
+ },{d:Infinity,s:0})
+ settle(finalBall?.s)
 }
-function settle(){
+function settle(lastHit=0){
  join=null
  for(let i=1;i<balls.length;i++){
   const l=balls[i-1],r=balls[i],gap=r.s-l.s-D
@@ -157,13 +164,13 @@ function settle(){
  }
  if(!balls.length){
   if(remaining){wait=.95;return}
-  wait=.85;return
+  if(!reduced)pondFinish.begin(lastHit)
+  wait=reduced?.12:finishDuration;return
  }
  if(balls[balls.length-1].s>=lengthPx){finish(false);return}
  if(!balls.some(b=>b.c===loaded))loaded=pick()
  if(!balls.some(b=>b.c===next))next=pick()
  sync()
- if(mode==='Think'&&arm<0)turn=.32
 }
 function traceImpact(i,p,a,t,group,pivot){
  // Capture only the affected marbles, before removal and any pullback.
@@ -197,7 +204,7 @@ function impact(){
 function finish(win){
  if(mode==='Frenzy'&&!win){score+=100;win=true}
  if(!win&&!reduced){
-  aim=drag=null;plunge=sinkTime;audio('lose')
+  aim=drag=null;startDrain();audio('lose')
   return
  }
  ended=true;audio(win?'win':'lose');result(win)
@@ -208,6 +215,7 @@ function advance(dt){
  if(!reduced&&!aim)animTime+=dt
  if(plunge){
   plunge=reduced?0:max(0,plunge-dt)
+  if(plunge)drainSound()
   if(!plunge){ended=true;result(false)}
   return
  }
@@ -221,6 +229,7 @@ function advance(dt){
   if(trick<=0){trick=null;fire(angle)}
  }
  if(wait>0){
+  if(!remaining&&!reduced)pondFinish.soundAt(wait)
   wait=max(0,wait-dt)
   if(wait<=0){
    if(!remaining)return finish(true)
@@ -253,13 +262,12 @@ function advance(dt){
   }
   return
  }
- if(!started||arm!==-1||!balls.length)return
- let movement=(mode==='Think'?(turn>0?min(dt,turn)*D/.32:0):dt*(mode==='Challenge'?31:mode==='Frenzy'?35:14)*(aim?.35:1))
- turn=max(0,turn-dt)
+ if(!balls.length)return
+ let movement=dt*(!started?12:mode==='Challenge'?31:mode==='Frenzy'?35:14)*((aim||arm!==-1) ? .35 : 1)
  for(let i=0;i<balls.length;i++){
   if(i>0)movement=max(0,balls[i-1].s+D-balls[i].s)
   balls[i].s+=movement
  }
+ if(!started&&!aim&&!drag&&chosenHint)angle=dir(point(chosenHint.s+(stage===1 ? .48 : 0)*D))
  if(balls.at(-1).s>=lengthPx)finish(false)
 }
-

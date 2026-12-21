@@ -55,7 +55,85 @@ function randomStream(key){
  let x=(key*2654435761)>>>0
  return ()=>{x=(Math.imul(1664525,x)+1013904223)>>>0;return x/4294967296}
 }
+// Two nested banks around an open aiming well. Arc radii are in board
+// units, so the inner turns stay round even on a short phone.
+function riverCourse(id,width,height,landscape){
+ const {PI,sin,cos,hypot,ceil,min,max,sqrt}=Math
+ const top=landscape?118:123,bottom=(landscape?width-118:height-157),h=bottom-top
+ const mirror=[2,5,7,9,12,14,16,19].includes(id),flip=[3,4,8,10,12,15,17,19].includes(id)
+ const radius=[100,66,121,80,52,119,75,46,101,68,45,84,130,50,105,74,51,118,79,99][id-1]
+ const r=min(radius,h*.30),ri=min(89,r*.68),gap=61+(id%3)*2
+ const depth=[.33,.63,.49,.65,.43,.68,.56,.71,.39,.60,.54,.65,.45,.70,.57,.48,.67,.59,.42,.62][id-1]
+ const wave=[0,13,-6,10,-12,0,9,-13,6,12,-10,7,0,-8,11,-10,9,-8,12,-6][id-1]
+ function map(u,v){
+  const t=v/h,shape=sin(PI*t)
+  let x=u+wave*shape*sin(PI*(t*(id%2?3:2)+id*.35))
+  x+=((u-195)/155)*shape*(id%4===0?-12:id%4===1?7:0)
+  const y=top+(flip?h-v:v)
+  if(mirror)x=390-x
+  return landscape?{x:y,y:390-x}:{x,y}
+ }
+ const samples=[]
+ function push(x,y){
+  const p=map(x,y),q=samples.at(-1)
+  p.s=q?q.s+hypot(p.x-q.x,p.y-q.y):0
+  samples.push(p)
+ }
+ let x=40,y=h*(.52+.045*(id%5))
+ const falls=[2,5,8,11,14,17,20].includes(id)
+ if(falls){x=76;y=0}
+ push(x,y)
+ function lineTo(X,Y){
+  const n=ceil(hypot(X-x,Y-y)/1.5)
+  for(let j=1;j<=n;j++)push(x+(X-x)*j/n,y+(Y-y)*j/n)
+  x=X;y=Y
+ }
+ function bend(cx,cy,rad,start,sign=1){
+  const n=ceil(PI*rad/3)
+  for(let j=1;j<=n;j++){
+   const a=(start+sign*j/n)*PI/2
+   x=cx+rad*cos(a);y=cy+rad*sin(a);push(x,y)
+  }
+ }
+ let focus,center=h*.54
+ if(falls){
+  // Two alternating bends feed a wide basin. Reserve room around the
+  // shooter before deciding how far the inner leg can return.
+  const z=min(43+(id%3)*2,h*.093),b=min(r,(h-4*z)*.36),v=4*z
+  lineTo(350-z,0);bend(350-z,z,z,3);bend(350-z,z,z,0)
+  lineTo(40+z,2*z);bend(40+z,3*z,z,3,-1);bend(40+z,3*z,z,2,-1)
+  lineTo(195,v);focus=samples.at(-1).s
+  lineTo(350-b,v);bend(350-b,v+b,b,3)
+  lineTo(350,h-b);bend(350-b,h-b,b,0)
+  lineTo(40+b,h);bend(40+b,h-b,b,1)
+  center=(v+h)/2
+  const inner=min(47,(h-v)*.21),stop=v+gap
+  lineTo(40,stop+inner);bend(40+inner,stop+inner,inner,2)
+  lineTo(h-v>324?238:94,stop)
+ }else{
+ lineTo(40,r);bend(40+r,r,r,2);lineTo(195,0)
+ focus=samples.at(-1).s
+ lineTo(350-r,0);bend(350-r,r,r,3)
+ lineTo(350,h-r);bend(350-r,h-r,r,0)
+ const L=40+gap,U=350-gap
+ lineTo(L+ri,h);bend(L+ri,h-ri,ri,1)
+ lineTo(L,gap+ri);bend(L+ri,gap+ri,ri,2)
+ if(depth<.46)lineTo(L+ri+2,gap)
+ else{
+  lineTo(U-ri,gap);bend(U-ri,gap+ri,ri,3)
+  lineTo(U,max(gap+ri,h*depth))
+ }
+ }
+ const length=samples.at(-1).s,points=[]
+ for(let i=0,j=1;i<=ceil(length);i++){
+  while(j<samples.length-1&&samples[j].s<i)j++
+  const a=samples[j-1],b=samples[j],t=min(1,(i-a.s)/(b.s-a.s))
+  points.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t})
+ }
+ return {points,length,anchor:map(195,center),diameter:min(30,max(26,30*sqrt(h/515))),focus}
+}
 function courseShape(id,width,height,landscape){
+ if(id>=1&&id<=20)return riverCourse(id,width,height,landscape)
  const {min,max,floor,sin,cos,sqrt,hypot,abs,PI}=Math,tau=PI*2
  const clamp=(v,lo=0,hi=1)=>max(lo,min(hi,v)),mix=(x,y,t)=>x+(y-x)*t
  const rng=randomStream(id),preset=id<=profiles.length
@@ -106,18 +184,20 @@ function geometry(){
 }
 // The head begins one radius inside the tunnel. Every following center is
 // one diameter behind. Only centers that reach the mouth enter the board.
-let feedDuration=0,feedTravel=0
+let feedDuration=0,feedTravel=0,traceTime=0
 function beginFeed(){
- entry=0
+ entry=traceTime=0
  if(reduced)return
  feedTravel=balls.at(-1).s+R+9
- entry=feedDuration=clamp(feedTravel/340,.82,2.25)
+ traceTime=stage===1?1.16:0
+ feedDuration=clamp(feedTravel/545,.72,1.48)
+ entry=traceTime+feedDuration
  for(const b of balls){b.stop=b.s;b.s-=feedTravel}
 }
 function advanceFeed(dt){
  if(!entry)return
  entry=max(0,entry-dt)
- const q=entry/feedDuration
+ const q=min(1,entry/feedDuration)
  // Cruise, then smoothly brake to a stop over the last 24 percent.
  const distance=feedTravel*(q>=.24?q-.12:q*q/.48)/.88
  for(const b of balls){b.s=b.stop-distance;if(!entry)delete b.stop}

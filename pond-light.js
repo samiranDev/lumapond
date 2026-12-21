@@ -1,28 +1,32 @@
 ﻿// Optional water study. Blend two frames of the precomputed light field
 // before repeating it, under the separate, opaque gameplay layers.
-const pondLight=(()=>{
+// The map and playfield keep distinct masks and clocks. Both use this shader.
+function createPondLight(){
  const n=160,count=96,period=13.6
- let tile,mask,shore
- function build(){
+ let tile,mask,shore,width,height
+ function build(w=W,h=H){
+  width=w;height=h
   if(!tile){
    tile=document.createElement('canvas')
    tile.width=tile.height=n
   }
-  if(mask&&mask.width===W&&mask.height===H)return
-  mask=document.createElement('canvas');mask.width=W;mask.height=H
+  if(mask&&mask.width===width&&mask.height===height)return
+  mask=document.createElement('canvas');mask.width=width;mask.height=height
   const g=mask.getContext('2d')
   shore=g.createRadialGradient(0,0,0,0,0,1)
   shore.addColorStop(0,'#fffc');shore.addColorStop(.58,'#fff');shore.addColorStop(1,'#fff0')
  }
- function depth(g,world){
-  // A shallow blue scattering layer falls off towards the banks.
-  g.save();g.translate(W/2,H/2);g.scale(W*.62,H*.59)
+ // One water tint for Home, Map and each course, independent of motion.
+ // Fade at the shore so crystals, blossom and stone retain their material.
+ function depth(g,w,h,strength=1){
+  g.save();g.translate(w/2,h/2);g.scale(w*.585,h*.515)
   const sky=g.createRadialGradient(0,0,0,0,0,1)
-  sky.addColorStop(0,world<2?'#00a5bb8c':'#219fe893');sky.addColorStop(.53,world<2?'#16e2d68c':'#149ef59c');sky.addColorStop(1,'#0b7cfa00')
-  g.globalAlpha=[.63,.64,.68,.29,.5][world];g.fillStyle=sky
+  sky.addColorStop(0,'#008995f0');sky.addColorStop(.49,'#0097a4ed')
+  sky.addColorStop(.69,'#008697df');sky.addColorStop(.84,'#005d7440');sky.addColorStop(1,'#004c6000')
+  g.globalAlpha=strength;g.fillStyle=sky
   g.fillRect(-1,-1,2,2);g.restore()
  }
- function paint(t){
+ function paint(t,dest=c,quiet=1-.45*clamp((animTime-meters.playSince)/.65)){
   const q=(t%period)/period*count,k=floor(q),u=q-k
   const b=tile.getContext('2d')
   b.clearRect(0,0,n,n);b.globalCompositeOperation='lighter'
@@ -32,19 +36,19 @@ const pondLight=(()=>{
    b.drawImage(art.caustics,index%12*n,floor(index/12)*n,n,n,0,0,n,n)
   }
   const g=mask.getContext('2d')
-  g.clearRect(0,0,W,H)
+  g.clearRect(0,0,width,height)
   const pattern=g.createPattern(tile,'repeat')
   pattern.setTransform(new DOMMatrix([363/n,0,0,313/n,363*(t/64%1),-313*(t/88%1)]))
-  g.fillStyle=pattern;g.fillRect(0,0,W,H)
+  g.fillStyle=pattern;g.fillRect(0,0,width,height)
   g.save();g.globalCompositeOperation='destination-in'
-  g.translate(W/2,H/2);g.scale(W*.54,H*.49);g.fillStyle=shore
+  g.translate(width/2,height/2);g.scale(width*.54,height*.49);g.fillStyle=shore
   g.fillRect(-1,-1,2,2);g.restore()
-  c.save()
-  const quiet=1-.45*clamp((animTime-meters.playSince)/.65)
-  c.globalCompositeOperation='lighter';c.globalAlpha=.085*quiet
-  c.drawImage(mask,-2,-2,W+4,H+4)
-  c.globalCompositeOperation='source-over';c.globalAlpha=.17*quiet
-  c.drawImage(mask,0,0,W,H);c.restore()
+  dest.save()
+  dest.globalCompositeOperation='lighter';dest.globalAlpha=.085*quiet
+  dest.drawImage(mask,-2,-2,width+4,height+4)
+  dest.globalCompositeOperation='source-over';dest.globalAlpha=.17*quiet
+  dest.drawImage(mask,0,0,width,height);dest.restore()
  }
  return {build,paint,depth}
-})()
+}
+const pondLight=createPondLight()

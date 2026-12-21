@@ -1,7 +1,71 @@
-﻿// One cached spiral current for every pond. Material, opening angle and outer
+// One cached spiral current for every pond. Material, opening angle and outer
 // radius come from the actual endpoint, including on mirrored/compact routes.
 let currentTile,pool,plunge=0
-const sinkTime=.82
+// Once the front crosses the lip, the pool draws the entire line in.
+let sinkTime=0,drainSpan=0,drainGap=0,drainLast=0
+function startDrain(){
+ const n=balls.length,head=balls[n-1].s
+ drainGap=max(0,head-balls[0].s-(n-1)*D)
+ drainSpan=.32+min(1.8,(n-1)*.065)+min(.85,drainGap/1290)
+ plunge=sinkTime=drainSpan+.45
+ drainLast=0
+}
+function drainPosition(i){
+ const elapsed=sinkTime-plunge,head=balls.at(-1).s
+ const u=clamp(elapsed/drainSpan)
+ const close=1-(1-u)**3
+ const start=balls[i].s-(head-lengthPx),packed=lengthPx-(balls.length-1-i)*D
+ // Gaps close progressively. Keep one diameter between connected centers.
+ const travel=((balls.length-1)*D+1.6*D)*u*(.38+u*.62)
+ return mix(start,packed,close)+travel
+}
+function drainSound(){
+ if(!sound||!ac||film||document.hidden)return
+ const n=floor((sinkTime-plunge)/.106)
+ if(n<=drainLast||sinkTime-plunge>drainSpan)return
+ drainLast=n
+ const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime
+ const f=330+230*plunge/sinkTime+40*sin(n*2.5)
+ o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.47,t+.095)
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.007);g.gain.exponentialRampToValueAtTime(.0001,t+.134)
+ o.connect(g);g.connect(ac.destination);notes.add(o);o.onended=()=>notes.delete(o);o.start();o.stop(t+.14)
+}
+function drainWater(){
+ const t=sinkTime-plunge,{x,y,r}=pool
+ const force=clamp(t/.23)*clamp(plunge/.35)
+ c.save();c.globalAlpha=force;c.lineCap='round'
+ for(const sign of [-1,1]){
+  const lip=section(max(0,lengthPx-365),lengthPx-15,sign*seam)
+  pathStroke(lip,'#07ceff8a',4);pathStroke(lip,'#98faffeb',1.2)
+ }
+ for(let k=0;k<16;k++){
+  const u=(k*.618+t*1.67)%1,a=lengthPx-300*(1-u*u),z=sin(k*61)*D*.42
+  const q=edge(a,z),p=edge(min(lengthPx,a+14*u),z)
+  c.globalAlpha=force*sin(u*PI)
+  line(q.x,q.y,p.x,p.y,1.6,'#d5fffb')
+ }
+ c.translate(x,y)
+ for(let j=0;j<3;j++){
+  const a=-t*6.5+j*tau/3
+  c.beginPath()
+  for(let k=0;k<=30;k++){
+   const u=k/30,d=r*(1.62-1.46*u),angle=a-u*3.6
+   c.lineTo(d*cos(angle),d*sin(angle))
+  }
+  c.globalAlpha=.78*force;c.strokeStyle='#48e6ff88';c.lineWidth=5;c.stroke()
+  c.strokeStyle='#e6ffff';c.lineWidth=1.4;c.stroke()
+ }
+ const u=clamp((t-drainSpan)/.45)
+ if(u>0){
+  c.globalAlpha=sin(PI*u)
+  for(let i=0;i<2;i++)circle(0,0,r*.6+u*(35+16*i),'#b2fffa',1.6)
+  for(let j=0;j<17;j++){
+   const a=tau*j/17,d=(28+j%5*8)*u
+   circle(cos(a)*d,sin(a)*d+35*u*(u-1),1.5+j%3*.5,'#f1ffff')
+  }
+ }
+ c.restore()
+}
 function waterSpiral(){
  const n=192,tile=document.createElement('canvas')
  tile.width=tile.height=n
@@ -116,15 +180,15 @@ function funnel(){
  c.restore()
 }
 function plungeBall(b,s){
- const t=clamp((s-lengthPx)/D)
+ const t=clamp((s-lengthPx)/(D*1.55))
  if(t>=1)return
  const {x,y,r,a}=pool
- const radius=R*(1-t*t*(3-2*t)),orbit=sin(t*PI)*r*.32
+ const radius=R*(1-t*t*(3-2*t)),orbit=sin(t*PI)*r*.47
  c.save();c.translate(x,y)
  // Enter pointing along the tangent. Let the water cover the glass as it sinks.
- const theta=a+PI-t*5,X=orbit*cos(theta),Y=orbit*sin(theta)
+ const theta=a+PI-t*6.2,X=orbit*cos(theta),Y=orbit*sin(theta)
  c.globalAlpha=1-t**3
- marble(b.c,X,Y,radius)
+ marble(b.c,X,Y,radius,sphere.lane(b,s))
  circle(X,Y,radius,'rgba(0,63,99,'+(.78*t)+')')
  c.globalAlpha=sin(PI*t)
  for(let j=0;j<14;j++){

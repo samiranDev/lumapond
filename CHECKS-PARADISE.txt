@@ -1,0 +1,14 @@
+SUNLIT PARADISE PRESENTATION CHECKS / 2026-12-19
+PASS JavaScript syntax for every review script.
+PASS 180 opening matches: 20 levels at nine viewport sizes.
+PASS 48px control bounds, scenery/course/shooter/initial aim clearance.
+PASS swap, arm/cancel, single launch spending, material/simulation isolation.
+PASS 400ms anticipation, five-match cascade/Fever, reduced-motion simulation.
+PASS pause freeze, Settings return, Resume, Victory and quiet aiming.
+PASS separate 50/90/150px bottom banner reservations on 360x640.
+PASS direct file opening, loaded new art, real-pointer frog tap and Pause.
+PASS previous rule, music and power-effect files unchanged.
+Popup placement was subsequently corrected; see POPUP-SCREEN-FIX.txt.
+PASS existing fourteen-screen review checklist: all linked files exist.
+PASS 720-frame silent capture and full MP4 decode for review.
+Native Android was not changed or rebuilt. No physical phone was tested.
