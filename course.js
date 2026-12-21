@@ -137,7 +137,8 @@ function remove(list,p,power=-1){
  if(power===2)effect('magic',p,power,.58,'',list.map(b=>point(b.s)))
  effect('rail',p,combo,combo>=3?.82:.48,'',list[0]?.s??0)
  effect('score',p,1,combo>=4?1.2:combo>1?1.05:.95,(combo>1?'Combo ×'+combo+', ':'')+'+'+gain,{combo,gain})
- audio(combo>1?'bloom':'crush',1+min(combo-1,4)*.11);bell(combo)
+ // One soft splash per group. Cascades still lift the backing music.
+ audio('crush');pondMusic.match(combo)
  if(!fever&&power===-1&&charge<3){
   charge=min(3,charge+1)
   if(charge===3){

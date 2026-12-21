@@ -1,4 +1,4 @@
-// The same short ascending phrase is used in play and the review recording.
+// Airdrop rewards only. Marble clears use the soft splash.
 function awardNotes(n){
  const pitches=[392,493.88,587.33,659.26,783.99,987.77,1174.66,1318.51]
  const start=min(n-1,5)

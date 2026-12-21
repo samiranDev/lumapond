@@ -154,7 +154,7 @@ at 30 frames per second. Portrait and landscape use different hand poses.
 The floating score uses regular Fredoka. A single match releases fine
 gold dust. At ×2 and ×3, trails rise beside the amount and a small multiplier
 appears above it. From ×4 on, individual digits release arcing fireworks and
-the chime rises through three notes. Only the latest award shows text.
+the latest award shows the score. Each match plays one quiet water burst.
 Reduced motion holds the example still and fades the score without sparks.
 Match points and multipliers are unchanged.
 
@@ -247,6 +247,8 @@ Resizing while paused fits the existing board to the available space so a shot o
 
 DEWDROP DRIFT
 Open index.html. If the browser waits for permission to play audio, tap anywhere. The music continues across Home, Map, rewards, levels, Pause and results. It softens in menus and while aiming. It stops when the game loses focus or moves to the background, then resumes from the same position. Music, Volume and Sound effects are independent browser preferences in Settings.
+
+Pond-Soft-Burst.mp3 demonstrates the new blast over the music. Each group of marbles, including power clears and cascades, plays one short splash at the same pitch with no added bell. The launch, Fever, reward and music sounds are unchanged.
 
 Listen to Pond-Tong-Preview.mp3 for two isolated launches followed by shots with music. Each launch has a warm double strike, with a softer, lower answer after 132 ms. The two tones are part of one sound. The fallback file art/shot.wav carries the same pair. Earlier videos demonstrate the previous sound mix.
 
