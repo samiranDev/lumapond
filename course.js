@@ -37,6 +37,7 @@ function pick(){
  return from[floor(rnd()*from.length)]?.c??0
 }
 function setup(n){
+ pondMap.pass.resetRound()
  level=(n+19)%20+1;mode=modeOf(level);geometry();seed=109+level
  clock=animTime=score=cleared=combo=recoil=charge=wait=0
  plunge=0;started=ended=false;chainPower=-1;shot=join=aim=drag=trick=swapAnim=null;fx=[]
@@ -145,8 +146,9 @@ function remove(list,p,power=-1){
  if(power===2)effect('magic',p,power,.58,'',list.map(b=>point(b.s)))
  effect('rail',p,combo,combo>=3?.82:.48,'',list[0]?.s??0)
  effect('score',p,1,combo>=4?1.2:combo>1?1.05:.95,(combo>1?'Combo ×'+combo+', ':'')+'+'+gain,{combo,gain})
- // One soft splash per group. Cascades still lift the backing music.
- audio('crush');pondMusic.match(combo)
+ // The launch remembers its power even if Fever has armed the next shot.
+ if(removed.size)marbleBlast.play(combo,chainPower)
+ pondMusic.match(combo)
  if(!fever&&power===-1&&charge<3){
   charge=min(3,charge+1)
   if(charge===3){
@@ -218,13 +220,16 @@ function impact(){
  }
 }
 function finish(win){
+ if(ended)return
  if(mode==='Frenzy'&&!win){score+=100;win=true}
  if(!win&&level===10&&!reduced){rescue.fail();return}
  if(!win&&!reduced&&level!==10){
   aim=drag=null;startDrain();audio('lose')
   return
  }
- ended=true;audio(win?'win':'lose');result(win)
+ ended=true
+ if(win)pondMap.pass.clear(level,victory.stars())
+ audio(win?'win':'lose');result(win)
 }
 function advance(dt){
  if(paused||ended)return

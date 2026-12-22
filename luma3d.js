@@ -78,7 +78,7 @@ function createPondModel(D,royal=false){
        if(tongue<1){rgb=0xff5575;kind=1;d+=3*(1-tongue)}
       }
       const ax=abs(px)
-      if(!royal&&ax>43&&ax<63&&py>2&&py<20){
+      if(ax>43&&ax<63&&py>2&&py<20){
        const blush=(ax-53)**2+(py-11)**2
        if(blush<50)rgb=blush<30?0xff9390:0xffb099
       }
@@ -201,7 +201,21 @@ function createPondModel(D,royal=false){
     y+=9*bonk;roll+=.13*bonk
    }
   }
-  const head=model(yaw,pitch,roll,3*gaze,y,10)
+  // The fitting room and royal podium share Home's seated silhouette.
+  // Turn to the viewer, glance at the prizes and give a little wave.
+  const presenting=n===-8,cycle=t%5.6
+  const wave=presenting?sin(PI*clamp((cycle-.42)/1.58))**2:0
+  if(presenting){
+   const glance=cut((cycle-2.52)/.42)-cut((cycle-3.61)/.49)
+   gaze=.16*sin(t*2.1)-.43*glance
+   down=-.22+.98*glance
+   pitch=.105-.15*glance+.022*cos(t*3)
+   yaw=.16*gaze;roll=.061*sin(t*2.3)-.11*wave
+   grin=19+1.8*sin(t*2.8)+4*wave
+   blink=sin(PI*clamp((cycle-2.3)/.17))+sin(PI*clamp((cycle-4.7)/.16))
+   y=0
+  }
+  const head=model(yaw,pitch,roll,3*gaze,y+(presenting?1.8*cos(t*3):0),10)
   const body=model(yaw*.4,0,roll*.33,0,y,0)
   ball(body,0,46,0,48,48,42,lime)
   ball(body,0,53,10,33,37,36,cream,1,7)
@@ -243,8 +257,9 @@ function createPondModel(D,royal=false){
   }
   for(const s of [-1,1]){
    const shoulder=point(body,35*s,40,16)
-   if(juggling){
-    const wrist=juggleWrist(t/.5,s)
+   if(juggling||presenting){
+    const raised=presenting&&s===1?wave:0
+    const wrist=presenting?[s*(52+32*raised+6*raised*sin(14*t)),65-72*raised+2*sin(t*3),60]:juggleWrist(t/.5,s)
     const elbow=[s*58,61+.42*(wrist[1]-37),37]
     arm(shoulder,elbow,13,11.5);arm(elbow,wrist,11.7,9.5)
     ball(world,...wrist,15,10,12,lime,1,5)
@@ -399,11 +414,11 @@ function createPondModel(D,royal=false){
  // Wheel host. Solve each elbow between the shoulder and a rim contact
  // supplied in the wheel's coordinates so the palms stay on the moving grip.
  let gripLayer,gripPixels
- function wheelPose({sway,bob,turn,watch,eyes,smile,wrists,reflection,phase}){
+ function wheelPose({sway,bob,turn,watch,eyes,smile,wrists,reflection,phase,lookDown=.79}){
   depth.fill(-1000);rgba.fill(0)
   reflectedDisc=reflection;mirrorCos=cos(phase);mirrorSin=sin(phase)
-  gaze=watch;down=.79;blink=eyes;grin=smile;pout=0
-  const head=model(.17*watch,-.09,turn,sway,bob,10)
+  gaze=watch;down=lookDown;blink=eyes;grin=smile;pout=0
+  const head=model(.17*watch,.02-.14*lookDown,turn,sway,bob,10)
   const body=model(.06*watch,0,turn*.4,sway*.8,bob,0)
   ball(body,0,46,0,48,48,42,lime)
   ball(body,0,53,10,33,37,36,cream,1,7)

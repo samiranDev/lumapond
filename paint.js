@@ -321,6 +321,9 @@ function flight(){
  const {a,i,t}=shot,p=origin(a,t)
  if(!reduced){
   const start=origin(a,max(37,t-(i===-1?45:112)))
+  if(i===-1&&pondMap.pass.wearing('trail')){
+   for(let k=0;k<4;k++)glint(mix(start.x,p.x,k/5),mix(start.y,p.y,k/5)+sin(clock*32+k)*5,3+k)
+  }
   if(i===2)bolt(start,p,clock)
   else if(i===1){
    rainbow.forEach((v,k)=>{let x=(k-3)*sin(a)*3,y=-(k-3)*cos(a)*3;line(start.x+x,start.y+y,p.x+x,p.y+y,3.5,v)})

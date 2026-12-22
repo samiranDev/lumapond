@@ -45,11 +45,12 @@ const pondMap=(()=>{
   manualDock=2.6;activityMotion.replay(index)
   if(index===3)rescue.events()
   if(index===4)shop.open()
+  if(index===0)pass.open()
   if(index===1)daily.open()
   if(index===2)spin.open()
  })
  // Anchor each halo to the actual reward, including the landscape layout.
- for(const id of ['giftHero','prizeWheel','quietHero','royalStage','shopBooth']){
+ for(const id of ['giftHero','prizeWheel','quietHero','royalStage','shopBooth','passHero']){
   const sun=document.createElement('div')
   sun.className='giftSun';sun.setAttribute('aria-hidden','true')
   for(const side of [-1,1]){
@@ -65,6 +66,7 @@ const pondMap=(()=>{
  const spin=createPondSpin(coin,gemstone)
  const daily=createDailyTreasure(coin,gemstone,spin,dragon)
  const shop=createPondShop(spin,daily,coin,gemstone)
+ const pass=createAdventurePass(spin,daily,coin,gemstone)
  const buttons=route.map((p,i)=>{
   const b=document.createElement('button')
   b.style.left=p.x/390*100+'%';b.style.top=p.y/height*100+'%'
@@ -961,6 +963,10 @@ const pondMap=(()=>{
    frames[pose]=tile
   }
   hero.setTransform(3,0,0,3,0,0);hero.clearRect(0,0,194,214)
+  if(pass.wearing('wings')){
+   const original=c
+   try{c=hero;pass.wings(t)}finally{c=original}
+  }
   hero.save()
   hero.translate(97,186);hero.scale(.79,.79);hero.translate(-160,-124)
   restPanel.lily(hero,t,frames[pose])
@@ -974,8 +980,9 @@ const pondMap=(()=>{
   const saved=c
   try{
    c=hero
-   if(!wasGold)daily.dress(t)
+   if(!wasGold)daily.dress(t,pass.wearing('crown'))
    shop.companion(hero,t)
+   pass.decorate(t)
    for(let i=0;i<5;i++){
     const phase=(beat+i)%5,base=beat-phase
     let x,y
@@ -992,6 +999,7 @@ const pondMap=(()=>{
        mix(tip,end[1],2*f-1)-53*4*(2*f-1)*(2-2*f)
      }
     }else [x,y]=hand(beat,phase<4.14?1:-1)
+    if(pass.marble(i,x,y,t))continue
     if(wasGold)special.jewel([1,3,2,4,0][i],x,y,11,sphere.free(-.7,t*PI+i))
     else if(i!==0||!daily.jewel(x,y,11))marble([1,3,2,4,0][i],x,y,11,sphere.free(-.7,t*PI+i))
    }
@@ -1072,7 +1080,7 @@ const pondMap=(()=>{
  function record(n,count){
   best.set(n,max(count,best.get(n)||0))
  }
- return {coin,gemstone,special,open,choose,showTrail:()=>selectPage(true),find,record,drawTrim,animate,fitWater,daily,shop,get resume(){return resume},get active(){return active},get current(){return current}}
+ return {coin,gemstone,special,open,choose,showTrail:()=>selectPage(true),find,record,drawTrim,animate,fitWater,daily,shop,pass,get resume(){return resume},get active(){return active},get current(){return current}}
 })()
 
 // Spin & Earn is isolated from the level engine and the native wallet.
@@ -1313,6 +1321,7 @@ function createPondSpin(coin,gem){
   angle=state.receipt===null?0:-state.receipt*sector
   renderWheel(-1)
   refresh();sheet.showModal()
+  startIdle()
   if(interval)timer=setInterval(()=>{
    if(rolling||watching||state.receipt!==null||state.ticket||!state.next)return
    if(Date.now()>=state.next){if(cta.disabled)refresh()}
@@ -1320,6 +1329,7 @@ function createPondSpin(coin,gem){
   },500)
  }
  function close(){
+  stopIdle()
   treasure.close()
   watching=false;video.pause();ad.hidden=true;clearInterval(timer)
   cancelAnimationFrame(raf);run=null
@@ -1369,6 +1379,29 @@ function createPondSpin(coin,gem){
  const startGrip=.335,release=.56,coast=.80,stop=4.38
  const hostScale=.82,hostY=-217
  const hostRect=[-112*hostScale,hostY-119*hostScale,224*hostScale,224*hostScale]
+ // Only redraw the host during the wait. The disc, prizes, pointer and
+ // grip positions stay still until the player actually launches a spin.
+ let idleFrame=0,idleStart=0,idleLast=0,idleTime=0
+ function stopIdle(){
+  cancelAnimationFrame(idleFrame);idleFrame=0
+ }
+ function idle(now){
+  if(!sheet.open||document.hidden||run||reduced||watching||!$('treasureStage').hidden)return
+  if(now-idleLast>=1000/24){
+   idleLast=now;idleTime=(now-idleStart)/1000
+   actor(-1,0,-1,angle,idleTime)
+  }
+  idleFrame=requestAnimationFrame(idle)
+ }
+ function startIdle(){
+  stopIdle()
+  idleStart=performance.now();idleTime=idleLast=0
+  if(!reduced)idleFrame=requestAnimationFrame(idle)
+ }
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)stopIdle()
+  else if(sheet.open&&!rolling&&!watching&&$('treasureStage').hidden)startIdle()
+ })
  let reflection
  function easeInOut(t){const k=clamp(t);return k*k*(3-2*k)}
  function travel(t,distance){
@@ -1391,7 +1424,7 @@ function createPondSpin(coin,gem){
   g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.042,now+.004);g.gain.exponentialRampToValueAtTime(.0001,now+.068)
   o.connect(g).connect(ac.destination);notes.add(o);o.onended=()=>notes.delete(o);o.start();o.stop(now+.075)
  }
- function actor(t,d,win,phase){
+ function actor(t,d,win,phase,waiting=0){
   const drive=t>=0&&t<=release,air=clamp((t-release)/.26)
   const settle=easeInOut((win-.73)/.52)
   const look=t<0?0:t<release?d*5:t<stop?sin((t-release)*6)*.65:0
@@ -1408,7 +1441,17 @@ function createPondSpin(coin,gem){
   })
   const eyes=t<0?0:sin(PI*clamp((t-.52)/.15))+sin(PI*clamp((t-2.7)/.14))+bounce*.85
   poseRig??=createPondModel(1.5)
-  const model=poseRig.wheelPose({sway,bob,turn:.14*pull+.055*look,watch:look,eyes,smile:21-6*max(0,-pull)+bounce*8,wrists,reflection,phase})
+  const rest=t<0?1:1-easeInOut(t/.24)
+  const clock=t<0?waiting:idleTime+t,cycle=clock%5.8
+  const peek=easeInOut((cycle-1.1)/.43)-easeInOut((cycle-2.32)/.44)
+  const blink=sin(PI*clamp((cycle-.78)/.17))+sin(PI*clamp((cycle-3.62)/.18))
+  const breath=sin(3*clock),tilt=sin(2.1*clock)
+  const model=poseRig.wheelPose({
+   sway:sway+rest*3.6*tilt,bob:bob+rest*(3*breath+3*peek),
+   turn:.14*pull+.055*look+rest*.089*tilt,
+   watch:look+rest*(.21*tilt+.56*peek),lookDown:.79+rest*(.99*peek-1.03),
+   eyes:max(eyes,rest*blink),smile:21-6*max(0,-pull)+bounce*8+rest*(2*breath-4*peek),
+   wrists,reflection:rest>.5&&peek<.6?null:reflection,phase})
   host.setTransform(2,0,0,2,360,576);host.clearRect(-180,-288,360,160)
   host.drawImage(model.img,...hostRect)
   return model
@@ -1527,6 +1570,7 @@ function createPondSpin(coin,gem){
  }
  function spin(){
   if(!testSpins&&(!state.ticket||state.next>Date.now()||state.receipt!==null))return
+  stopIdle()
   cancelAnimationFrame(raf);run=null
   const {index:i,offset}=drawPrize(),[kind,n]=prizes[i]
   // Award and deadline form one record. A close or reload restores the
@@ -2090,13 +2134,13 @@ function createDailyTreasure(coin,gem,wallet,dragon){
   }
   c.restore()
  }
- function dress(t){
+ function dress(t,hasCrown=false){
   const d=data()
   if(!d.hat&&!d.friend&&!d.royal)return
   c.save();c.translate(97,186+2.37*sin(t*PI/2));c.rotate(.018*sin(t*PI/2))
   if(d.friend)accessory(2,66+5*sin(3*t),-87+7*cos(4*t),.83,t)
-  if(d.hat)accessory(1,-1,-88,.84,t)
-  if(d.royal){
+  if(d.hat&&!hasCrown)accessory(1,-1,-88,.84,t)
+  if(d.royal&&!hasCrown){
    c.save();c.translate(0,-88);c.beginPath();c.rect(-30,-35,60,36);c.clip()
    accessory(3,0,0,.88,t);c.restore()
    const scarf=new Path2D('M-26 -30Q0 -19 26 -30L23 -21Q0 -9 -23 -21Z')
@@ -2494,10 +2538,10 @@ function createAirdrop(coin,gem,heart){
   sphere.draw(i,x,y,r*.84,pose)
   trim(new Path2D('M'+(x-r*.86)+' '+(y-r*.26)+' Q'+(x-r*.67)+' '+(y-r*.85)+' '+(x-r*.15)+' '+(y-r*.91)),'#fffac9',r*.09)
  }
- function hero(t,y,celebrate){
+ function hero(t,y,celebrate,royal=true){
   actor??=createPondModel(1.5,true)
-  const u=celebrate?t%4.7:4.23+.45*sin(t*1.69-.55)
-  const img=actor.draw(u,2)
+  const img=(royal?actor:luma3d).draw(t,-8)
+  if(celebrate)y-=17*sin(PI*clamp(t/.57))**2
   c.save();c.translate(0,y);c.scale(1.07,1.07)
   c.drawImage(img,-112,-119,224,224);c.restore()
  }
@@ -2563,8 +2607,7 @@ function createAirdrop(coin,gem,heart){
  function fitting(t,royal){
   const s=sin(t*1.5),y=370
   light(0,132,150,royal?'#ffaf30':'#52fcab',.38)
-  if(royal)hero(t,117,false)
-  else c.drawImage(luma3d.draw(3.95+.63*sin(t*2),2),-120,-10,240,240)
+  hero(t,117,false,royal)
   const lane=new Path2D('M-250 207Q0 284 250 207')
   trim(lane,'#004043',67);trim(lane,gradient(210,65,gold),62);trim(lane,'#00636c',52)
   const ball=royal?jewel:marble

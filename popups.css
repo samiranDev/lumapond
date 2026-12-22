@@ -1,0 +1,69 @@
+/* Shared with Lotus Pass. Keep the artwork and layout of each activity. */
+dialog{
+ --confirm:radial-gradient(ellipse at 9% 14%,#fffd 0 1.4%,transparent 2.6%),linear-gradient(#b8ff28,#59ec05 22%,#09c507 62%,#06970c 93%,#0aae21);
+ --confirm-edge:inset 0 .1em .14em #daff95,inset 0 -.17em .17em #037918,0 .11em .04em #075b11,0 .21em .16em #450a6870;
+ --exit:radial-gradient(circle at 42% 15%,#ff927d,#ff4d38 44%,#e42a17 80%);
+ --exit-edge:inset 0 .07em .07em #fff9,inset 0 -.15em .12em #33072277,0 .04em .02em .055em #591636,0 .15em .15em #13063487;
+ --gold-rim:inset 0 2px 2px #fff7b4,0 0 0 2px #ffcf31,0 4px 0 2px #b55016,0 9px 12px #37066769;
+ --reward-paper:linear-gradient(#ffe7bc,#fffdf7 21%,#fff5e1 82%,#ffdfaf);
+}
+:is(#pondShop,#pondDaily,#specialDrop,#pondSpin,#quietPond),#modal.rescuing[open]{
+ background:radial-gradient(ellipse at 50% 26%,#ac4eff45,transparent 62%),
+ linear-gradient(#360868c9,#6c21c184 36%,#4510b2dd 76%,#270650f7);
+ --gift-edge:var(--gold-rim);--porcelain:var(--reward-paper)
+}
+:is(#pondSpin,#pondDaily,#quietPond,#pondShop,#specialDrop,#modal)
+ :is(#spinClose,#dailyClose,#quietClose,#shopClose,#specialClose,.close,.restClose){
+ color:white;border:none;border-radius:50%;background:var(--exit);box-shadow:var(--exit-edge);
+ -webkit-text-stroke:.09em #7f1f08;paint-order:stroke fill;text-shadow:0 .07em #801e1a}
+#lotusPass #passClose:before{background:var(--exit);box-shadow:var(--exit-edge)}
+/* One green for the primary action, blue for alternatives and red only for dismiss. */
+:is(#pondShop,#pondDaily,#specialDrop,#pondSpin,#quietPond,#lotusPass)
+ :is(#shopGift:enabled strong,#shopConfirm,#dailyClaim,#dailyContinue,#specialPreview,#spinAction:enabled,#treasureAction,#quietPlans button:last-child,#passAction,#passAccept,#passAll),
+#modal .wins button.advance,#modal .rescueMain,#modal button.leaf:not([data-action="help"]):not([data-action="demo"]){
+ background:var(--confirm);box-shadow:var(--confirm-edge);border-color:#117100;
+ color:white;-webkit-text-stroke:.115em #163411;paint-order:stroke fill;text-shadow:0 .085em #183511}
+#quietPlans button:last-child strong,#modal .advance .icon{paint-order:stroke fill;-webkit-text-stroke-color:#163411}
+#quietPlans button[aria-pressed=true]{border-color:#ffe85b}
+/* Gold plaques follow the title width independently of the layout columns. */
+#spinHeading span,#shopTitle,#dailyTitle span,#specialTitle,#quietTitle,#modal .rescueLead h2{
+ position:relative;isolation:isolate;white-space:nowrap;width:fit-content;justify-self:center;
+ font-weight:670;letter-spacing:-.022em;color:#fffdf1;
+ -webkit-text-stroke:.14em #59210b;paint-order:stroke fill;text-shadow:0 .085em #59210b}
+#dailyTitle span,#specialTitle{margin-inline:auto}
+#spinHeading span:before,#shopTitle:before,#dailyTitle span:before,#specialTitle:before,#quietTitle:before,#modal .rescueLead h2:before{
+ content:"";position:absolute;z-index:-1;inset:50% -.53em auto;height:1.32em;translate:0 -50%;
+ background:linear-gradient(#fff165,#ffdb17 26%,#ffbc06 80%,#ffae09);
+ border-radius:.55em;border:.045em solid #a14704;box-shadow:inset 0 .08em .04em #fff8b3,inset 0 -.08em .05em #ea8504,0 .08em .02em #b75207,0 .14em .14em #2707529c}
+:is(#spinHeading,#dailyTitle,#specialTitle,#shopTitle) em,#quietTitle span,#modal .rescueLead em{color:inherit;paint-order:stroke fill}
+#pondShop #shopTitle{margin-bottom:.6em}
+#dailyTitle span,#specialDrop #specialTitle{font-size:8.4cqw}
+#shopHead #shopTitle{font-size:9em}
+#pondDaily #dailyTitle span{line-height:1.58}
+#quietPond #quietTitle{font-size:9.1cqw}
+#modal .rescueLead h2{font-size:9.2cqw}
+#pondSpin #spinHeading{font-size:10cqw}
+#pondShop #shopGoods section,#pondShop #shopDetail,#pondDaily #dailyCards,#pondDaily #dailyCollection,#royalBundle,#quietGift,
+#modal .riverCard,#modal .rescuedLoot,#modal:not(.celebrate):not(.rescuing){
+ border-color:#fff3b0;box-shadow:var(--gold-rim)}
+#pondShop #shopDetail,#quietGift ul,#modal .riverCard,#modal .rescuedLoot,
+#modal:not(.celebrate):not(.rescuing){background:var(--reward-paper)}
+#pondShop #shopGoods section,#quietGift{background:var(--berry)}
+#pondShop #shopGoods button{background:var(--reward-paper)}
+#modal .setting[aria-pressed=true] span{background:linear-gradient(#58df10,#138400);text-shadow:0 1px #155500}
+@container (aspect-ratio > .86){
+ #dailyTitle span,#specialDrop #specialTitle{font-size:4.8cqw}
+ #pondDaily #dailyTitle span{line-height:1.48}
+ #specialDrop.showPack #specialTitle{padding:0;translate:1.4cqw 0}
+ #specialDrop:not(.showPack) #specialTitle{padding:0}
+ #quietPond #quietTitle{font-size:8.35cqw}
+}
+@container (aspect-ratio > .94){
+ #pondSpin #spinHeading{font-size:5.25cqw}
+}
+@container (aspect-ratio < .8) and (aspect-ratio > .5){
+ #shopLayout{--u:.474cqh}
+}
+@media (prefers-reduced-motion:reduce){
+ #lotusPass .passRow button.canClaim{animation:none}
+}

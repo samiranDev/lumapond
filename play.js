@@ -326,7 +326,7 @@ function step(dt){while(dt>1e-8){let h=min(1/120,dt);advance(h);dt-=h}}
 function loop(t){
  let dt=clamp((t-last)/1000,0,.075);last=t
  if(!paused&&!film&&!document.hidden){step(dt*(slow?.5:1));board()}
- if(pondMap.active&&!document.hidden&&!modal.open&&!$("pondSpin").open&&!$("pondDaily").open&&!$("specialDrop").open&&!$('quietPond').open&&!$('pondShop').open)pondMap.animate(dt)
+ if(pondMap.active&&!document.hidden&&!modal.open&&!$("pondSpin").open&&!$("pondDaily").open&&!$("specialDrop").open&&!$('quietPond').open&&!$('pondShop').open&&!$('lotusPass').open)pondMap.animate(dt)
  pondMusic.update()
  requestAnimationFrame(loop)
 }
@@ -348,14 +348,14 @@ function loadingScreen(total){
 }
 async function start(){
  document.body.classList.toggle('still',reduced)
- const files=['shop','explorer','explorer-acting','rescue-kit','rainbow-garden','water','caustics','environments','bank-props','paradise','sunlit-water','sunlit-marbles',...energy.sheets,'reward','garden-props','sunlit-worry','sunlit-hero','rainbow-frame']
+ const files=['lotus-pass','shop','explorer','explorer-acting','rescue-kit','rainbow-garden','water','caustics','environments','bank-props','paradise','sunlit-water','sunlit-marbles',...energy.sheets,'reward','garden-props','sunlit-worry','sunlit-hero','rainbow-frame']
  const rescueLevel=Number(new URLSearchParams(location.search).get('rescue'))
  const selected=[10,20].includes(rescueLevel)
  if(selected)level=rescueLevel
  const direct=selected||['#victory','#pause','#play'].includes(location.hash)||new URLSearchParams(location.search).has('hud')
- const loader=loadingScreen(files.length+4)
+ const loader=loadingScreen(files.length+5)
  const fonts=['625 20px Fredoka','20px Material'].map(f=>document.fonts.load(f).then(loader.advance))
- await Promise.all([...fonts,...files.map(async n=>{
+ await Promise.all([...fonts,marbleBlast.prepare().then(loader.advance),...files.map(async n=>{
   const img=art[n]=new Image();img.src='art/'+n+'.png';await img.decode();loader.advance()
  })])
  await loader.paint()
@@ -371,6 +371,7 @@ async function start(){
  loader.advance()
  loader.finish()
  if(!direct&&location.hash==='#shop')pondMap.shop.open()
+ if(!direct&&location.hash==='#pass')pondMap.pass.open()
  returnToPond()
  last=performance.now()
  requestAnimationFrame(loop)

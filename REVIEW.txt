@@ -9,6 +9,33 @@ It samples Home, the Level 6 combo demo and a staged three-star Level 10 win.
 It uses the game animation clock. It does not measure phone performance.
 Older clips and screenshots without the Rainbow prefix show earlier colors.
 
+Popup animation
+The full gallery includes Lotus-Popups.mp4, a silent 12-second capture
+of the three live screens stepped at 24 frames per second. Luma breathes,
+blinks and looks at the wheel before you spin. Golden Luma waves from
+the cushion. The original and royal looks share the same seated pose.
+Light moves over the vault as you browse Lotus Pass. Reduced motion
+keeps these effects still. Primary actions are green, alternatives blue
+and close controls red. In-game panels retain the illustrated lotus frame.
+
+Lotus Pass
+Tap Pass on Home or open index.html#pass. The first visit or level win
+starts a single season lasting 30 local calendar days. Tap the information
+button for missions. Scroll down to preview all 50 tiers, or tap the key
+meter to jump to the next tier. A welcome gift is ready straight away.
+Select Activate to review and confirm the free Gold preview. Earlier Gold
+rewards become available too. There is no charge or renewal.
+
+Every 15 points unlocks a tier. Wins including replays earn 10 points,
+with 5 more for three stars. Your first win each day gives another 20.
+The first explorer rescue on each of levels 10 and 20 adds 50. Each
+weekly mission adds 100 once. Missing a day costs no points.
+Claim individually or use Claim all for two or more available rewards.
+Cosmetics equip on collection. Tap a claimed cosmetic to put it away
+or equip it again. Earned rewards on active tracks remain claimable
+after the season ends. Progress stays in this browser's local wallet.
+Run node verify-pass.cjs in the full review package to check these rules.
+
 Luma’s Shop
 Open Shop on Home or the map, or open index.html#shop. Claim 150 coins
 and 1 gem once per local calendar day. Daily Rewards is a separate gift.
@@ -101,7 +128,7 @@ stop back into view. Use the cottage to return Home.
 Tap the profile to cycle outfits. Tap the heart to preview a missing life.
 A 15-minute countdown replaces Full in the same space. Tap again to
 return to five hearts. This preview does not charge lives for playing.
-Pass replays its animation. Events opens the rescue missions.
+Pass opens Lotus Pass. Events opens the rescue missions.
 
 Tap No Ads on Home to preview a monthly plan or a permanent unlock.
 Both show a one-time gift of 1,500 coins, 4 Surge, 2 Echo and 5 Storm.
@@ -152,7 +179,7 @@ spin and the continuing celebration. Ivory-Spin-Start-20261221.png,
 Ivory-Spin-Chest-20261221.png and Ivory-Spin-Win-20261221.png show
 the wheel, chest and prize. The interactive preview includes the rising notes.
 
-Spin uses the Home pond, cream type, purple counters and a cherry Play finish.
+Spin uses the Home pond, cream type, purple counters and a green Spin button.
 Eight jewel-colored wedges turn inside a purple rim with gold trim,
 glass droplets and lights. The centre stays a gold star in a blue jewel. Its ring follows
 the speed of the spin and sparks travel to the winning section.
@@ -227,7 +254,7 @@ at 30 frames per second. Portrait and landscape use different hand poses.
 The floating score uses regular Fredoka. A single match releases fine
 gold dust. At ×2 and ×3, trails rise beside the amount and a small multiplier
 appears above it. From ×4 on, individual digits release arcing fireworks and
-the latest award shows the score. Each match plays one quiet water burst.
+the latest award shows the score. Each cleared group plays one blast.
 Reduced motion holds the example still and fades the score without sparks.
 Match points and multipliers are unchanged.
 
@@ -320,7 +347,18 @@ Resizing while paused fits the existing board to the available space so a shot o
 DEWDROP DRIFT
 Open index.html. If the browser waits for permission to play audio, tap anywhere. The music continues across Home, Map, rewards, levels, Pause and results. It softens in menus and while aiming. It stops when the game loses focus or moves to the background, then resumes from the same position. Music, Volume and Sound effects are independent browser preferences in Settings.
 
-Pond-Soft-Burst.mp3 demonstrates the new blast over the music. Each group of marbles, including power clears and cascades, plays one short splash at the same pitch with no added bell. The launch, Fever, reward and music sounds are unchanged.
+Marble-Blasts.mp4 shows a match, Surge, Echo, Storm and a Level 6 cascade.
+The clip uses scripted shots at 30 fps. The effects follow the game events
+over a listening mix of Dewdrop Drift. Marble-Blasts.mp3 plays those effects
+without music. Both files are in the full review folder. Pond-Soft-Burst.mp3
+is the earlier sound study.
+
+The game prepares five original sounds in blast.js while loading. Each
+group that pops plays once. Cascades climb in pitch and power shots have
+distinct first impacts. Misses and ordinary insertions do not trigger a blast.
+Run node build-blast.cjs to regenerate art/crush.wav for browsers without
+Web Audio. That fallback uses the basic pop. The launch, Fever, reward
+and music sounds are unchanged.
 
 Listen to Pond-Tong-Preview.mp3 for two isolated launches followed by shots with music. Each launch has a warm double strike, with a softer, lower answer after 132 ms. The two tones are part of one sound. The fallback file art/shot.wav carries the same pair. Earlier videos demonstrate the previous sound mix.
 
