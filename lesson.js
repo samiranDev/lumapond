@@ -44,6 +44,11 @@ const lesson=(()=>{
   active.tick=tick
   const hero=active.hero
   hero.clearRect(0,0,320,164)
+  if(mode==='Rescue'){
+   rescue.illustration(hero,active.g,reduced?0:tick/30)
+   if(!reduced)active.raf=requestAnimationFrame(draw)
+   return
+  }
   const orientation=Number(active.wrap.classList.contains('flat'))
   const frame=reduced?21:tick%102
   const sheet=poses[orientation]
@@ -72,21 +77,23 @@ const lesson=(()=>{
  }
  function open(first){
   const free=mode==='Frenzy'
-  const title=free?'Marble Frenzy':'Clear all marbles'
-  const goal=free?'Clear as many as you can. You can’t lose!':'Clear both waves before they reach the whirlpool.'
-  const tip=level===2?'Tap Luma to swap colors.':
+  const saving=mode==='Rescue'
+  const title=saving?'Save the explorer!':free?'Marble Frenzy':'Clear all marbles'
+  const goal=saving?(level===10?'Clear both waves in time.':'Match all 3 key marbles.'):free?'Clear as many as you can. You can’t lose!':'Clear both waves before they reach the whirlpool.'
+  const tip=saving?(level===10?'Life rings add 5 seconds':'The last key opens the gate'):level===2?'Tap Luma to swap colors.':
    level===3||level===11?'Bonus · Clear 3 blue for +500':
    level===8||level===14?'Match frozen marbles twice.':
-   level===10&&fever?'Fever · '+fever+' free '+(fever===1?'shot':'shots'):''
-  const info=first?'Level '+level:'Wave '+stage+' of 2'
+   ''
+  const info=first?'Level '+level:level===20?'Keys '+rescue.keys+' of 3':'Wave '+stage+' of 2'
+  const instructions=saving?'<b>'+names[level-1]+' · '+rescue.seconds+'s</b><div>'+(level===10?'Stop the falling crystal!':'Beat the rising water!')+'</div>':'<b>Match 3 of the same color.</b><div>Drag to aim. Release to shoot.</div>'
   show('<div class="stage nap"><canvas width="640" height="328" aria-hidden="true"></canvas>'+
    '<section class="pauseFrame">'+frameTitle(info)+
    '<div class="task-name" id="goal-title">'+title+'</div>'+
    '<canvas class="example" width="600" height="232" aria-hidden="true"></canvas>'+
-   '<div class="goal-text" id="goal-text"><b>Match 3 of the same color.</b>'+
-   '<div>Drag to aim. Release to shoot.</div><div>'+goal+'</div>'+
+   '<div class="goal-text" id="goal-text">'+instructions+'<div>'+goal+'</div>'+
    (tip?'<strong>'+tip+'</strong>':'')+'</div>'+
    '<div class="wins">'+btn('back','<span class="icon" aria-hidden="true">&#xf00a0;</span>'+(first?'Play':'Resume'),'advance')+'</div></section></div>',false)
+  if(saving)modal.querySelector('.nap').classList.add('saving')
   modal.classList.add('celebrate','resting','lesson')
   modal.setAttribute('aria-labelledby','restTitle goal-title')
   modal.setAttribute('aria-describedby','goal-text')
@@ -104,7 +111,7 @@ const lesson=(()=>{
   if(!active)return
   fitFrame(active.wrap)
   const i=Number(active.wrap.classList.contains('flat'))
-  if(!reduced&&!poses[i]){
+  if(mode!=='Rescue'&&!reduced&&!poses[i]){
    poses[i]=new Image()
    poses[i].src='art/teach-'+i+'.webp'
   }

@@ -152,7 +152,7 @@ function buildBase(){
  if(sunlitRipples){
   pondBed=base;pondLight.build();base=layer(W,H)
  }
- sculptBanks();road();dressBanks();drawEntrance();outlet()
+ sculptBanks();road();dressBanks();drawEntrance();if(level!==10)outlet()
  c=ctx
 }
 function koi(x,y,a,s,t){

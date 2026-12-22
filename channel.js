@@ -55,11 +55,33 @@ function randomStream(key){
  let x=(key*2654435761)>>>0
  return ()=>{x=(Math.imul(1664525,x)+1013904223)>>>0;return x/4294967296}
 }
-// Two nested banks around an open aiming well. Arc radii are in board
-// units, so the inner turns stay round even on a short phone.
+// Rescue routes wrap around two independent stage positions. The aiming
+// origin, lane and trap all come from the same logical board coordinates.
+function rescueCourse(id,width,height,landscape){
+ const x=landscape?115:36,y=landscape?38:125
+ const w=width-2*x,h=height-y-(landscape?38:159)
+ const at=(u,v)=>({x:x+w*u,y:y+h*v})
+ const drop=id===10
+ const knots=drop?
+ [[.58,.03],[.8,0],[.95,.06],[1,.21],[.95,.43],[1,.68],[.96,.91],[.75,1],[.48,.94],[.2,1],[.03,.91],[0,.65],[.025,.41],[0,.17],[.06,.04],[.28,0]]:
+ [[.38,.93],[.2,1],[.04,.91],[0,.74],[.04,.55],[0,.31],[.04,.11],[.2,0],[.45,.07],[.73,0],[.94,.06],[1,.23],[.96,.5],[1,.77],[.94,.94],[.76,1],[.59,.91]]
+ const samples=channelSpline(knots.map(([u,v])=>[x+w*u,y+h*v]))
+ const diameter=Math.min(30,Math.max(26,Math.sqrt(w*h/166000)*30))
+ return sampledLane(samples,{diameter,anchor:drop?at(.67,.48):at(.302,.51),
+  focus:drop?samples.at(-1).s*.33:Math.max(300,samples.find(p=>p.y<=y+h*.49).s),trap:{...at(drop?.28:.695,drop?.74:.66),size:Math.min(120,w*.345,h*.32)}})
+}
+function sampledLane(samples,props){
+ const length=samples.at(-1).s,points=[]
+ for(let i=0,j=1;i<=Math.ceil(length);i++){
+  while(j<samples.length-1&&samples[j].s<i)j++
+  const a=samples[j-1],b=samples[j],t=Math.min(1,(i-a.s)/(b.s-a.s))
+  points.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t})
+ }
+ return {points,length,...props}
+}
 function riverCourse(id,width,height,landscape){
  const {PI,sin,cos,hypot,ceil,min,max,sqrt}=Math
- const top=landscape?118:123,bottom=(landscape?width-118:height-157),h=bottom-top
+ const top=(landscape?118:123),bottom=(landscape?width-118:height-157),h=bottom-top
  const mirror=[2,5,7,9,12,14,16,19].includes(id),flip=[3,4,8,10,12,15,17,19].includes(id)
  const radius=[100,66,121,80,52,119,75,46,101,68,45,84,130,50,105,74,51,118,79,99][id-1]
  const r=min(radius,h*.30),ri=min(89,r*.68),gap=61+(id%3)*2
@@ -124,15 +146,10 @@ function riverCourse(id,width,height,landscape){
   lineTo(U,max(gap+ri,h*depth))
  }
  }
- const length=samples.at(-1).s,points=[]
- for(let i=0,j=1;i<=ceil(length);i++){
-  while(j<samples.length-1&&samples[j].s<i)j++
-  const a=samples[j-1],b=samples[j],t=min(1,(i-a.s)/(b.s-a.s))
-  points.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t})
- }
- return {points,length,anchor:map(195,center),diameter:min(30,max(26,30*sqrt(h/515))),focus}
+ return sampledLane(samples,{anchor:map(195,center),diameter:min(30,max(26,30*sqrt(h/515))),focus})
 }
 function courseShape(id,width,height,landscape){
+ if(id===10||id===20)return rescueCourse(id,width,height,landscape)
  if(id>=1&&id<=20)return riverCourse(id,width,height,landscape)
  const {min,max,floor,sin,cos,sqrt,hypot,abs,PI}=Math,tau=PI*2
  const clamp=(v,lo=0,hi=1)=>max(lo,min(hi,v)),mix=(x,y,t)=>x+(y-x)*t
@@ -181,6 +198,7 @@ function geometry(){
  const shape=courseShape(level,W,H,wide)
  D=shape.diameter;R=D/2;path=shape.points;lengthPx=shape.length
  anchor=shape.anchor;focus=shape.focus
+ if(shape.trap)rescue.place(shape.trap)
 }
 // The head begins one radius inside the tunnel. Every following center is
 // one diameter behind. Only centers that reach the mouth enter the board.

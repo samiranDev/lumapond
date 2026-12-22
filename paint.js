@@ -98,8 +98,9 @@ function board(){
   let r=2.8*max(0,sin(phase))**5
   if(r>.3)glint(x,y,r)
  }
- funnel()
+ if(level!==10)funnel()
  riverShow()
+ if(mode==='Rescue')rescue.paint()
  if(join)attraction()
  const guide=!ended&&!plunge&&!shot&&!join&&!entry&&!wait&&(aim||!started||arm>=0)
  const hit=guide?target(angle):null
@@ -126,6 +127,7 @@ function board(){
   marble(b.c,x,y,R,sphere.lane(b,s))
   c.globalAlpha=1
   if(b.ice){circle(x,y,R,'#a3ffff88');circle(x,y,R,'#e9ffff',2);label('ac_unit',x,y,21,'white','#2466a1',2,'Material')}
+  if(b.buoy||b.key)rescue.marker(x,y,R,b.key)
   if(b.fly){light(x+7,y-8,13,'#ffdb13');label('star',x+7,y-8,18,'#fff883','#99500d',2,'Material')}
  }
  const {x,y}=anchor

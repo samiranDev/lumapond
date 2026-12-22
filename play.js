@@ -71,7 +71,7 @@ function controls(reset=true){
  }
  hit(layout.pause,'pause','Pause')
  hit(layout.levelBtn,'levels','Level '+level+', choose level',68)
- hit(wide?{x:40,y:197}:{x:323,y:39},'goal','Level goal and matching lesson',wide?65:54,wide?68:114)
+ hit(wide?{x:40,y:197}:{x:323,y:39},'goal',mode==='Rescue'?names[level-1]+', '+(level===10?'clear both waves':'collect all three keys')+', how to play':'Level goal and matching lesson',wide?65:54,wide?68:114)
  layout.pads.forEach((p,i)=>hit(p,'power'+i,powers[i]+' · '+intro[i],70))
  hit(anchor,'swap','Swap loaded marble with the smaller marble on Luma’s back',78).style.pointerEvents='none'
  meters.feverButton=hit(layout.feverButton,'feverInfo','Frog Fever, how it works',wide?62:66)
@@ -83,7 +83,7 @@ function syncSidebar(n){
  document.querySelector('.chapter').textContent=worlds[chapter]
  document.body.dataset.world=chapter
  $('kind').textContent='Level '+n+'  ·  '+kind;$('title').textContent=names[n-1]
- $('detail').textContent=tips[kind]
+ $('detail').textContent=n===20?'Match all three key marbles before the flood. The gate opens on the last key.':tips[kind]
 }
 function sync(){
  syncHud()
@@ -124,6 +124,7 @@ function placeDialog(){
  return r
 }
 function dismiss(){
+ rescue.close()
  lesson.close()
  restPanel.close()
  fromPause=false
@@ -133,6 +134,7 @@ function dismiss(){
  if(refitAfterResult){refitAfterResult=false;fit();board()}
 }
 function show(html,canClose=true){
+ rescue.close()
  lesson.close()
  restPanel.close()
  victory.close()
@@ -150,7 +152,9 @@ function panel(name,i){
  support.open(name,i)
 }
 function result(win){
- if(win){pondMap.record(level,victory.stars());return victory.open()}
+ if(win)pondMap.record(level,victory.stars())
+ if(mode==='Rescue')return rescue.result(win)
+ if(win)return victory.open()
  support.open('loss')
 }
 function action(a){
@@ -310,10 +314,11 @@ window.onresize=()=>{
    fit();stock=inventory;sync();board();lesson.resize();return
   }
   fitPaused();placeDialog();restPanel.resize();lesson.resize()
-  if(victory.resize())refitAfterResult=true
+  if(victory.resize()||rescue.visible)refitAfterResult=true
   board();return
  }
  if(refitAfterResult){refitAfterResult=true;return}
+ if(mode==='Rescue'&&!ended){fitPaused();board();return}
  fit();board()
 }
 window.addEventListener('scroll',()=>{if(modal.open)placeDialog()},{passive:true})
@@ -343,8 +348,11 @@ function loadingScreen(total){
 }
 async function start(){
  document.body.classList.toggle('still',reduced)
- const files=['rainbow-garden','water','caustics','environments','bank-props','paradise','sunlit-water','sunlit-marbles',...energy.sheets,'reward','garden-props','sunlit-worry','sunlit-hero','rainbow-frame']
- const direct=['#victory','#pause','#play'].includes(location.hash)||new URLSearchParams(location.search).has('hud')
+ const files=['explorer','rescue-kit','rainbow-garden','water','caustics','environments','bank-props','paradise','sunlit-water','sunlit-marbles',...energy.sheets,'reward','garden-props','sunlit-worry','sunlit-hero','rainbow-frame']
+ const rescueLevel=Number(new URLSearchParams(location.search).get('rescue'))
+ const selected=[10,20].includes(rescueLevel)
+ if(selected)level=rescueLevel
+ const direct=selected||['#victory','#pause','#play'].includes(location.hash)||new URLSearchParams(location.search).has('hud')
  const loader=loadingScreen(files.length+4)
  const fonts=['625 20px Fredoka','20px Material'].map(f=>document.fonts.load(f).then(loader.advance))
  await Promise.all([...fonts,...files.map(async n=>{
@@ -356,6 +364,7 @@ async function start(){
  prepare();loader.advance();await loader.paint()
  fit();ready=true;board()
  if(!direct)pondMap.open(true)
+ else if(selected)lesson.open(true)
  else if(location.hash==='#victory')victory.preview()
  else if(location.hash==='#pause'){finishFeed();board();panel('pause')}
  else lesson.open(true)

@@ -122,7 +122,7 @@ const restPanel=(()=>{
   show('<div class="stage nap"><canvas width="640" height="328" aria-hidden="true"></canvas>'+
    '<section class="pauseFrame">'+frameTitle('Paused')+''+
    '<div class="restBadge">Level '+level+'</div><div class="restName">'+names[level-1]+'</div>'+
-   '<div class="restStats">Wave '+stage+' / 2 <span>•</span> '+score.toLocaleString('en-US')+' points</div>'+
+   '<div class="restStats">'+(level===20?'Keys '+rescue.keys+' / 3':'Wave '+stage+' / 2')+' <span>•</span> '+score.toLocaleString('en-US')+' points</div>'+
    '<div class="wins">'+btn('back','<span class="icon" aria-hidden="true">&#xf00a0;</span>Resume','advance')+'</div>'+
    '<div class="restOptions">'+item('reset','&#xf00e9;','Restart')+item('levels','&#xf56d;','Levels')+item('settings','&#xf0164;','Settings')+'</div>'+
    btn('help','How to play','restHelp')+

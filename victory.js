@@ -110,7 +110,7 @@ const victory=(()=>{
   const y=flat?265:gift?258:270
   c.save();c.globalAlpha*=rise(t,lastHit(n)-.04,lastHit(n)+.14)
   label(round(points*ratio).toLocaleString('en-US')+' points',0,y,31,pondColors.wood,'#fff8db',3)
-  label(count===totalCount?'All marbles cleared!':count+' / '+totalCount+' cleared',0,y+30,20,'#8a3156','#fff8db',2)
+  label(lv===20?'All 3 keys collected!':count===totalCount?'All marbles cleared!':count+' / '+totalCount+' cleared',0,y+30,20,'#8a3156','#fff8db',2)
   c.restore()
   if(gift){
    const a=t-lastHit(n)-.06
@@ -290,11 +290,11 @@ function star(at,f,number){
   modal.style.removeProperty('width');modal.style.removeProperty('height')
   modal.removeAttribute('aria-label')
  }
- function stars(){return [1,2,3].filter(i=>score/(total*50)>=i/3).length}
+ function stars(){return level===20&&rescue.keys===3?3:[1,2,3].filter(i=>score/(total*50)>=i/3).length}
  function open(){
   const gift=level%5===0,treasure=mode==='Frenzy'
   const n=stars()
-  const title=(treasure?'Treasure':'Victory')+', level '+level+', '+n+' of 3 stars, '+score+' points, '+cleared+' of '+total+' cleared.'+(gift?' Pond Delivery, one extra Storm.':'')
+  const title=(treasure?'Treasure':'Victory')+', level '+level+', '+n+' of 3 stars, '+score+' points, '+(level===20?'all three keys collected.':cleared+' of '+total+' cleared.')+(gift?' Pond Delivery, one extra Storm.':'')
   const buttons=btn(gift?'delivery':'next',gift?'Pond Delivery':level===20?'Back to level 1':'Continue','advance')+
    '<div>'+btn('reset','Replay','retry')+'<button class="icon map" aria-label="Levels" data-action="levels">&#xf56d;</button></div>'
   show('<div class="stage"><canvas aria-hidden="true"></canvas><button class="actor" aria-label="Skip or replay celebration"></button><div class="wins" inert>'+buttons+'</div></div>',false)

@@ -365,7 +365,7 @@ function scoreStar(x,y,i,earned){
  c.restore()
 }
 function scoreMeter(){
- const ratio=clamp(meters.score/(total*50))
+ const ratio=level===20?rescue.keys/3:clamp(meters.score/(total*50))
  const x=wide?40:187,ty=wide?133:39.5,w=wide?66:114,h=wide?18:23
  const left=x-w/2,top=ty-h/2,theme=starFinishes[hudStyle]
  const sx=round(meters.score).toLocaleString('en-US')
@@ -387,6 +387,12 @@ function scoreMeter(){
 function objective(){
  const special=level===3||level===11
  const x=wide?40:323,y=wide?189:30
+ if(mode==='Rescue'){
+  const s=rescue.seconds
+  hudText(floor(s/60)+':'+String(s%60).padStart(2,'0'),x,y,19,s<=15?'#ff9586':'#ffface',650)
+  hudText(level===20?'Keys '+rescue.keys+'/3':'Wave '+stage+'/2',x,y+(wide?25:18),14)
+  return
+ }
  hudText('Wave '+stage+'/2',x,y,14,'#fff3bd',540)
  const yy=y+(wide?25:18)
  const X=x-(special&&!wide?23:0)
@@ -471,6 +477,8 @@ function hudMessage(){
  if(plunge)return 'Into the whirlpool!'
  if(wait)return remaining?'Wave clear!':''
  if(entry)return stage===1?'Tap to skip':'Wave 2  ·  Get ready'
+ if(mode==='Rescue'&&!rescue.running)return 'First shot starts the clock'
+ if(mode==='Rescue'&&!aim)return level===10?'Clear both waves':'Match the keys'
  if(danger()>.04&&!aim)return 'Watch the whirlpool!'
  if(arm>=0&&!shot&&!join)return powers[arm]+'  ·  '+intro[arm]
  if(!started&&stage===2)return 'Wave 2  ·  Finish the chain'

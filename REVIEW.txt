@@ -9,6 +9,40 @@ It samples Home, the Level 6 combo demo and a staged three-star Level 10 win.
 It uses the game animation clock. It does not measure phone performance.
 Older clips and screenshots without the Rainbow prefix show earlier colors.
 
+Save the explorer
+Tap Events on Home or choose level 10 or 20 on the map. You can also
+open index.html?rescue=10 or index.html?rescue=20. Tap the goal to
+review the rules. Aim through the scene as you would on any other board.
+The clock starts on your first shot and waits during shots, cascades,
+wave changes and pauses.
+
+10  Crystal Drop
+Clear two waves before the chain reaches the winch or the 75 seconds
+run out. Luma starts with three free Fever shots. The lead marble
+pulls the rope. A retreating chain lifts the crystal. Match a striped
+life ring for five extra seconds.
+
+20  Floodgate Escape
+Match the colored marbles carrying the three gold keys. Each key
+opens a lock and earns one star. You can also use powers. Free the
+third key before the chamber fills in 60 seconds or the chain reaches
+the whirlpool. The gate opens immediately. You do not have to clear
+the remaining marbles and they do not give you extra points.
+
+A first successful rescue earns a free mystery box. The wood box at
+level 10 has 3 to 5 gems and 100 coins. The silver box at level 20 has
+5 to 8 gems and 200 coins. Each has a 25% chance of an extra power.
+Tap Open for free to add the contents to the existing browser wallet.
+Unopened boxes remain in Events when browser storage is available.
+The box is separate from the regular Pond Delivery after Victory.
+Replays cannot grant a second box. Storage is local to this browser
+and address. No real purchases, shop or new Android features are involved.
+
+The full gallery includes Rescue-Play.mp4, a silent capture of scripted
+shots on both boards at 24 fps. The intro and reward frames are held
+briefly. The video skips the automatic entrance. The gallery and video
+are separate from the playable ZIP.
+
 Support popups
 Open Settings from Home, the map or Pause. General contains music, volume,
 sound effects and reduced motion. Style contains HUD style, accent and route
@@ -28,7 +62,7 @@ Plum panels, berry buttons, sky-blue alternatives and gold rims distinguish
 controls from the pond. The HUD selector still accepts the original jade ID.
 The artwork prompts and hashes are in RAINBOW-ART.txt.
 
-This pass preserves movement, poses, particle timing, shot rules, reward
+The Rainbow theme preserves board movement, shot rules, reward
 sequences, audio, reduced motion and saved progress. The Android project
 is separate. No purchases or ads are live.
 
@@ -43,7 +77,7 @@ stop back into view. Use the cottage to return Home.
 Tap the profile to cycle outfits. Tap the heart to preview a missing life.
 A 15-minute countdown replaces Full in the same space. Tap again to
 return to five hearts. This preview does not charge lives for playing.
-Pass, Events and Shop replay their animations.
+Pass and Shop replay their animations. Events opens the rescue missions.
 
 Tap No Ads on Home to preview a monthly plan or a permanent unlock.
 Both show a one-time gift of 1,500 coins, 4 Surge, 2 Echo and 5 Storm.
@@ -53,22 +87,19 @@ video playback or balance change occurs. Close with X, Not now or Escape.
 On very short displays with the largest test banner, scroll to see the
 entire offer.
 
-Tap the dragonfly delivery to open Special Airdrop. The latches release,
-the lid swings around its rear hinges and the rewards rise from behind
-the front rim. Soft pink light crosses the quilted lining. The background
-light runs at 20% of the initial bright version. Try it switches between
-Golden Luma and the original. Preview shows a celebration. Wear for now
+Tap Airdrop on Home to open Royal Airdrop. Golden Luma lands on a
+winged cushion. Five gold-rimmed marbles fan out below the crown.
+The panel lists the coin, gem, health and power items. Try on switches
+between Golden Luma and the original. Preview shows a celebration. Wear for now
 applies the costume and five gold-rimmed marble colors for this session.
 Use the same steps to remove the look or reload. This is separate from
 the free Royal Luma reward. The $1.99 price and consumables are examples.
 There is no payment, inventory grant, store service or account.
 
 Daily and Spin use slow golden rays behind the rewards. Reduced motion
-keeps these lights still and shows the open chest immediately. Daily has
-an ivory calendar, gold binding, pink enamel rails, lotus corners and the
-animated power marbles. The calendar counts collected days in
-this cycle. Day 7 sits below the first six days on phones and occupies
-the right-hand column in landscape. Each claim is free. Skipping days
+keeps the lights still. Daily shows a stack of gifts on a lily pad, the
+number claimed this week and a seven-day calendar. In landscape the
+calendar sits beside the gifts and buttons. Each claim is free. Skipping days
 preserves the reward sequence and all collection progress.
 
 Days 1 through 6 give 100 coins, 2 gems, Surge, 250 coins, 5 gems, then
@@ -92,16 +123,16 @@ a hinged treasure chest opens, Luma jumps up and the prize appears.
 Tap Reveal now to skip ahead. Luma keeps waving and blinking while the
 prize floats and the water ripples. Closing the popup stops the animation.
 Reduced motion goes straight to a still prize. The reward is credited once.
-Luma-Ivory-Spin-20261221.mp4 is a silent, frame-stepped recording of one
+The earlier Luma-Ivory-Spin-20261221.mp4 is a silent, frame-stepped recording of one
 spin and the continuing celebration. Ivory-Spin-Start-20261221.png,
 Ivory-Spin-Chest-20261221.png and Ivory-Spin-Win-20261221.png show
 the wheel, chest and prize. The interactive preview includes the rising notes.
 
 Spin uses the Home pond, cream type, purple counters and a cherry Play finish.
-An ivory face sits on a glossy pink base
-with gold trim, glass droplets and lights. The centre stays a gold star in a blue jewel. Its ring follows
+Eight jewel-colored wedges turn inside a purple rim with gold trim,
+glass droplets and lights. The centre stays a gold star in a blue jewel. Its ring follows
 the speed of the spin and sparks travel to the winning section.
-The Airdrop colors carry into an original 3D chest with a hinged red lid,
+The spin prize appears in an original 3D chest with a hinged red lid,
 rounded gold bands, a blue star clasp and a soft reflection on the water.
 The model is drawn in islands.js. No reference frames or video are bundled.
 
@@ -163,7 +194,7 @@ The Android game, purchases, advertising, signing and saves remain unchanged.
 THE CURRENT VERSION
 The lesson waits for Play. Tap the wave counter to reopen it during a
 level. Resume keeps the current shot, score, powers and chain in place.
-On levels 5 and 20 the goal describes the no-loss Frenzy rule. Blue
+Level 5 uses the no-loss Frenzy rule. Blue
 Marble Hunt on levels 3 and 11 stays optional. The lesson, Pause and
 Victory use one curved title renderer and the same illustrated frame.
 Luma points toward the match, follows the shot and cheers at the pop.
@@ -182,10 +213,9 @@ to skip the opening. Marbles roll out of the tunnel. Aim at the red pair on
 level 6 and release. Tap Luma to swap. Tap the level medal for all 20 levels.
 Open Pause for How to play or use Watch combo in the desktop sidebar.
 
-Each wave rolls gently as soon as it enters. Between shots, aiming or
+Outside rescues each wave moves as soon as it enters. Between shots, aiming or
 selecting a power slows the current. The four former turn-based levels
-are now Adventure levels. Levels 8 and 18 are Challenge. Levels 5 and 20 are
-no-loss Frenzy. No turn-based mode remains. The new coils and switchbacks
+are now Adventure levels. Levels 8 and 18 are Challenge. Levels 10 and 20 are explorer rescues. No turn-based mode remains. The new coils and switchbacks
 are about 55% longer on average at 390 x 844, with unchanged wave counts.
 Aim still uses the real first collision.
 
@@ -329,7 +359,7 @@ Start with the red pair on Garden Channel. Watch the two blue ends light up for 
 
 The prototype uses two waves per level. A new wave waits for a shot. The simulation resolves one shot and its chain reactions at a time. Levels and rewards are examples. Resizing during play or changing the banner allowance starts the level over. Closing the preview discards level progress.
 
-Checks in desktop Chromium included all 20 opening shots at 360x640, 375x667, 390x844, 412x915, 800x1280 and 844x390. A scripted 390x844 playthrough cleared both waves on every level. Switching through all three finishes during a paused cascade preserved game state. Separate checks covered tap, swap, cancel, drag release, power spending, pause, Fever and reduced motion. Endpoint checks at 390x844, 360x640 and 844x390 covered approach, pause, disabled input during the plunge, retry, Frenzy and the reduced-motion shortcut. The MP4 is encoded at 60 fps. Device performance, touch comfort and player enjoyment still need phone testing.
+Checks in desktop Chromium included all 20 opening shots at 360x640, 375x667, 390x844, 412x915, 800x1280 and 844x390. The earlier 390x844 playthrough predates the new rescue rules. Switching through all three finishes during a paused cascade preserved game state. Separate checks covered tap, swap, cancel, drag release, power spending, pause, Fever and reduced motion. Endpoint checks at 390x844, 360x640 and 844x390 covered approach, pause, disabled input during the plunge, retry, Frenzy and the reduced-motion shortcut. The MP4 is encoded at 60 fps. Device performance, touch comfort and player enjoyment still need phone testing.
 
 For a separate geometry check, run node verify-paths.cjs from this folder. It samples 10,000 seeds at 390x844, 390x632 and 610x390. Each size produced 10,000 distinct sampled route signatures and passed the length, clearance, separation and curvature checks. Seeds above 20 use mirrored and smoothly varied profiles. The playable review remains 20 levels. Difficulty, shot access and visual variety still need validation before any campaign expansion.
 

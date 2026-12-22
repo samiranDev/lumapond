@@ -68,3 +68,151 @@ aside button.leaf{background:var(--pond-play);color:white;border-color:#fff7fb;b
 body:has(#modal.celebrate .stage:not(.nap)) #screen-shade{
  background:radial-gradient(ellipse at 50% 21%,#72e1ff9e,#27aff48c 44%,#aa65e14d 87%,#ff82b761);
  backdrop-filter:blur(5px)}
+/* Rainbow rewards share the stage lighting, gold trim and lettering of Remove Ads. */
+#specialDrop,#pondSpin,#pondDaily{
+ background:linear-gradient(#2256cc78,#4615a569 38%,#341479bf 80%,#26064cda);
+ --gift-edge:0 0 0 .5cqw #fff9cb,0 0 0 .9cqw #ff83c4,0 1cqw 0 .9cqw #880c84,0 2cqw 3cqw #35034d77;
+ --porcelain:linear-gradient(#ffdaee,#fffcff 26%,#fff7ec 82%,#ffdeb7)}
+:is(#dailyTitle,#spinHeading,#specialTitle) em{font-style:normal;color:#ffe542}
+#spinHeading,#dailyTitle span,#specialTitle{white-space:nowrap;letter-spacing:-.022em;-webkit-text-stroke:.18em #401172;paint-order:stroke fill;text-shadow:0 .1em #410972}
+#spinHeading span{paint-order:stroke fill}
+#prizeWheel{filter:drop-shadow(0 1.4cqw .8cqw #22045788)}
+#prizeWheel .giftSun{--morning:.41;--noon:.59}
+#spinWallet>div{background:linear-gradient(#da72ff,#a12add 13%,#670da6 68%,#410589);border:2px solid #ffda66;
+ box-shadow:inset 0 2px 2px #fff9,0 2px #872076,0 4px 4px #14015477}
+#spinWallet b{color:white;text-shadow:0 .1em #3d086e}
+#spinStatus{color:#fff2a7}
+#spinNote{margin-top:.9cqw}
+#spinHeading{font-size:10.9cqw}
+#giftHero,#royalStage{position:relative;isolation:isolate;pointer-events:none}
+#giftHero .giftSun,#royalStage .giftSun{top:50%;width:174%;--morning:.46;--noon:.66;background:radial-gradient(closest-side,#fffbd2 12%,#ffba3fa1 43%,transparent 88%)}
+#giftHero .giftSun i,#royalStage .giftSun i{width:1.35%}
+#giftHero:before{content:"";position:absolute;inset:0;background:url(art/pond-gifts.png) center top/100% auto no-repeat;
+ filter:drop-shadow(0 1cqw .8cqw #2d065385)}
+#giftArt{display:none}
+body:not(.still) #pondDaily[open] #giftHero:before{animation:floatParcel 3.2s ease-in-out infinite}
+@keyframes floatParcel{50%{translate:0 -2%}}
+#dailySheet{width:min(100cqw,49.4cqh);filter:none}
+#dailyPanel{padding:0 4.8cqw;display:grid;grid-template-columns:100%;justify-items:center}
+#dailyPanel:after,#dailyWeek:before,#dailyWeek:after{display:none}
+#dailyTitle{position:relative}
+#dailyTitle span{font-size:9.35cqw;line-height:1.4;color:white}
+#giftHero{width:54cqw;aspect-ratio:4/3;margin:.5cqw 0 5cqw}
+#dailyWeek,#royalBundle h3{
+ background:var(--glass-jade);border:.54cqw solid #ffdf65;box-shadow:inset 0 1px 2px #fcffd5,0 .65cqw .4cqw #863200;
+ border-radius:6cqw;color:white;text-shadow:0 .09em #470c79;z-index:2;font:610 5cqw/1.42 Fredoka;
+ position:relative;width:auto;height:auto;left:auto;top:auto;transform:none;margin:0;padding:0 5cqw .35cqw;white-space:nowrap}
+#dailyWeek{margin:-4cqw auto;align-self:center}
+#dailyWeek b{position:static;display:block;font:inherit;color:inherit;text-shadow:inherit}
+#dailyCards,#dailyCollection,#royalBundle{width:100%;background:var(--berry);border-radius:5.4cqw;box-shadow:var(--gift-edge);padding:1.55cqw;overflow:visible}
+#dailyCards,#dailyCollection{padding-top:5cqw;gap:1.15cqw}
+#dailyCards{grid-template-rows:repeat(2,28cqw) 22.5cqw}
+#dailyCards .dailyCard{border-radius:3.1cqw;overflow:hidden;background:var(--porcelain);
+ box-shadow:inset 0 0 0 .45cqw #ffedb6,inset 0 .6cqw .8cqw #ee96be8a,0 .4cqw .5cqw #71095996}
+#dailyCards .dailyCard canvas{width:19cqw;filter:drop-shadow(0 .6cqw .35cqw #a9513547)}
+#dailyCards .dailyCard span,#dailyCards .dailyCard b{color:#5b175c;font-size:4.35cqw;line-height:1.08}
+#dailyCards .dailyCard:nth-child(6) b{font-size:3.93cqw}
+#dailyCards .dailyCard.today,#dailyCards #dailyJackpot{background:radial-gradient(ellipse at 45% 34%,#ffffe6,#ffe55f 65%,#ff9d18);
+ box-shadow:inset 0 0 0 .52cqw #fffef2,inset 0 0 0 1cqw #ffa91e,0 .45cqw #ad2288}
+#dailyCards .dailyCard.collected{background:linear-gradient(#9ff0af,#f0fff1 39%,#d2ffc3)}
+#dailyCards .dailyCard:is(.today,.next) span{color:white;padding:.28cqw 2.4cqw .44cqw;text-shadow:0 .08em #235138}
+#dailyCards .dailyCard.next span{font-size:3.9cqw}
+#dailyCards #dailyJackpot canvas{width:29cqw}
+#dailyCards #dailyJackpot span{font-size:5.5cqw}
+#dailyCards #dailyJackpot b{font-size:4.75cqw}
+#dailyCards #dailyJackpot:not(.today,.next) span,#dailyCards #dailyJackpot b{color:#772653}
+#dailyFoot{padding-top:5cqw;gap:2.25cqw}
+#dailyMessage{color:#fff3b0;font-size:5.1cqw}
+#dailyCollection button{background:var(--porcelain);color:#521b66;text-shadow:none;box-shadow:0 .4cqw #9a358f}
+#dailyCollection small{color:#8e3588}
+#dailyCollection b{color:#8c1397}
+#royalStage{width:100%}
+#royalStage .giftSun{width:129%;top:41%;opacity:.57}
+#specialLayout{width:min(100cqw,48.8cqh)}
+#specialTitle{font-size:9.4cqw;text-align:center;position:relative;z-index:1}
+#specialClose{z-index:3}
+#specialDrop:not(.showPack) :is(#royalBundle,.giftSun){display:none}
+#royalBundle{width:90%;position:relative;margin:5.4cqw 0 6cqw;isolation:isolate}
+#royalBundle:before{content:"";position:absolute;inset:1.65cqw;background:var(--porcelain);border-radius:4cqw;z-index:-1}
+#royalBundle h3{position:absolute;left:50%;translate:-50% -50%;font-size:5.85cqw;color:#fff077}
+#royalBundle p{margin:6.4cqw 0 1.5cqw;text-align:center;color:#74196a;font:600 4.55cqw/1.2 Fredoka}
+#royalBundle ul{display:grid;grid-template-columns:repeat(3,1fr);list-style:none;padding:0 1cqw 2.5cqw;margin:0;text-align:center;row-gap:1.25cqw}
+#royalBundle li{font:620 4.35cqw/1.15 Fredoka;color:#681351;text-shadow:0 .2cqw white}
+#royalBundle li:not(:nth-child(3n+1)){border-left:1px solid #e89f8e80}
+#royalBundle canvas{width:17cqw;display:block;margin:0 auto;filter:drop-shadow(0 .55cqw .36cqw #6d18434d)}
+#specialActions{width:91%}
+#specialNote{margin:1.4cqw 0 0}
+#specialActions #specialTry{-webkit-text-stroke:.095em #152e98;paint-order:stroke fill;text-shadow:0 .08em #12368b}
+@container (aspect-ratio > .86){
+ #dailySheet{width:min(96cqw,151cqh);display:grid;grid-template-columns:43% 57%;align-items:center}
+ #dailyPanel{display:contents}
+ #dailyTitle{grid-column:1;grid-row:1;align-self:end}
+ #dailyTitle span{font-size:5.5cqw;line-height:1.3}
+ #giftHero{grid-column:1;grid-row:2;width:31cqw;margin:0;justify-self:center}
+ #dailyFoot{display:flex;grid-column:1;grid-row:3;align-self:start;padding-top:0;gap:1.2cqw}
+ #dailyMessage{font-size:2.55cqw}
+ #dailyClaim{width:32cqw;height:8.6cqw;font-size:4.2cqw}
+ #dailyBook{font-size:2.95cqw}
+ #dailyWeek{grid-column:2;grid-row:1/4;align-self:start;display:block;font-size:3cqw;padding:0 3.1cqw .2cqw;border-width:.35cqw;margin:-2.3cqw auto}
+ #dailyClose{right:-.8cqw;top:-4.3cqw}
+ #dailyCards,#dailyCollection{grid-column:2;grid-row:1/4;width:96%;margin:auto;gap:.75cqw;border-radius:3cqw;padding:3cqw 1cqw 1cqw}
+ #dailyCards{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,17cqw) 13.5cqw}
+ #dailyCards .dailyCard{border-radius:2cqw}
+ #dailyCards .dailyCard canvas{width:11.5cqw}
+ #dailyCards .dailyCard span,#dailyCards .dailyCard b{font-size:2.6cqw}
+ #dailyCards .dailyCard.next span,#dailyCards .dailyCard:nth-child(6) b{font-size:2.24cqw;padding:.1cqw .55cqw}
+ #dailyCards #dailyJackpot{grid-column:1/-1;grid-row:3;display:grid}
+ #dailyCards #dailyJackpot canvas{width:17cqw}
+ #dailyCards #dailyJackpot span{font-size:3.15cqw;align-self:end}
+ #dailyCards #dailyJackpot b{font-size:2.76cqw;align-self:start}
+ #dailyCollection{grid-template-columns:1fr}
+ #dailyCollection button{height:11.9cqw}
+ #specialLayout{width:min(96cqw,150cqh);grid-template-columns:50% 50%}
+ #royalStage{grid-column:1;grid-row:1/3}
+ #specialTitle{font-size:5.45cqw;grid-column:2;grid-row:1}
+ #specialDrop.showPack #specialTitle{grid-column:1;grid-row:1;padding:0 0 0 2cqw}
+ #specialDrop.showPack #royalStage{grid-row:2;align-self:start}
+ #royalBundle{grid-column:2;grid-row:1/3;align-self:start;margin:4cqw 0 0;width:96%;padding:1cqw;border-radius:3cqw}
+ #royalBundle:before{inset:1cqw;border-radius:2.3cqw}
+ #royalBundle h3{font-size:3.5cqw;padding:0 3cqw;border-width:.37cqw}
+ #royalBundle p{font-size:2.62cqw;margin:3.9cqw 0 .95cqw}
+ #royalBundle ul{row-gap:.68cqw;padding-bottom:1.2cqw}
+ #royalBundle li{font-size:2.62cqw}
+ #royalBundle canvas{width:9.9cqw}
+ #specialDrop.showPack #specialActions{grid-column:2;grid-row:2;align-self:end;display:grid;gap:1cqw;width:96%}
+ #specialDrop.showPack #specialActions button{width:100%;font-size:3.35cqw}
+ #specialClose{top:-.7cqw;right:auto;left:-1.4cqw}
+ #specialDrop:not(.showPack) #specialClose{left:auto;right:0}
+}
+@container (aspect-ratio > .94){
+ #spinHeading{font-size:5.45cqw;align-self:center}
+ #spinLayout{grid-template-rows:38% 62%}
+ #spinFooter{align-self:start}
+}
+@container (aspect-ratio > .86) and (width < 520px){
+ #specialDrop.showPack #specialTitle{font-size:4.7cqw;padding-left:5cqw}
+ #dailyCards .dailyCard span,#dailyCards .dailyCard b{font-size:2.8cqw}
+ #dailyCards .dailyCard:nth-child(6) b{font-size:2.32cqw}
+}
+@container (height < 490px) and (aspect-ratio <= .86){
+ #specialLayout,#dailySheet{width:min(98cqw,46cqh)}
+ #dailyTitle span,#specialTitle{font-size:8.6cqw;translate:-3cqw 0}
+}
+@container (height < 350px) and (aspect-ratio > .86){
+ #dailyCards,#dailyCollection{padding-top:4.8cqw}
+ #dailyClose{top:-4.9cqw}
+ #dailyWeek{margin-top:-1.45cqw}
+ #dailyCards .dailyCard span,#dailyCards .dailyCard b{font-size:2.72cqw}
+ #dailyCards .dailyCard:nth-child(6) b{font-size:2.4cqw}
+ #dailyCards .dailyCard canvas{width:11cqw}
+ #specialNote{font-size:12px}
+}
+@container (height < 490px) and (aspect-ratio <= .86){
+ #giftHero{width:47cqw}
+ #dailySheet{width:min(98cqw,46cqh)}
+ #prizeWheel{width:91cqw}
+ #spinLayout{width:min(92cqw,47cqh)}
+ #spinHeading{font-size:9.1cqw}
+ #specialLayout{width:min(94cqw,46cqh)}
+}
+#pondDaily[open],#pondSpin[open],#specialDrop[open]{place-items:safe center}

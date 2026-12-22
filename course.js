@@ -3,9 +3,9 @@ const $=id=>document.getElementById(id), canvas=$('pond'), ctx=canvas.getContext
 const {min,max,cos,sin,PI,hypot,atan2,floor,abs,round,sqrt}=Math, tau=2*PI
 const clamp=(v,a=0,b=1)=>max(a,min(b,v)), mix=(x,y,t)=>x+(y-x)*t
 const names=['Reed Cove','Willow Way','Lotus Wings','Lazy River','Pearl Pool',
- 'Garden Channel','Firefly Bay','Frost Falls','Echo River','Golden Leap',
+ 'Garden Channel','Firefly Bay','Frost Falls','Echo River','Crystal Drop',
  'Twin Falls','Crystal Crown','Still Water','Petal Spiral','Sakura Wings',
- 'Silk River','Sun Terrace','River Run','Temple Curl','Treasure Tide']
+ 'Silk River','Sun Terrace','River Run','Temple Curl','Floodgate Escape']
 const worlds=['Jade Lagoon','Floating Garden','Crystal River','Sakura Garden','Golden Temple']
 
 let world=0,feverSince=0
@@ -16,8 +16,8 @@ function feverGlow(){
  const t=clamp((clock-feverSince)/.32)
  return t*t*(3-2*t)
 }
-const modeOf=n=>[8,18].includes(n)?'Challenge':[5,20].includes(n)?'Frenzy':'Adventure'
-const tips={Adventure:'The marbles roll gently from the start. Aim to slow the current.',Challenge:'The current runs faster here. Aim to slow the current.',Frenzy:'A no-loss treasure round. Clear the marbles before they slip away.'}
+const modeOf=n=>n%10===0?'Rescue':[8,18].includes(n)?'Challenge':n===5?'Frenzy':'Adventure'
+const tips={Rescue:'Clear both waves before the crystal drops. Life rings add 5 seconds.',Adventure:'The marbles roll gently from the start. Aim to slow the current.',Challenge:'The current runs faster here. Aim to slow the current.',Frenzy:'A no-loss treasure round. Clear the marbles before they slip away.'}
 const color=['#8cfa45','#ffce28','#ff4c38','#36c7ff','#ff57ed'],powers=['Surge','Echo','Storm']
 const intro=['Blasts up to five neighbors','Copies the color it hits','Clears every ball of one color']
 let D=30,R=D/2
@@ -57,6 +57,12 @@ function setup(n){
  const count=k+1+nFront
  const start=max(R+6,focus-(k+.48)*D)
  balls=Array.from({length:count},(_,i)=>({s:start+i*D,c:pattern[(i-k+6+pattern.length)%pattern.length],ice:[8,14].includes(level)&&i===k+4,fly:[7,17].includes(level)&&i===k+4}))
+ // Interrupt the opening cascade between key groups. Each key starts in
+ // a visible pair and the red hint opens the middle lock only.
+ if(level===20){
+  const gateColors=[3,3,4,4,0,0,1,1,2,2,3,3,1,1,0,0,4]
+  balls.forEach((b,i)=>b.c=gateColors[i])
+ }
  chosenHint=balls[k];angle=dir(point(chosenHint.s))
  // For an oblique approach test both halves of the pair against the actual collision query.
  if(target(angle).b?.c!==2){
@@ -66,8 +72,8 @@ function setup(n){
   }
  }
  loaded=level===2?1:2;next=level===2?2:0
- hunt=0;stage=1;remaining=level===1?4:level<5?6:level>=10?10:8
- total=remaining+balls.length;beginFeed();buildBase();controls();sync()
+ hunt=0;stage=1;remaining=level===20?0:level===1?4:level<5?6:level>=10?10:8
+ total=remaining+balls.length;rescue.reset();beginFeed();buildBase();controls();sync()
 }
 function target(a){
  let best=Infinity,b=null,side=1
@@ -106,6 +112,7 @@ function powerCount(i){return stock[i]+pondMap.daily.reserve(i)}
 function fire(a){
  if(ended||paused||plunge||shot||join||wait>0||entry>0||swapAnim)return
  if(arm!==-1&&!fever&&!stock[arm]&&!pondMap.daily.spend(arm))return
+ if(mode==='Rescue')rescue.launch()
  started=true;combo=0;angle=a;const hit=target(a)
  // Remember the launch even when Fever immediately arms a different power.
  chainPower=arm
@@ -125,6 +132,7 @@ function remove(list,p,power=-1){
   removed.add(b)
   if(chainPower===2)effect('pop',point(b.s),b.c,.43)
   else if(!traced||combo>1)effect('splash',point(b.s),b.c,.4,'',{depth:combo,offset:removed.size-1})
+  if(b.buoy||b.key)rescue.collect(b)
   if(b.fly)effect('rescue',point(b.s),1,1.15)
  }
  balls=balls.filter(b=>!removed.has(b))
@@ -147,6 +155,12 @@ function remove(list,p,power=-1){
    audio('win');sync()
   }
  }
+ // The gate opens on the third key, even with marbles still on the lane.
+ // Unmatched marbles disperse without contributing to the score.
+ if(level===20&&rescue.keys===3){
+  if(!reduced)for(const b of balls)effect('pop',point(b.s),b.c,.52)
+  balls=[]
+ }
  // Locate the original hit on the lane before a clear, including Storm.
  const finalBall=balls.length?null:list.reduce((best,b)=>{
   const q=point(b.s),d=hypot(q.x-p.x,q.y-p.y)
@@ -165,6 +179,7 @@ function settle(lastHit=0){
  }
  if(!balls.length){
   if(remaining){wait=.95;return}
+  if(mode==='Rescue')rescue.escape()
   if(!reduced)pondFinish.begin(lastHit)
   wait=reduced?.12:finishDuration;return
  }
@@ -204,7 +219,7 @@ function impact(){
 }
 function finish(win){
  if(mode==='Frenzy'&&!win){score+=100;win=true}
- if(!win&&!reduced){
+ if(!win&&!reduced&&level!==10){
   aim=drag=null;startDrain();audio('lose')
   return
  }
@@ -213,6 +228,7 @@ function finish(win){
 function advance(dt){
  if(paused||ended)return
  clock+=dt
+ if(mode==='Rescue')rescue.advance(dt)
  if(!reduced&&!aim)animTime+=dt
  if(plunge){
   plunge=reduced?0:max(0,plunge-dt)
@@ -237,6 +253,7 @@ function advance(dt){
    stage++;started=false
    const n=remaining;remaining=0
    balls=Array.from({length:n},(_,i)=>({s:R+6+i*D,c:[0,0,1,1,3,3,2,2,0,0][i]}))
+   rescue.mark()
    loaded=balls[n-1].c;next=balls[0].c;chosenHint=balls[n-1];angle=dir(point(chosenHint.s));beginFeed();sync()
   }
   return
@@ -264,6 +281,11 @@ function advance(dt){
   return
  }
  if(!balls.length)return
+ if(mode==='Rescue'){
+  // No deadline before the first shot, during a flight, a join or a wave change.
+  if(!rescue.running)return
+  if(rescue.tick(dt)){ended=true;aim=drag=null;audio('lose');result(false);return}
+ }
  let movement=dt*(!started?12:mode==='Challenge'?31:mode==='Frenzy'?35:14)*((aim||arm!==-1) ? .35 : 1)
  for(let i=0;i<balls.length;i++){
   if(i>0)movement=max(0,balls[i-1].s+D-balls[i].s)

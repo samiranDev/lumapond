@@ -43,15 +43,16 @@ const pondMap=(()=>{
   const index=Number(b.dataset.illustration)
   if(index===5||index===6)selectPage(index===6)
   manualDock=2.6;activityMotion.replay(index)
+  if(index===3)rescue.events()
   if(index===1)daily.open()
   if(index===2)spin.open()
  })
  // Anchor each halo to the actual reward, including the landscape layout.
- for(const id of ['dailyPanel','prizeWheel','quietHero']){
+ for(const id of ['giftHero','prizeWheel','quietHero','royalStage']){
   const sun=document.createElement('div')
   sun.className='giftSun';sun.setAttribute('aria-hidden','true')
   for(const side of [-1,1]){
-   const points=id==='dailyPanel'?[[16,28,1.7],[12,34,1],[22,32,.84],[27,42,1.2],[23,75,1.15]]:[[13,19,1.65],[19,24,.9],[25,32,1.44],[28,65,1.1],[18,72,1.45],[9,81,1]]
+   const points=[[13,19,1.65],[19,24,.9],[25,32,1.44],[28,65,1.1],[18,72,1.45],[9,81,1]]
    for(const [x,y,w] of points){
     const star=document.createElement('i')
     star.style.cssText='left:'+(50+side*x)+'%;top:'+(y+side*1.4)+'%;width:'+w+'%;animation-delay:-'+((x*1.44+side)%4)+'s'
@@ -1004,6 +1005,7 @@ const pondMap=(()=>{
    b.innerHTML='<span class="jewel">'+String(n).padStart(2,'0')+'</span>'+
     (count?'<span class="earned" aria-hidden="true">'+'<canvas width="64" height="64"></canvas>'.repeat(count)+'</span>':
      here?'<span class="pointer" aria-hidden="true">&#xf577;</span>':'')
+   if(modeOf(n)==='Rescue')b.insertAdjacentHTML('beforeend','<span class="explorerPin" aria-hidden="true"></span>')
    for(const star of b.querySelectorAll('canvas'))star.getContext('2d').drawImage(medal,0,0,64,64)
   })
   $('starCount').querySelector('b').textContent=sum
@@ -1067,7 +1069,7 @@ const pondMap=(()=>{
  function record(n,count){
   best.set(n,max(count,best.get(n)||0))
  }
- return {special,open,choose,showTrail:()=>selectPage(true),find,record,drawTrim,animate,fitWater,daily,get resume(){return resume},get active(){return active},get current(){return current}}
+ return {coin,gemstone,special,open,choose,showTrail:()=>selectPage(true),find,record,drawTrim,animate,fitWater,daily,get resume(){return resume},get active(){return active},get current(){return current}}
 })()
 
 // Spin & Earn is isolated from the level engine and the native wallet.
@@ -1158,7 +1160,7 @@ function createPondSpin(coin,gem){
   }
  }
  // An upright star with a shallow bevel sits inside a domed blue jewel.
- // The gold socket and leaves are fixed to the frame, not the prize disc.
+ // The gold socket and lamps are fixed to the frame, not the prize disc.
  function starJewel(){
   c.scale(4.25,4.25)
   circle(0,0,42,gradient(-42,84,['#d7fffe','#3dedff','#0475c4','#12ece3']))
@@ -1191,46 +1193,40 @@ function createPondSpin(coin,gem){
  }
  function paint(){
   const gold=['#fffbaa','#ffe765','#ffa018','#ea780c','#ffc020','#fff9a0']
-  const {ivory,cherry}=pondColors
+  // Fixed gold bearings and eight enamel sectors. The same phase drives
+  // the moving labels, pointer ticks and the reflection in Luma's eyes.
+  const enamel=[
+   ['#ffb69d','#ff425b','#c80f42'],['#adfbff','#19ceff','#0871dc'],
+   ['#f6acff','#b248fc','#690abb'],['#d1ff81','#59da31','#008648'],
+   ['#ffe888','#ff9a19','#e54807'],['#ffc8ef','#ff52b1','#bd0f77'],
+   ['#b4caff','#5577ff','#4e1dca'],['#9affed','#0bd9ae','#007d94']
+  ]
   face(disc,()=>{
    for(let i=0;i<prizes.length;i++){
     c.save();c.rotate(i*sector)
     const wedge=new Path2D();wedge.moveTo(0,0);wedge.arc(0,0,155,-PI/2-sector/2,-PI/2+sector/2);wedge.closePath()
-    c.fillStyle=['#fff3ba','#ffe1f3','#d7faff','#e9dcff','#fff6c9','#dbffe2','#ffe3d2',ivory][i%8];c.fill(wedge);c.clip(wedge)
-    trim(wedge,'#d485281e',16);trim(wedge,'#a8521728',10)
-    trim(wedge,'#b05a16',5);trim(wedge,'#ffbc1a',3.7);trim(wedge,'#fff893',1.6)
-    const gloss=new Path2D('M-49 -132Q0 -158 49 -132Q26 -104 -48 -111Z')
-    c.fillStyle=gradient(-149,38,['white','#ffffff00']);c.fill(gloss)
+    const [shine,mid,deep]=enamel[i],surface=c.createRadialGradient(0,0,26,0,0,152)
+    for(const [p,color] of [[0,deep],[.34,mid],[.77,mid],[.91,shine],[1,deep]])surface.addColorStop(p,color)
+    c.fillStyle=surface;c.fill(wedge);c.clip(wedge)
+    trim(wedge,'#3c074431',15);trim(wedge,'#52053f55',8)
+    trim(wedge,'#96380a',5);trim(wedge,'#ffbd1e',3.8);trim(wedge,'#fffab4',1.7)
+    c.fillStyle=gradient(-146,50,['#fff9','#ffffff00'])
+    c.fill(new Path2D('M-50 -132Q0 -154 50 -132Q13 -128 -39 -102Z'))
     c.restore()
    }
    circle(0,0,53,'#571d0b77')
   })
   face($('spinJewel'),starJewel)
   face($('prizeRim'),()=>{
-   for(const side of [-1,1]){
-    c.save();c.scale(side,1)
-    sprig(103,-120,.18,.87);sprig(107,-117,.79,1.05);sprig(119,-103,1.26,.88)
-    sprig(117,107,1.86,.89);sprig(110,119,2.4,.84)
-    c.restore()
-   }
    const ring=(r,w,colors)=>circle(0,0,r,gradient(-174,348,colors),w)
-   // Cherry lacquer on a turned wood base. The centre of the bevel keeps
-   // the requested pigment while the lips reflect gold and warm sky light.
-   ring(161,32,['#fff9a9','#e78c0e','#83380b'])
-   ring(161,29,['#ff91db','#a520b3','#5b0d75'])
-   circle(0,0,161,cherry,26)
-   for(let j=0;j<22;j++){
-    const grain=new Path2D()
-    for(let k=0;k<=256;k++){
-     const a=k*tau/256,r=149+j*1.13+.7*sin(8*a+j*.23)+.42*sin(19*a+j*.4)
-     grain.lineTo(r*cos(a),r*sin(a))
-    }
-    trim(grain,j%3?'#ffd2ed21':'#7a006423',.75)
-   }
-   ring(173,2,['#ffeaf4','#ff509e','#ff93cf'])
-   ring(149,4,['#772005','#611104','#fd7329'])
-   ring(146,3,gold)
-   ring(175,1.3,['#fff9d6','#ffb626','#ffe16d'])
+   ring(161,36,['#fff4b7','#ffad32','#9a4417','#692257'])
+   ring(161,33,['#fffab8','#ffa51a','#fffda0','#e86d08','#ffdc48'])
+   ring(161,26,['#9520d7','#400989','#6315be','#9e20dc'])
+   ring(161,21,['#ce72ff','#721ada','#450691','#a235ec'])
+   ring(172,2,['#fffaff','#ff6ecc','#ffbcf3'])
+   ring(149,6,['#822302','#fff999','#ffa700'])
+   ring(148,3,gold)
+   ring(176,1.5,['#fff9d6','#ffb626','#ffe16d'])
    for(let j=0;j<4;j++){
     c.beginPath();c.arc(0,0,171,j*PI/2+.21,j*PI/2+.91)
     c.strokeStyle='#ffcf9161';c.lineWidth=1.5;c.stroke()
@@ -1253,10 +1249,10 @@ function createPondSpin(coin,gem){
    const el=document.createElement('canvas')
    el.width=el.height=216
    face(el,()=>{
-    c.scale(5,5);c.shadowColor='#9850188c';c.shadowBlur=6;c.shadowOffsetY=5
-    c.save();c.translate(0,-8);c.scale(.91,.91);prize(kind,n);c.restore()
+    c.scale(5,5);c.shadowColor='#440c508c';c.shadowBlur=6;c.shadowOffsetY=5
+    c.save();c.translate(0,-8);c.scale(1.01,1.01);prize(kind,n);c.restore()
     c.shadowBlur=0;c.shadowOffsetY=0
-    label('+'+n,0,21,22,'#6a260e','#fffdf5',3.2)
+    label('+'+n,0,21,23,'#ffffff','#41085e',4.4)
    })
    badges.push(el)
   }
@@ -2017,7 +2013,7 @@ function createSpinTreasure(sheet,coin,gem,again,weekly=null){
 function createDailyTreasure(coin,gem,wallet,dragon){
  const sheet=$('pondDaily'),tab=document.querySelector('.pondLink[data-illustration="1"]')
  const grid=$('dailyCards'),book=$('dailyCollection'),msg=$('dailyMessage'),claim=$('dailyClaim')
- const toggle=$('dailyBook'),host=$('dailyHost'),fx=$('dailyFlight'),closeButton=$('dailyClose')
+ const toggle=$('dailyBook'),fx=$('dailyFlight'),closeButton=$('dailyClose')
  const gifts=['100 coins','2 gems','1 Surge','250 coins','5 gems','Echo + Storm','10 gems']
  const names=['Sunburst','Dewdrop','Starberry','Moonbeam','Honeybee','Watermint']
  const tints=[['#fff475','#ff9820','#db3703'],['#93ffff','#00bfeb','#1744b5'],['#ffd3ee','#ff53af','#ad0762'],['#fee2ff','#ae70ff','#6437cc'],['#fffe80','#efd200','#d87504'],['#dbff90','#03dba6','#008775']]
@@ -2156,97 +2152,6 @@ function createDailyTreasure(coin,gem,wallet,dragon){
    c.save();c.scale(.34,.34);chest.draw(-.42,0,()=>{});c.restore()
   }
  }
- // Bound calendar. Share Spin's lacquer, foliage, bulbs and jewel fittings.
- // Draw the stationary case on resize. Only Luma and the specular glint move.
- const panel=$('dailyPanel'),frame=$('dailyFrame')
- let horizontal=false,keeper
- const brass=['#fffbd9','#ffec61','#ffc318','#ef8605','#b6560b','#ffad0d','#fff277']
- function cabochon(x,y,r){
-  circle(x,y+1,r+2,'#894409');circle(x,y,r+1.6,gradient(y-r,2*r,brass))
-  const g=c.createRadialGradient(x-r*.3,y-r*.46,0,x,y,r)
-  g.addColorStop(0,'#caffff');g.addColorStop(.26,'#1cedfa');g.addColorStop(.83,'#0073bf');g.addColorStop(1,'#00386d')
-  circle(x,y,r,g);circle(x-r*.27,y-r*.43,r*.26,'#fff')
- }
- function drawFrame(){
-  if(!sheet.open||!panel.clientWidth)return
-  const W=400,H=400*panel.clientHeight/panel.clientWidth
-  horizontal=sheet.clientWidth/sheet.clientHeight>.86
-  frame.width=1000;frame.height=round(2.5*H)
-  withCanvas(frame,W,()=>{
-   c.translate(-200,-H/2)
-
-   const x=horizontal?8:11,span=400-2*x,top=horizontal?59:148,b=horizontal?13:19
-   const h=H-top-6
-   for(const side of [-1,1]){
-    c.save();c.translate(200,top);c.scale(side,1)
-    if(side>0||horizontal){
-     sprig(105,12,.13,.86);sprig(123,14,.61,1.02);sprig(138,17,1.03,.88)
-    }
-    if(!horizontal){
-     sprig(157,h-3,1.62,.57);sprig(181,h-9,2.02,.24)
-    }
-    c.restore()
-   }
-   const rim=new Path2D();rim.roundRect(x,top,span,h,31)
-   trim(rim,'#62200c',9);trim(rim,gradient(top,h,brass),7)
-   c.save();c.clip(rim);c.fillStyle=pondColors.cherry;c.fill(rim)
-   for(let j=0;j<21;j++){
-    const u=j*b/21,p=new Path2D()
-    p.roundRect(x+u,top+u,span-u*2,h-u*2,31-u*.74)
-    trim(p,j%3?'#ffd2ed21':'#7a006423',.74)
-   }
-   trim(rim,gradient(top,h,['#ffe4fb','#ff59ce','#930776']),4)
-   c.restore()
-   const inset=new Path2D();inset.roundRect(x+b,top+b,span-2*b,h-2*b,15)
-   trim(inset,'#5c1004',7);trim(inset,gradient(top,h,brass),5)
-   c.fillStyle='#ffca44';c.fill(inset)
-   function bulb(X,Y){
-    const r=horizontal?3:4.3
-    circle(X,Y,r+1.7,'#702106');circle(X,Y,r+1,gradient(Y-r,r*2,brass))
-    circle(X,Y,r*.85,'#fffef1');light(X,Y,2*r,'#ffec65',.43)
-   }
-   for(const side of [-1,1]){
-    const X=200+side*(200-x-b/2)
-    for(let j=0;j<9;j++){
-     const Y=top+38+j*(h-76)/8
-     if(j%4===0)cabochon(X,Y,horizontal?3.7:5.7)
-     else bulb(X,Y)
-    }
-    for(const offset of [96,140]){
-     const u=200+side*offset
-     circle(u,top+9,8,'#5b1405')
-     line(u,top-13,u,top+8,12,'#a24c08')
-     line(u,top-13,u,top+7,10,gradient(top-17,29,brass))
-     line(u-2,top-13,u-2,top+2,1.6,'#fffdc0')
-    }
-   }
-   for(let j=-5;j<=5;j++)bulb(200+j*29,top+h-b*.5)
-   if(!horizontal){
-    for(const side of [-1,1]){
-     c.save();c.translate(200+side*172,top+h-5);c.scale(.7,.7)
-     lotus(0,0,.92);c.restore()
-    }
-   }
-  })
-  drawTitle(0)
- }
- function drawTitle(t){
-  const jump=claimAt<0?0:sin(PI*clamp((performance.now()-claimAt)/690))**2
-  const h=horizontal?92:188,y=horizontal?40:113,k=horizontal?.45:.88
-  if(host.height!==round(h*2.5))host.height=round(h*2.5)
-  keeper??=createPondModel(1.5)
-  withCanvas(host,400,()=>{
-   c.translate(horizontal?-133:0,y-h/2);c.scale(k,k)
-   const wave=sin(PI*clamp((t%5.6-.35)/1.3))**2
-   const blink=sin(PI*clamp((t%3.85-2.87)/.16))
-   const pose=keeper.wheelPose({sway:1.8*sin(2*t),bob:2*sin(2*t)-11*jump,turn:.075*sin(1.9*t),watch:.46*sin(t*1.4),eyes:blink,smile:25+7*jump,
-    wrists:[[-72-7*wave*sin(11*t),47-62*wave-28*jump,-.19+.44*wave*sin(t*11)],[72,47-28*jump,.19]],phase:0})
-   c.save();c.beginPath();c.rect(-115,-119,230,119+(horizontal?19:35)/k);c.clip()
-   c.drawImage(pose.img,-112,-119,224,224);c.restore()
-   c.drawImage(pose.hands,-112,-119,224,224)
-  })
- }
- new ResizeObserver(drawFrame).observe(panel)
  function showCollection(){
   const d=data(),n=min(names.length,floor(d.days/7))
   book.replaceChildren()
@@ -2277,12 +2182,11 @@ function createDailyTreasure(coin,gem,wallet,dragon){
   const d=data(),i=index(),can=available()
   badge()
   $('dailyTitle').setAttribute('aria-label',album?'My collection':'Daily rewards')
-  $('dailyTitle').firstElementChild.textContent=album?'Collection':'Daily Rewards'
+  $('dailyTitle').firstElementChild.innerHTML=album?'My <em>collection</em>':'Daily <em>Rewards</em>'
   grid.hidden=album;book.hidden=!album
   const n=i+(can?0:1)
-  $('weekCount').textContent=n+'/7'
-  $('dailyWeek').setAttribute('aria-label',n+' of 7 gifts collected this week')
-  drawFrame()
+  $('weekCount').textContent=album?min(d.days,30)+' / 30 days':n+' / 7 collected'
+  $('dailyWeek').setAttribute('aria-label',album?d.days+' days collected':n+' of 7 gifts collected this week')
   if(album)showCollection()
   else{
    grid.replaceChildren()
@@ -2302,9 +2206,9 @@ function createDailyTreasure(coin,gem,wallet,dragon){
    }
   }
   const tomorrow=(i+1)%7
-  msg.textContent=album?d.days+(d.days===1?' day collected':' days collected'):can?'A free gift every day!':'Tomorrow  \u00b7  '+(tomorrow===6?'10 gems + marble':gifts[tomorrow])
+  msg.textContent=album?(d.days>=30?'All four milestones unlocked!':'Next unlock  ·  Day '+milestones.find(day=>day>d.days)):can?'Today  ·  '+(i===6?'10 gems + marble':gifts[i]):'Tomorrow  \u00b7  '+(tomorrow===6?'10 gems + marble':gifts[tomorrow])
   if(!wallet.persistent)msg.textContent='Session only'
-  claim.hidden=album;claim.textContent=can?'Claim':'Done'
+  claim.hidden=album;claim.textContent=can?'Claim gift':'Done'
   claim.setAttribute('aria-label',can?'Claim '+(i===6?'10 gems and a marble':gifts[i]):'Done')
   toggle.textContent=album?'Back to gifts':'My collection  ·  '+min(30,d.days)+'/30'
   startMotion()
@@ -2348,7 +2252,7 @@ function createDailyTreasure(coin,gem,wallet,dragon){
  function flight(t){
   const box=sheet.getBoundingClientRect(),a=grid.children[from]?.getBoundingClientRect()
   if(!a)return
-  const dest=$(horizontal?'dailyMessage':'dailyWeek').getBoundingClientRect()
+  const dest=$('dailyWeek').getBoundingClientRect()
   const w=round(box.width*2),h=round(box.height*2)
   if(fx.width!==w||fx.height!==h){fx.width=w;fx.height=h}
   withCanvas(fx,box.width,()=>{
@@ -2386,7 +2290,7 @@ function createDailyTreasure(coin,gem,wallet,dragon){
   if(!sheet.open||document.hidden||!$('dailyReveal').hidden||reduced)return
   if(now-last>=30){
    const seconds=now/1000
-   last=now;drawTitle(seconds)
+   last=now
    if(!album){
     for(const k of [2,5]){
      const tile=grid.children[k].querySelector('canvas')
@@ -2474,7 +2378,35 @@ function createDailyTreasure(coin,gem,wallet,dragon){
   setTimeout(()=>{update();midnight()},max(100,d.getTime()-Date.now()))
  }
  badge();midnight()
- return {open,dress,jewel,reserve,spend}
+ // Keep the earned box, balances and any spare shot in the same wallet.
+ // Older records have no rescues key. Replaying never overwrites a receipt.
+ function rewardAt(n){
+  wallet.reload()
+  return wallet.balances.rescues?.[n]
+ }
+ function earn(n){
+  wallet.updateDaily(s=>{
+   s.rescues??={}
+   if(s.rescues[n])return false
+   s.rescues[n]={gems:n===10?3+floor(Math.random()*3):5+floor(Math.random()*4),
+    coins:n===10?100:200,bonus:Math.random()<.25?floor(Math.random()*3):-1,claimed:false}
+   return true
+  })
+ }
+ function collect(n){
+  return wallet.updateDaily(s=>{
+   const box=s.rescues?.[n]
+   if(!box||box.claimed)return false
+   s.coins+=box.coins;s.gems+=box.gems
+   if(box.bonus>=0){
+    const d=s.daily??=defaults()
+    d.bonus[box.bonus]++
+   }
+   box.claimed=true
+   return true
+  })
+ }
+ return {open,dress,jewel,reserve,spend,rewardAt,earn,collect,get persistent(){return wallet.persistent}}
 }
 
 
@@ -2541,7 +2473,10 @@ function createAirdrop(coin,gem,heart){
  const sheet=$('specialDrop'),scene=$('specialScene'),context=scene.getContext('2d')
  const preview=$('specialPreview'),tryOn=$('specialTry'),note=$('specialNote')
  const gold=['#fffbcf','#ffeb4d','#ffae09','#e27409','#ffb217','#fff59f']
- const red=['#ff99de','#ed2b91',pondColors.cherry,'#8f104e','#c81054','#ff5584']
+ const brass=['#7c2603','#ffaf19','#fff8ab','#fffef0','#ffda58','#ffac15','#e77c04','#a13f04','#fc8f04','#ffed74','#8d3204']
+ const podium=$('giftArt'),gifts=[...$('royalBundle').querySelectorAll('canvas')]
+ // If opened on a slow connection, refresh a stationary reduced-motion preview too.
+ podium.addEventListener('load',()=>{if(sheet.open&&mode==='offer'&&reduced)render(2.3)})
  let mode,actor,start,last,raf,equipped=false,hiddenAt,played
  const smooth=u=>{u=clamp(u);return u*u*(3-2*u)}
  const pack='Premium Golden Luma costume and five gold-rimmed marble styles, 2,000 coins, 20 gems, one health refill and three each of Surge, Echo and Storm.'
@@ -2556,287 +2491,35 @@ function createAirdrop(coin,gem,heart){
   sphere.draw(i,x,y,r*.84,pose)
   trim(new Path2D('M'+(x-r*.86)+' '+(y-r*.26)+' Q'+(x-r*.67)+' '+(y-r*.85)+' '+(x-r*.15)+' '+(y-r*.91)),'#fffac9',r*.09)
  }
- function mount(path,tone,y,h){
-  const shape=new Path2D(path)
-  trim(shape,'#632107',15);trim(shape,gradient(y,h,gold),12)
-  trim(shape,'#8b3a09',3)
-  c.fillStyle=gradient(y,h,tone);c.fill(shape)
- }
  function hero(t,y,celebrate){
   actor??=createPondModel(1.5,true)
-  const u=celebrate?t%4.7:4.33+.63*sin(t*1.69-.55)
+  const u=celebrate?t%4.7:4.23+.45*sin(t*1.69-.55)
   const img=actor.draw(u,2)
   c.save();c.translate(0,y);c.scale(1.07,1.07)
   c.drawImage(img,-112,-119,224,224);c.restore()
  }
- function pile(t,lift){
-  for(const side of [-1,1]){
-   for(let j=0;j<8;j++){
-    c.save()
-    c.translate(side*(44+j*17),249+39*(1-smooth(lift*3))-abs(sin(j*1.2))*29*lift)
-    c.rotate(.41*sin(j*5+t*.7));c.scale(1.28,1.28)
-    if((j+(side+1)/2)%3===1)gem(0,0);else coin(0,0)
-    c.restore()
-   }
-   c.save();c.translate(side*116,220+64*(1-smooth(lift*2.4))-lift*(74+6*sin(t*2+side)))
-   c.rotate(side*.22+.09*sin(2*t));c.scale(1.45,1.45)
-   if(side===1)gem(0,0);else coin(0,0)
-   c.restore()
-  }
-  for(let i=-2;i<=2;i++){
-   const f=smooth(lift*2-abs(i)*.39)
-   const x=i*39,y=263+10*(1-f)-f*(42+abs(i)*7)+2*sin(i+t*2)
-   jewel([3,4,1,2,0][i+2],x,y,22,sphere.free(-.42,t*1.2+i))
-  }
- }
- // Pre-light the static trunk once. A rounded brass profile reflects the
- // bright ceiling, a dark horizon and the warm red case beneath it.
- let caseTile
- const brass=['#7c2603','#ffaf19','#fff8ab','#fffef0','#ffda58','#ffac15','#e77c04','#a13f04','#fc8f04','#ffed74','#8d3204']
- function fittingGem(x,y,r){
-  const rim=c.createLinearGradient(x-r,y-r,x+r,y+r)
-  brass.forEach((v,i)=>rim.addColorStop(i/10,v))
-  circle(x,y+1,r+2,'#511600');circle(x,y,r+1,rim)
-  circle(x,y,r*.83,'#753101');dew(x,y,r*.76)
-  trim(new Path2D('M'+(x-r*.63)+' '+(y-r*.25)+'q1 -4 6 -5'),'#fff',1.2)
- }
- function rail(x,y,w,h){
-  box(x,y+2,w,h,6,'#661d02')
-  box(x,y,w,h,6,gradient(y,h,brass))
-  box(x,y,w,h,6,lacquer(x,0,w,0,['#6a1705a8','#fffa9e44','#fff9be02','#8b240738','#fff6ab20','#fffa9e42','#6a1705ab']))
-  line(x+8,y+h*.27,x+w*.52,y+h*.27,1.1,'#fffcd7da')
- }
- function woodwork(){
-  if(caseTile)return caseTile
-  const saved=c
-  caseTile=document.createElement('canvas');caseTile.width=800;caseTile.height=535
-  c=caseTile.getContext('2d');c.setTransform(2,0,0,2,400,-466)
-  c.lineJoin='round'
+ function drawBundle(t,includeStatic){
+  const previous=c
   try{
-   const body=new Path2D('M-183 250H183L165 450Q164 474 141 474H-141Q-164 474 -165 450Z')
-   trim(body,'#501206',9);trim(body,gradient(250,224,brass),6)
-   c.save();c.clip(body)
-   box(-186,248,372,232,0,lacquer(-183,0,366,0,['#541000','#ce3a0c','#952405','#cc3910','#ad280b','#792007','#b6320b','#5d0e01']))
-   // Flowing cherry grain with a broad satin reflection, kept low contrast
-   // under the reward text. No dirt overlays or exposed fasteners.
-   for(let i=0;i<265;i++){
-    const y=253+i*.81,stroke=new Path2D()
-    for(let x=-187;x<=192;x+=5){
-     const v=y+sin(.029*x+.085*y)*1.1+sin(.01*x-.036*y)*2.1+.36*sin(.07*x+.29*y)
-     stroke.lineTo(x,v)
-    }
-    trim(stroke,i%3===0?'#41060027':'#ffac6319',.65+.3*sin(i*1.4))
+   for(let i=includeStatic?0:3;i<6;i++){
+    const tile=gifts[i]
+    c=tile.getContext('2d');c.setTransform(3,0,0,3,96,63);c.clearRect(-32,-21,64,42)
+    c.lineCap=c.lineJoin='round'
+    if(i===0){
+     for(let j=0;j<3;j++){
+      c.save();c.translate(-10,10-j*5);c.scale(.98,.45);coin(0,0);c.restore()
+     }
+     coin(10,-2)
+    }else if(i===1)gem(0,0)
+    else if(i===2){c.translate(-24,-24);heart()}
+    else energy.draw(c,i-3,0,0,19,t+i*.7)
    }
-   box(-184,250,368,220,0,gradient(255,214,['#2e0504da','#ff9f5033','#f33b0a00','#460c0524','#5b060420','#2e05047a']))
-   for(const y of [328,387]){
-    line(-165,y,165,y,2.3,'#4e0f047d')
-    line(-165,y+1.6,165,y+1.6,1.2,'#ffae5980')
-   }
-   for(const side of [-1,1]){
-    c.save();c.scale(side,1)
-    c.translate(151,251);c.rotate(.083)
-    box(-30,0,70,222,0,lacquer(-30,0,70,0,['#52060000','#300200a8','#3a0802','#601001','#7a1501','#21020000']))
-    box(-17,0,34,220,5,'#661502')
-    box(-16,0,32,220,5,lacquer(-16,0,32,0,brass))
-    box(-13,0,26,220,3,lacquer(-13,0,26,0,['#9c3505','#ffb818','#fff398','#ffda40','#ffbc1a','#f18e04','#aa4200']))
-    box(-13,0,26,219,3,gradient(254,213,['#742502d9','#ffda5220','#cf5e0095','#fff39e38','#fffeeacc','#fff79638','#812305aa','#72170133','#ffed7e60','#721a07c8']))
-    box(-22,0,2.8,211,0,lacquer(-22,0,2.8,0,['#6d2101','#fff598','#fa8c05']))
-    box(24,0,7,211,0,lacquer(24,0,7,0,brass))
-    c.restore()
-   }
-   c.restore()
-   rail(-166,452,332,23)
-   for(const side of [-1,1]){
-    c.save();c.scale(side,1)
-    box(111,464,48,21,9,'#6b2300')
-    box(112,464,46,19,9,lacquer(112,0,46,0,brass))
-    const foot=new Path2D('M96 475L98 454Q119 452 123 423Q124 408 141 405L169 405L166 448Q165 474 145 475Z')
-    trim(foot,'#641a03',6);trim(foot,'#ffed81',3)
-    c.fillStyle=lacquer(102,406,64,27,brass);c.fill(foot)
-    c.save();c.clip(foot)
-    box(90,405,83,72,0,gradient(405,70,['#fff9b6de','#fffdea14','#d55c0166','#872b019e','#fda60010','#fff79895']))
-    c.restore()
-    trim(new Path2D('M104 458Q124 453 128 421'),'#fffedd',1.8)
-    fittingGem(144,433,14);c.restore()
-   }
-   rail(-192,239,384,24)
-   for(const side of [-1,1]){
-    const x=side*151
-    box(x-24,238,48,28,6,'#722601')
-    box(x-23,236,46,28,5,lacquer(x-23,0,46,0,brass))
-    box(x-22,237,44,26,4,gradient(237,26,['#fff9acbd','#fffdef24','#ff880030','#932a037c']))
-    box(x-21,241,42,2,1,'#ffffcc')
-   }
-   return caseTile
-  }finally{c=saved}
- }
- function front(t,lift){
-  c.drawImage(woodwork(),-200,233,400,267.5)
-  const glow=smooth((t-.74)/.38)
-  if(glow){
-   c.save();c.globalAlpha=(.66+.12*sin(t*2.6))*glow
-   box(-186,239,372,10,4,gradient(239,10,['#ff34a7','#ffe2ed','#ffb9ba33','#ff149100']))
-   for(const x of [-147,147])light(x,248,35,'#ff429b',.22)
-   light(137*sin(t*tau/5.6),243,29,'#ff74c6',.28)
-   c.restore()
-  }
-  const sweep=(t%5)/5
-  if(!reduced&&sweep<.38)glint(-175+350*sweep/.38,246,7*sin(PI*sweep/.38))
-  label('Golden Luma',0,285,33,'#77200b','#551103',5)
-
-  label('Golden Luma',0,282,33,gradient(265,30,['#fffce6','#ffeb41','#ffb500']),'#671002',5)
-  label('Premium costume + 5 marbles',0,310,17,'#fff9e6','#731905',3)
-  line(-118,328,118,328,1.4,'#ffcd687f')
-  if(lift<1){
-   c.save();c.globalAlpha=1-smooth(lift*3.6)
-   for(let j=0;j<12;j++){
-    c.save();c.translate(0,386);c.rotate(j*PI/6)
-    c.fillStyle=gradient(-56,56,['#ffa92c05','#f8942c99'])
-    c.fill(new Path2D('M0 0L-11 -56H11Z'));c.restore()
-   }
-   circle(0,386,39,'#641204');circle(0,385,38,gradient(347,76,gold))
-   circle(0,385,32,gradient(353,64,['#841504','#e3580a']))
-   c.drawImage(medal,-28,357,56,56);c.restore()
-  }
-  const names=['2,000','20','1 refill','3 Surge','3 Echo','3 Storm']
-  for(let i=0;i<6;i++){
-   const p=smooth((lift-.23)*2.3-i*.145)
-   if(!p)continue
-   c.save();c.globalAlpha=p
-   c.translate((i%3-1)*83,352+floor(i/3)*59+11*(1-p))
-   if(i===0)coin(0,0)
-   if(i===1)gem(0,0)
-   if(i===2){c.save();c.translate(-24,-24);heart();c.restore()}
-   if(i>2){
-    c.save();c.beginPath();c.arc(0,0,18,0,tau);c.clip();energy.draw(c,i-3,0,0,18,t);c.restore()
-   }
-   label(names[i],0,25,17,'#ffffef','#711102',3)
-   c.restore()
-  }
+  }finally{c=previous}
  }
  function sparkle(t){
   for(let i=0;i<16;i++){
    const u=(t*.42+i*.618)%1
    glint((i%2?1:-1)*(85+86*abs(sin(14*i))),238-u*190,(3+i%6)*sin(PI*u)**2)
-  }
- }
- // The lid is a rigid barrel vault. Local d runs from the two back hinges
- // to the front lip. h measures height above the plane of the velvet lining.
- // Camera depth changes with the lid angle, so the lip follows a circular arc.
- const pitch=.205,depth=178,hinge=198,focus=1180
- function shell(theta){
-  const a=theta-pitch,co=cos(a),si=sin(a)
-  function point(x,d,h=0){
-   const k=focus/(focus-d*co+h*si)
-   return [x*k,hinge-(d*si+h*co)*k]
-  }
-  function shape(pts,fill,rim,width){
-   const p=new Path2D()
-   for(const v of pts)p.lineTo(...v)
-   p.closePath();c.fillStyle=fill;c.fill(p)
-   if(rim)trim(p,rim,width)
-   return p
-  }
-  // Render narrow curved staves with a sky highlight that rolls across
-  // the vault. The gold straps and wood share the very same cross-section.
-  const row=(x,u)=>point(x,depth*.5*(1-cos(u)),13+89*sin(u))
-  const n=72,finish=row(0,PI)
-  let j=0
-  while(j<n&&row(0,j*PI/n)[1]>row(0,(j+1)*PI/n)[1])j++
-  const top=row(0,j*PI/n)[1],bottom=finish[1]
-  if(bottom>top+.01){
-   const mat=gradient(top,bottom-top,['#ffba71','#ff6624','#e1320d','#a0220a','#771109','#c1360f'])
-   const metal=gradient(top,bottom-top,['#fffacf','#ffd642','#fff5a2','#ffbf17','#dd7604','#ffb70d','#a04202','#f99802','#ffe363'])
-   const straps=[[-159,159,mat],[-159,-151,metal],[151,159,metal],[-141,-117,metal],[117,141,metal],[-112,-109,metal],[109,112,metal]]
-   for(const [l,r,paint] of straps){
-    const vertices=[]
-    for(let i=j;i<=n;i++)vertices.push(row(l,i*PI/n))
-    for(let i=n;i>=j;i--)vertices.push(row(r,i*PI/n))
-    const strip=shape(vertices,paint,'#762306',1.4)
-    c.save();c.clip(strip)
-    if(paint===metal){
-     for(let i=j;i<n;i++){
-      const a=row(l,i*PI/n),b=row(r,i*PI/n),end=row(l,(i+1)*PI/n)
-      const colors=['#7021019e','#ffffdcde','#fffef744','#ffa90820','#87300086','#ac4605bf','#fffad2de']
-      box(a[0]-1,a[1],b[0]-a[0]+2,end[1]-a[1]+.6,0,lacquer(a[0],0,b[0]-a[0],0,colors))
-     }
-    }else{
-     box(-190,top,380,bottom-top,0,lacquer(-190,0,380,0,['#3a0805a8','#ff7c2551','#ffebad30','#95110540','#75060188']))
-    }
-    c.restore()
-   }
-   for(let i=j+1;i<n;i++){
-    const u=i*PI/n
-    const [x,y]=row(108,u)
-    line(-x,y,x,y,i%12===0?1.35:.66,i%12===0?'#6a12066e':'#ffb26733')
-   }
-   const y=top+.24*(bottom-top)
-   line(-136,y,136,y,1.6,'#ffedbb77')
-   // A domed enamel clasp is mounted on the front of the barrel.
-   const [x,b]=row(0,PI-.34),k=clamp(cos(a+.34))
-   if(k>.03){
-    c.save();c.beginPath();c.rect(-42,top,84,bottom-top);c.clip();c.translate(x,b);c.scale(1,k)
-    circle(0,2,34,'#702206');circle(0,0,33,gradient(-33,66,gold))
-    circle(0,0,28,'#a24c00');circle(0,0,26,gradient(-26,52,['#62faff','#00afe2','#0449a6','#22cafa']))
-    c.drawImage(medal,-24,-24,48,48);glint(-20,-21,5);c.restore()
-   }
-  }
-  if(si>0){
-   const quad=(x,d,e,h=0)=>[point(-x,d,h),point(-x,e,h),point(x,e,h),point(x,d,h)]
-   const y=point(0,depth)[1],height=max(.1,hinge-y)
-   const shade=colors=>gradient(y,height,colors)
-   const frame=shape(quad(159,0,depth),shade(brass),'#71260b',3)
-   c.save();c.clip(frame)
-   box(-190,y,380,height,0,lacquer(-174,y,348,height*.13,['#7c20039e','#fff280ba','#fffadd55','#b448039c','#fff6a596','#a048009a']))
-   c.restore()
-   shape(quad(156,2,depth-2),shade(['#fff9bb','#ffb00a','#ffd56a','#9c3903','#ffba15']),'#fffeb8',1.4)
-   shape(quad(150,6,depth-8),shade(red),'#8e2f08',1.7)
-   shape(quad(143,11,depth-14),shade(brass))
-   const lining=shape(quad(138,15,depth-19),shade(['#360d38','#611251','#9e205f','#580c42']),'#601737',1.7)
-   c.save();c.clip(lining)
-   for(let i=-20;i<=20;i++){
-    for(const sign of [-1,1]){
-     const u=point(27*i,0),v=point(27*i+sign*depth,depth)
-     line(...u,...v,2,'#3b03334d');line(u[0]+1,u[1],v[0]+1,v[1],.8,'#ff9cfc66')
-    }
-   }
-   trim(lining,'#30002363',18);trim(lining,'#34051d95',7)
-   light(0,hinge,154,'#ff4d9d',.1)
-   c.restore()
-   for(const side of [-1,1]){
-    for(const edge of [0,1]){
-     const d=edge?depth:0,q=edge?-1:1
-     shape([point(side*159,d),point(side*117,d),point(side*121,d+q*10),point(side*147,d+q*35),point(side*159,d+q*37)],lacquer(120*side,y,38*side,12,brass),'#9a4309',1)
-    }
-    for(const d of [27,depth-28]){
-     const [x,y]=point(146*side,d)
-     fittingGem(x,y,6)
-    }
-   }
-  }
-  const [x,y]=point(160,depth,0),[X,Y]=point(160,depth,14)
-  if(co>0)shape([[-x,y],[x,y],[X,Y],[-X,Y]],gradient(Y,max(.1,y-Y),brass),'#793406',1.6)
- }
- function hinges(){
-  for(const side of [-1,1]){
-   const x=side*104
-   box(x-29,188,58,19,5,'#5e1900')
-   box(x-28,189,56,16,4,gradient(189,16,gold))
-   for(const j of [-15,15])line(x+j,189,x+j,204,2,'#85360c')
-  }
- }
- function clasps(unlock){
-  // A hinged latch folds down out of the lip before the vault can lift.
-  for(const side of [-1,1]){
-   const x=151*side,angle=PI*unlock
-   const tip=278-58*cos(angle)+10*sin(angle)
-   const y=min(278,tip),h=max(2,abs(278-tip))
-   box(x-13,y,28,h+10,6,'#46100077')
-   box(x-12,y-2,24,h+6,5,'#6d2604')
-   box(x-10,y,20,h,4,lacquer(x-10,0,20,0,brass))
-   box(x-13,tip-4,26,9,3,'#7e2a04')
-   box(x-12,tip-4,24,7,3,gradient(tip-4,7,gold))
-   fittingGem(x,278,12)
   }
  }
  function impact(frequency,volume,duration){
@@ -2849,89 +2532,30 @@ function createAirdrop(coin,gem,heart){
   o.connect(g).connect(ac.destination);notes.add(o);o.onended=()=>notes.delete(o)
   o.start();o.stop(at+duration+.01)
  }
- // A narrow strip of reflected light spreads from the opening onto the
- // velvet. Keep the light behind the silhouette and off the value labels.
- function radiance(x,y,w,h,alpha){
-  c.save();c.translate(x,y);c.scale(w,h);c.globalAlpha*=alpha
-  const pink=c.createRadialGradient(0,0,0,0,0,1)
-  for(const [p,col] of [[0,'#fff4ff'],[.22,'#ffb4f3'],[.46,'#ff42c7'],[.68,'#ff0097c4'],[.87,'#ff008547'],[1,'#ff008500']])pink.addColorStop(p,col)
-  circle(0,0,1,pink);c.restore()
- }
+ // One sprite sheet with two independent silhouettes. The lower half
+ // forms the flying seat. The live costume and five marbles stay separate.
  function offer(t){
-  const flight=clamp(t/.39),bounce=clamp((t-.39)/.17)
-  const up=76*(1-flight*flight)+4*bounce*(1-bounce)*10
-  const unlock=smooth((t-.56)/.29)
-  const swing=smooth((t-.87)/.81),over=max(0,t-1.68)
-  const angle=1.855*swing-.092*Math.exp(-over*8)*sin(over*19)
-  const rise=smooth((t-1.3)/.62),lightUp=smooth((t-.86)/.62)
-  const zoom=.7+.3*(1-(1-flight)**2)
-  c.save();c.translate(0,482);c.scale(1,.079)
-  const sh=c.createRadialGradient(0,0,0,0,0,198)
-  sh.addColorStop(0,'#001b1ed9');sh.addColorStop(.68,'#001b1e90');sh.addColorStop(1,'#001b1e00')
-  circle(0,0,198,sh);c.restore()
-  c.save();c.translate(0,470-up);c.scale(zoom,zoom);c.translate(0,-470)
-  if(swing>.52){
-   const f=smooth((swing-.52)/.48)
-   for(const side of [-1,1]){
-    c.save();c.scale(side,1);sprig(134,98,.54,1.22*f);sprig(141,130,1,.86*f);c.restore()
-   }
-  }
-  // The mouth, inner shadows and hinge pins belong to the fixed base.
-  mount('M-157 198H157L182 244H-182Z',['#480c25','#24071b','#6c154e'],198,45)
-  shell(angle)
-  if(angle>pitch){
-   c.save();c.globalAlpha=smooth((angle-pitch)/.14);hinges();c.restore()
-  }
-  const seam=smooth((t-.68)/.25)*(1-smooth((t-1.07)/.44))
-  const flare=sin(PI*clamp((t-1.02)/1.03))**2
-  const phase=reduced?0:t*tau/5.6
-  const glow=reduced?.85:.79+.21*sin(phase)
-  const backgroundOpacity=.20
-  if(seam>0){
-   const h=5+40*lightUp
-   radiance(0,239-h*.38,211,h*2,seam*.88)
-   c.save();c.globalAlpha=seam
-   line(-173,239,173,239,2.6,'#fff2ff');c.restore()
-  }
-  if(lightUp>0){
-   c.save();c.globalAlpha=lightUp*backgroundOpacity
-   radiance(29*sin(phase),203-67*swing+11*cos(phase),195+14*glow+22*flare,148+52*flare,.86*glow)
-   for(const side of [-1,1]){
-    const wave=sin(phase+side*1.35)
-    radiance(side*(99+13*wave),128+38*wave,93,108,.45+.25*wave)
-    light(side*113,119+39*wave,96,'#ff22a6',.37+.2*wave+.2*flare)
-   }
-   radiance(0,217,206,45,.9*glow)
-   light(0,196,171,'#ff50bc',.59+.32*flare)
-   for(let j=-6;j<=6;j++){
-    c.save();c.translate(0,237);c.rotate(j*.17+sin(phase)*.14)
-    c.fillStyle=gradient(-207,204,['#ffcfff00','#ffdcfa70','#fff7fcbf'])
-    c.fill(new Path2D('M0 0L-14 -207H12Z'));c.restore()
-   }
+  const land=smooth(t/.62),lift=sin(PI*land)*14
+  const bounce=reduced?0:3*sin(t*2.1)
+  c.save();c.globalAlpha=land
+  c.translate(0,-66*(1-land)+lift+bounce)
+  if(podium.naturalWidth)c.drawImage(podium,0,768,1024,768,-186,92,372,279)
+  c.save();c.translate(0,244);c.scale(1,.145)
+  const shade=c.createRadialGradient(0,0,0,0,0,88)
+  shade.addColorStop(0,'#500047df');shade.addColorStop(1,'#50004700')
+  circle(0,0,88,shade);c.restore()
+  hero(t,142-9*sin(PI*clamp((t-.56)/.5)),false)
+  c.restore()
+  sparkle(t)
+  for(let i=-2;i<=2;i++){
+   const f=smooth((t-.4-.1*abs(i))/.5)
+   if(!f)continue
+   const y=337-abs(i)*7+2.5*sin(2*t+i)-26*sin(PI*f)
+   c.save();c.globalAlpha=f
+   jewel(i+2,62*i*f,y,27,sphere.free(-.46,t*.84+i))
    c.restore()
   }
-  if(rise>0){
-   c.save();c.beginPath();c.rect(-190,0,380,246);c.clip()
-   hero(t,147+245*(1-rise)-8*sin(PI*rise),false)
-   pile(t,rise);c.restore()
-   radiance(0,241,176,20,(.08+flare*.1)*rise)
-  }
-  front(t,smooth((t-1.34)/.79));clasps(unlock)
-  if(lightUp>0){
-   c.save();c.globalAlpha=lightUp
-   for(const side of [-1,1]){
-    light(side*153,120+57*sin(phase+side),46,'#ff2494',backgroundOpacity*(.3+.38*flare))
-    const edge=75+64*sin(phase+side*1.6)
-    light(side*145,edge+14,26,'#ff48bc',.17*glow)
-    for(let j=0;j<6;j++){
-     const f=(j*.618+t*.34)%1,x=side*(83+57*abs(sin(j*22+side+t*.72))),y=200-160*f
-     const r=sin(f*PI)*(1.7+j%3)
-     light(x,y,4*r,'#ff49cb',.71);circle(x,y,r*.61,'#ffe6fc')
-    }
-   }
-   sparkle(t);c.restore()
-  }
-  c.restore()
+  drawBundle(t,t===0||reduced)
  }
  function fitting(t,royal){
   const s=sin(t*1.5),y=370
@@ -2967,7 +2591,7 @@ function createAirdrop(coin,gem,heart){
  function render(t){
   const save=c;c=context;c.save()
   try{
-   c.setTransform(2,0,0,2,400,0);c.clearRect(-200,0,400,505);c.lineJoin='round'
+   c.setTransform(2,0,0,2,400,0);c.clearRect(-200,0,400,scene.height/2);c.lineJoin='round'
    if(mode==='offer')offer(t)
    else if(mode==='celebrate')celebrate(t)
    else fitting(t,mode==='gold')
@@ -2979,7 +2603,7 @@ function createAirdrop(coin,gem,heart){
    last=now
    const t=(now-start)/1000
    if(mode==='offer'){
-    const cues=[[.39,126,.17,.17],[.61,960,.04,.068],[.84,710,.045,.082],[1.68,190,.08,.12],[1.77]]
+    const cues=[[.51,460,.048,.14],[.74,690,.033,.12],[1.04]]
     while(played<cues.length&&t>=cues[played][0]){
      const [at,hz,v,d]=cues[played++]
      if(t-at<.16){if(hz)impact(hz,v,d);else bell(2)}
@@ -2992,11 +2616,13 @@ function createAirdrop(coin,gem,heart){
  function show(next){
   cancelAnimationFrame(raf);mode=next;played=0
   const offer=mode==='offer',won=mode==='celebrate',golden=mode==='gold'
-  $('specialTitle').textContent=offer?'Special Airdrop':won?'Pack preview':'Try the look'
+  sheet.classList.toggle('showPack',offer)
+  scene.height=offer?746:1010
+  $('specialTitle').innerHTML=offer?'Royal <em>Airdrop</em>':won?'Pack <em>preview</em>':'Try the <em>look</em>'
   $('specialDetails').textContent=offer?pack:won?'Preview Golden Luma for this session. No items credited.':golden?'Golden Luma with gold-rimmed marbles':'Original Luma and marbles'
-  tryOn.textContent=offer?'Try it':won?'Back':golden?'Original':'Golden'
+  tryOn.textContent=offer?'Try on':won?'Back':golden?'Original':'Golden'
   preview.textContent=offer?'Preview · $1.99':won?(equipped?'Remove look':'Wear for now'):'Back to pack'
-  note.textContent=offer?'Demo only · No real purchases':won?'Session only · No charge or rewards':'Style preview · Same game rules'
+  note.textContent=offer?'Preview only. No real purchases.':won?'Session only · No charge or rewards':'Style preview · Same game rules'
   start=performance.now();last=start;render(reduced?2.3:0)
   if(!reduced)raf=requestAnimationFrame(stepOffer)
  }
