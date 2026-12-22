@@ -17,7 +17,9 @@ const support=(()=>{
    select('finish','Route finish',finishNames.map((s,j)=>[j,s]),routeFinish)
   const game=toggle('glass','Rolling glass',rollingGlass)+toggle('ripples','Sunlit ripples',sunlitRipples)+
    toggle('slow','Half speed',slow)+select('space','Banner space',[0,50,90,100,150].map(n=>[n,n?n+' px':'Off']),slot)
-  return pages(['General','Style','Play'],[soundPage,look,game])
+  const info=['Privacy policy','Contact support','Rate us'].map((name,i)=>
+   '<button class="setting" aria-haspopup="dialog" data-info="'+['privacy','support','rate'][i]+'">'+name+'<span class="icon" aria-hidden="true">&#xf63b;</span></button>').join('')
+  return pages(['General','Style','Play','Info'],[soundPage,look,game,info])
  }
  function refreshToggle(id){
   const on={motion:reduced,slow,ripples:sunlitRipples,glass:rollingGlass}[id]
@@ -112,6 +114,52 @@ const support=(()=>{
   restPanel.mount(true,paint)
  }
  return {open,refreshToggle}
+})()
+
+// A nested dialog keeps the selected settings tab, focus and pause state.
+// The offline demo never posts a rating or sends the user's message.
+;(()=>{
+ const dialog=$('pondInfo'),content=$('infoContent'),done=$('infoDone')
+ const email='tradersamiran@gmail.com'
+ const mail='<a href="mailto:'+email+'?subject=Luma%20Pond%20support">'+email+'</a>'
+ const pages={
+  privacy:['Privacy policy',
+   '<h3>Marble Shooter - Luma Pond</h3><p>Browser preview · 22 December 2026</p>'+
+   '<p>This offline game saves progress, rewards, equipped items, tutorial choices and audio preferences in this browser. Other people using this browser profile may see your progress.</p>'+
+   '<h3>Your choices</h3><p>Clear this game’s browser storage to erase local progress. There is no cloud copy. If storage is blocked, progress lasts for this visit only.</p>'+
+   '<p>Google Play Games, offers, purchases and rewards here are demonstrations. The game has no advertising or analytics services. It does not send your gameplay, identity or device data to us.</p>'+
+   '<h3>Questions or deletion requests</h3><p>Contact Luma Pond support at '+mail+'. If you send email, your address and message go through email providers to support. Ask an adult for help before emailing. Leave out passwords and personal details.</p>'],
+  support:['Contact support',
+   '<p>Tell us the level and what happened. Leave out personal details.</p><p>'+mail+'</p>'+
+   '<p>Tap the address to open your email app.</p><p id="copyStatus" role="status"></p>'],
+  rate:['Rate us',
+   '<p>Share an honest review of Luma Pond on Google Play.</p>'+
+   '<p>Reviews are unavailable in this offline preview. No rating is collected here.</p>']
+ }
+ function fit(){
+  const r=$('frame').getBoundingClientRect()
+  Object.assign(dialog.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})
+ }
+ document.addEventListener('click',event=>{
+  const type=event.target.closest('[data-info]')?.dataset.info
+  if(!type||!pages[type])return
+  const [title,body]=pages[type]
+  $('infoTitle').setAttribute('aria-label',title)
+  $('infoTitle').replaceChildren(ribbonTitle(title))
+  content.innerHTML=body
+  dialog.dataset.page=type
+  done.textContent=type==='support'?'Copy email':type==='rate'?'Close':'Got it'
+  done.onclick=type==='support'?async()=>{
+   const status=$('copyStatus')
+   try{await navigator.clipboard.writeText(email);status.textContent='Email address copied.'}
+   catch{status.textContent='Select the email address above to copy it.'}
+  }:()=>dialog.close()
+  fit();dialog.showModal();content.scrollTop=0
+ })
+ $('infoClose').onclick=()=>dialog.close()
+ dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+ new ResizeObserver(()=>{if(dialog.open)fit()}).observe($('frame'))
+ window.addEventListener('resize',()=>{if(dialog.open)requestAnimationFrame(fit)})
 })()
 
 // Keep the original select as the value source for the game and settings.

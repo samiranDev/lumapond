@@ -3,7 +3,7 @@ let ac,last=0,ready=false,film=false,refitAfterResult=false
 let audioAway=document.hidden||!document.hasFocus()
 function effectsAllowed(){return sound&&!film&&!audioAway&&!document.hidden}
 function unlock(){
- if(audioAway||document.hidden||film||(!sound&&!pondMusic.enabled)||!window.AudioContext)return
+ if(!ready||audioAway||document.hidden||film||(!sound&&!pondMusic.enabled)||!window.AudioContext)return
  if(!ac){
   ac=new AudioContext()
   ac.onstatechange=()=>{if(ac.state==='running')pondMusic.load();pondMusic.update()}
@@ -340,6 +340,40 @@ function loop(t){
 ﻿// Only completed resources, scene preparation and the first board advance the meter.
 function loadingScreen(total){
  const root=$('mapLoading'),meter=$('loadMeter'),fill=meter.firstElementChild
+ // Home's real frog, pad and glass materials are available before the
+ // world textures. Run this wave independently of the level clock.
+ const g=$('welcomeLuma').getContext('2d'),start=performance.now()
+ function fitSplash(){
+  if(pondMap.active)return
+  const view=surfaceSize()
+  $('frame').style.width=view.W*view.scale+'px'
+  canvas.width=view.W*2;canvas.height=view.H*2
+  if(root.classList.contains('livePond'))pondMap.fitWater()
+ }
+ fitSplash()
+ window.addEventListener('resize',fitSplash)
+ sphere.prepare()
+ let tick=-1
+ function welcome(now){
+  if(root.hidden||!$('loadRetry').hidden)return
+  if(!reduced)requestAnimationFrame(welcome)
+  const frame=reduced?0:floor((now-start)*.024)
+  if(frame===tick)return
+  if(root.classList.contains('livePond'))pondMap.paintWaterLight(min(.08,(frame-tick)/24))
+  tick=frame
+  const t=frame/24
+  g.setTransform(3,0,0,3,-120,0);g.clearRect(40,0,240,170)
+  restPanel.lily(g,t,luma3d.draw(t%5.6,-8))
+  const saved=c
+  try{
+   c=g
+   for(let i=0;i<5;i++){
+    const j=i-2
+    marble([2,3,1,0,4][i],160+j*29,141-3*j*j+3*sin(t*PI/2),15.2,sphere.free(-PI/2,.22*sin(t*1.3+i)))
+   }
+  }finally{c=saved}
+ }
+ welcome(start)
  let done=0
  function advance(){
   const percent=round(++done*100/total)
@@ -347,9 +381,30 @@ function loadingScreen(total){
   fill.style.width=percent+'%'
   $('loadText').textContent='Loading '+percent+'%'
  }
- function finish(){
+ async function finish(shortcut){
+  window.removeEventListener('resize',fitSplash)
+  if(!shortcut){
+   // This offline prototype never requests credentials or changes save slots.
+   const options=$('loginOptions'),demo=$('loginDemo'),games=$('playGames')
+   function choose(showDemo){
+    options.hidden=showDemo
+    demo.hidden=!showDemo
+    ;(showDemo?$('previewPlay'):games).focus({preventScroll:true})
+   }
+   $('loadFoot').hidden=true
+   if(!pondMap.daily.persistent)$('localProgress').textContent='Progress lasts only for this session.'
+   options.hidden=false
+   games.onclick=()=>choose(true)
+   $('loginBack').onclick=()=>choose(false)
+   root.onkeydown=e=>{if(e.key==='Escape'&&!demo.hidden)choose(false)}
+   await new Promise(resolve=>{
+    $('guestPlay').onclick=$('previewPlay').onclick=()=>resolve()
+   })
+  }
   root.hidden=true
-  document.querySelector('main').inert=false
+  $('gameSurface').inert=document.querySelector('aside').inert=false
+  ready=true
+  if(!shortcut)$('mapPlay').focus({preventScroll:true})
  }
  return {advance,finish,paint:()=>new Promise(resolve=>requestAnimationFrame(resolve))}
 }
@@ -361,21 +416,33 @@ async function start(){
  if(selected)level=rescueLevel
  const direct=selected||['#victory','#pause','#play'].includes(location.hash)||new URLSearchParams(location.search).has('hud')
  files.push('inventory-badges','inventory-characters','inventory-glass','inventory-treasures','inventory-wardrobe','inventory-sets')
+ const shortcut=direct||['#shop','#pass','#inventory','#vault','#badges'].includes(location.hash)
  const loader=loadingScreen(files.length+5)
- const fonts=['625 20px Fredoka','20px Material'].map(f=>document.fonts.load(f).then(loader.advance))
- await Promise.all([...fonts,marbleBlast.prepare().then(loader.advance),...files.map(async n=>{
+ const fonts=['670 44px Fredoka','20px Material'].map((f,i)=>document.fonts.load(f).then(()=>{
+  if(i===0)paintWorldName($('welcomeLogo'),'Luma Pond',255)
+  loader.advance()
+ }))
+ const images=files.map(async n=>{
   const img=art[n]=new Image();img.src='art/'+n+'.png';await img.decode();loader.advance()
- })])
+ })
+ const pond=Promise.all(['rainbow-garden','caustics'].map(n=>images[files.indexOf(n)])).then(()=>{
+  if(!shortcut){
+   pondMap.fitWater()
+   $('mapLoading').classList.add('livePond')
+  }
+ })
+ await Promise.all([pond,...fonts,marbleBlast.prepare().then(loader.advance),...images])
  await loader.paint()
  if(direct)document.body.classList.remove('mapping')
  else level=1
  prepare();loader.advance();await loader.paint()
- fit();ready=true;board()
+ fit();board()
  if(!direct)pondMap.open(true)
  else if(location.hash==='#victory')victory.preview()
  else if(location.hash==='#pause'){finishFeed();board();panel('pause')}
  loader.advance()
- loader.finish()
+ await loader.paint()
+ await loader.finish(shortcut)
  if(!direct&&location.hash==='#shop')pondMap.shop.open()
  if(!direct&&location.hash==='#pass')pondMap.pass.open()
  if(!direct&&['#inventory','#vault'].includes(location.hash))pondMap.vault.open()
@@ -387,7 +454,9 @@ async function start(){
 start().catch(error=>{
  const screen=$('mapLoading')
  screen.hidden=false
- $('loadText').textContent='Could not load. Tap to retry.'
- screen.onclick=()=>location.reload()
+ $('loginOptions').hidden=$('loginDemo').hidden=$('loadMeter').hidden=true
+ $('loadFoot').hidden=$('loadRetry').hidden=false
+ $('loadText').textContent='Could not load Luma Pond.'
+ $('loadRetry').onclick=()=>location.reload()
  console.error(error)
 })

@@ -104,23 +104,23 @@ const sphere=(()=>{
   }
   return pose
  }
- function draw(i,x,y,r,m){
+ function draw(i,x,y,r,m,g=c,inlay=null){
   if(r<=.1)return
   const size=2*r
-  c.drawImage(bodies[i],x-r,y-r,size,size)
-  c.save();c.beginPath();c.arc(x,y,r*.972,0,tau);c.clip()
+  g.drawImage(bodies[i],x-r,y-r,size,size)
+  g.save();g.beginPath();g.arc(x,y,r*.972,0,tau);g.clip()
   for(let k=0;k<9;k+=3){
    const f=m[k+2]<0?-1:1,z=abs(m[k+2])
    if(z<.49)continue
    const a=(k+3)%9,b=(k+6)%9
-   c.save();c.globalAlpha*=min(1,(z-.49)*3.5)*.78
-   c.translate(x+r*.82*m[k]*f,y+r*.82*m[k+1]*f)
-   c.transform(m[a],m[a+1],f*m[b],f*m[b+1],0,0)
-   c.drawImage(marks[i],-r,-r,size,size)
-   c.restore()
+   g.save();g.globalAlpha*=min(1,(z-.49)*3.5)*(inlay ? .98 : .78)
+   g.translate(x+r*.82*m[k]*f,y+r*.82*m[k+1]*f)
+   g.transform(m[a],m[a+1],f*m[b],f*m[b+1],0,0)
+   g.drawImage(inlay||marks[i],-r,-r,size,size)
+   g.restore()
   }
-  c.restore()
-  c.drawImage(windows[i],x-r,y-r,size,size)
+  g.restore()
+  g.drawImage(windows[i],x-r,y-r,size,size)
  }
  function free(a,t){return turn(identity,-sin(a),cos(a),t,pose)}
  function shotPose(a,t,travel){return turn(free(-PI/2,t*2.35),-sin(a),cos(a),travel/R,pose)}

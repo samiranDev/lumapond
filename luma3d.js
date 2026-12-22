@@ -141,6 +141,27 @@ function createPondModel(D,royal=false){
    ball(world,p[0],p[1],p[2]+3,r,r,r,j?0x00d5fb:0xf50d49,2)
   }
  }
+ // The inventory icon shows the empty loop. On Luma, wrap the striped
+ // fabric around the shoulders so it shares the skin and coat depth test.
+ function skyScarf(body,overhead=false,push=0){
+  const stripe=i=>i%2===0?0x00bcd8:0xf2f5ff
+  const height=overhead?23+push*.62:46
+  for(let i=-36;i<=36;i++){
+   const a=i*PI/72
+   ball(body,39*sin(a),height-9*(1-cos(a)),(overhead?31:18)+(overhead?17:30)*cos(a),
+    8,overhead?8:9,8,stripe(round(a/.37)),7)
+  }
+  // Short rear fold and longer front end share a knot on Luma's right.
+  for(const front of [false,true]){
+   const length=front?30:24
+   for(let i=0;i<=length;i++){
+    const u=i/length
+    const x=(overhead?31:14)+(front?-5:8)*u+2*sin(PI*u)
+    const z=(overhead?49:54)+(front?6:0)-u*u*13
+    ball(body,x,height-1+i,z,8+u*2,6,5,stripe(floor((i+4)/9)),7)
+   }
+  }
+ }
  function geometry(t,n,coat,headwear){
   const cut=u=>{u=clamp(u);return u*u*(3-2*u)}
   const rise=(a,b)=>cut((t-a)/(b-a)),pulse=(a,len)=>sin(PI*clamp((t-a)/len))
@@ -337,7 +358,8 @@ function createPondModel(D,royal=false){
    }
    const shade=1-occlusion*.037
    const diffuse=(.53+.68*ndl+.31*fill+.32*rim)*shade
-   const spec=glint*shade+border*shade+(eye?0:12*rim)
+   // Woven scarf fabric (7) catches softer highlights than the skin.
+   const spec=(glint*shade+border*shade+(eye?0:12*rim))*(id===7?.3:1)
    const k=i*4
    rgba[k]=((col>>16)*diffuse+spec+fill*30)
    rgba[k+1]=((col>>8&255)*diffuse+spec*.99+fill*10)
@@ -372,7 +394,9 @@ function createPondModel(D,royal=false){
  function draw(t,n,outfit){
   fitting=null
   const coat=!royal&&outfit&&cloth[outfit.costume]
-  depth.fill(-1000);rgba.fill(0);geometry(t,n,coat,!royal&&outfit?.headwear);shade()
+  depth.fill(-1000);rgba.fill(0);geometry(t,n,coat,!royal&&outfit?.headwear)
+  if(fitting&&!royal&&outfit?.neck==='scarf')skyScarf(fitting.body)
+  shade()
   if(outfit?.wings&&fitting){
    // Anchor both wing roots at the shoulders, behind the moving arms.
    g.save();g.scale(D,D);g.globalCompositeOperation='destination-over'
@@ -401,7 +425,6 @@ function createPondModel(D,royal=false){
    const throat=point(head,0,49,0)[1]-body[7]
    if(outfit.neck==='bow')wear('bow',body,throat+7,48,37)
    if(outfit.neck==='pendant')wear('pendant',body,throat+12,48,46)
-   if(outfit.neck==='scarf')wear('scarf',body,throat+11,48,54)
    wear(outfit.eyewear,head,-24,35,outfit.eyewear==='hearts'?141:148)
    if(outfit.headwear==='royal')wear('diadem',head,-65,28,60)
    if(outfit.headwear==='crown')wear('crown',head,-66,28,82)
@@ -457,6 +480,7 @@ function createPondModel(D,royal=false){
    ball(head,s*35,-27,32,28,29,30,coat,1,9)
    ball(head,s*35,-28-(aiming?2:0),47,21,21,20,coat,2,0,3)
   }
+  if(outfit?.neck==='scarf')skyScarf(chest,true,push)
   shade()
   if(outfit){
    // Top view. Keep the front and rear ammo sockets clear and rotate
@@ -469,7 +493,7 @@ function createPondModel(D,royal=false){
    // From above, the collar fastens to one side of the spare marble.
    // The crown points back, towards the shoulders, opposite the muzzle.
    g.save();g.translate(30,20);g.rotate(PI-.38)
-   if(outfit.neck)drawInventoryArt(g,outfit.neck,0,0,outfit.neck==='bow'?33:38)
+   if(outfit.neck&&outfit.neck!=='scarf')drawInventoryArt(g,outfit.neck,0,0,outfit.neck==='bow'?33:38)
    g.restore()
    if(outfit.headwear){
     const id=outfit.headwear==='royal'?'diadem':outfit.headwear

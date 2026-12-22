@@ -1,0 +1,19 @@
+Marble Shooter - Luma Pond
+
+Short description
+Match marbles, trigger chains and grow a garden in an offline pond puzzle.
+
+Full description
+Aim from a lily pad and match three or more marbles before they reach the whirlpool. A gap can bring matching colors together for another burst. Watch the chain, pick a color and line up your next shot.
+
+Drag to aim, release to shoot and tap the frog to swap colors. Try a Rocket to clear a group, a Rainbow to copy a color or a Bloom to clear every marble of one color.
+
+Follow the level trail through winding paths and frosted waves. Finish a new level to earn a power. Replay favorite levels to improve your stars and spend them on a lotus garden, a bridge and more pond projects.
+
+Play offline without an account. Progress stays on this device. Adjust sound, motion and graphics in Settings.
+
+Support
+tradersamiran@gmail.com
+
+Release notes for 1.4.2
+Find the privacy policy, contact support and open the optional review panel in Settings. Long panels now open at the top.

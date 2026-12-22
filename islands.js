@@ -150,24 +150,16 @@ const pondMap=(()=>{
   c.fillStyle=fill;c.beginPath();c.ellipse(x,y,w,h,0,0,tau);c.fill()
  }
  function portrait(){
-  c.save();c.translate(35,31)
-  if(special.equipped)goldenPortrait()
+  c.save();c.translate(35,33)
+  const frame=wornBadge(spin.balances)
+  if(frame)drawProfileFrame(c,0,0,65,spin.balances.profile,frame,special.equipped?special.actor:null)
+  else if(special.equipped)goldenPortrait()
   else drawInventoryArt(c,'profile'+([1,2,3].includes(spin.balances.profile)?spin.balances.profile:0),0,0,57)
-  const pin=wornBadge(spin.balances)
-  // The badge anchors the left of the score bar, below the face.
-  // Keep the star and both digits clear even with the widest wings.
-  const left=pin?-29:-23,width=pin?60:46
-  box(left,22,width,22,11,'#681642')
-  box(left,21,width,21,11,gradient(21,21,champagne))
-  box(left+1.7,22.7,width-3.4,17.6,9,gradient(22,18,['#bd43ef','#7b19b8','#480781']))
-  c.drawImage(medal,pin?-6:-21,22.5,18,18)
-  if(pin){
-   c.save();c.shadowColor='#330824aa';c.shadowBlur=3;c.shadowOffsetY=2
-   drawInventoryArt(c,pin.id,-17,30,31)
-   c.restore()
-  }
-  avatar.classList.toggle('ranked',!!pin)
-  avatar.setAttribute('aria-label','Profile badges in Inventory'+(pin?', '+pin.name+' equipped':''))
+  box(-23,24,46,20,10,'#681642')
+  box(-23,23,46,20,10,gradient(23,20,champagne))
+  box(-21.3,24.7,42.6,16.6,9,gradient(24,17,['#bd43ef','#7b19b8','#480781']))
+  c.drawImage(medal,-21,24,18,18)
+  avatar.setAttribute('aria-label','Profile badges in Inventory'+(frame?', '+frame.name+' frame equipped':''))
   c.restore()
  }
  function goldenPortrait(){
@@ -876,7 +868,7 @@ const pondMap=(()=>{
      }
     }else [x,y]=hand(beat,phase<4.14?1:-1)
     if(!wasGold&&vault.set){
-     drawSetMarble(c,vault.set.i,[1,3,2,4,0][i],x,y,11,t*2+i)
+     drawSetMarble(c,vault.set.i,[1,3,2,4,0][i],x,y,11,sphere.free(-.7,t*PI+i))
      continue
     }
     if(pass.marble(i,x,y,t))continue
@@ -961,7 +953,7 @@ const pondMap=(()=>{
   best.set(n,max(count,best.get(n)||0))
   spin.updateDaily(s=>saveClear(s,n,count))
  }
- return {coin,gemstone,special,open,choose,showTrail:()=>selectPage(true),find,record,drawTrim,animate,fitWater,daily,shop,pass,vault,get resume(){return resume},get active(){return active},get current(){return current}}
+ return {coin,gemstone,special,open,choose,showTrail:()=>selectPage(true),find,record,drawTrim,animate,fitWater,paintWaterLight,daily,shop,pass,vault,get resume(){return resume},get active(){return active},get current(){return current}}
 })()
 
 // Spin & Earn is isolated from the level engine and the native wallet.
@@ -2578,13 +2570,13 @@ function createAirdrop(coin,gem,heart){
 
 // One transparent wordmark per world. The name stays readable to assistive
 // technology and the entire wordmark is scaled uniformly by its container.
-function paintWorldName(parent,name){
+function paintWorldName(parent,name,span=338){
  if(parent.getAttribute('aria-label')===name)return
  const logo=document.createElement('canvas')
- logo.width=1014;logo.height=168
+ logo.width=span*3;logo.height=168
  logo.setAttribute('aria-hidden','true')
  const g=logo.getContext('2d')
- g.setTransform(3,0,0,3,507,0)
+ g.setTransform(3,0,0,3,logo.width/2,0)
  g.lineJoin='round';g.font='670 44px Fredoka'
  const ink=[
   ['#ff9487','#ff292b','#d10010'],['#ffce58','#ff8211','#df4606'],
@@ -2593,7 +2585,7 @@ function paintWorldName(parent,name){
   ['#d084ff','#9224ed','#6813ac'],['#ff93df','#f21acd','#971097']
  ]
  const letters=[...name].map(ch=>({ch,w:g.measureText(ch).width}))
- const width=letters.reduce((a,l)=>a+l.w,0),k=Math.min(1,315/width)
+ const width=letters.reduce((a,l)=>a+l.w,0),k=Math.min(1,(span-23)/width)
  g.translate(0,26);g.scale(k,k)
  let x=-width/2
  for(const l of letters){l.x=x;l.y=10+5*((x+l.w/2)/width*2)**2;x+=l.w}

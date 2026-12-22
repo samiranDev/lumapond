@@ -1,0 +1,19 @@
+Marble Shooter - Luma Pond
+Privacy policy
+22 December 2026
+
+This policy covers the offline Android game. Luma Pond does not collect or share personal data through the game. You can play without an account. The game has no internet permission, advertising, tracking, analytics, chat or in-app purchases.
+
+Your progress
+The game stores level and tutorial progress, a level seed, scores, stars, powers, rewards, pond projects and preferences in private app storage on your device. These records let you resume play. Cloud backup is disabled.
+
+Deleting progress
+Clear the game's storage in Android Settings or uninstall it. This permanently deletes local progress. We have no server copy to restore.
+
+Support and privacy
+Contact Luma Pond support at tradersamiran@gmail.com. Copying our address puts it on your clipboard. It sends no message. If you email us separately, you and your email provider send your address and message to our support mailbox. Avoid sending sensitive information. Children should ask an adult to contact us.
+
+We use support messages to answer questions and resolve issues. Email providers process them for delivery and storage. We keep them only as long as needed to handle the request or meet a legal obligation. You can request deletion at the same address.
+
+Google Play
+If you choose Open Google Play, the Play Store handles any review under its own policies. The game sends no saved progress with that request. A rating is never required to play or earn rewards.

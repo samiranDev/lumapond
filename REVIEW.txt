@@ -1,4 +1,4 @@
-LUMA POND   /   RAINBOW ADVENTURE
+Marble Shooter - Luma Pond
 Offline browser prototype • 22 December 2026
 
 Extract the ZIP and open sunlit-current/index.html in a current browser.
@@ -8,6 +8,17 @@ Rainbow-Pond-20261222.mp4 is a silent 13-second study at 24 frames per second.
 It samples Home, the Level 6 combo demo and a staged three-star Level 10 win.
 It uses the game animation clock. It does not measure phone performance.
 Older clips and screenshots without the Rainbow prefix show earlier colors.
+
+Start and support
+The animated frog, loading meter and ribbon appear in the right-hand phone
+on desktop. Choose Play as guest for local play. Google Play Games is a
+front-end demonstration only. It cannot authenticate or back up progress.
+Privacy is available at entry. Settings > Info contains the privacy policy,
+support email and optional review panel. No rating is recorded.
+Welcome-Tour.mp4 shows entry, fitting the Sky scarf and selecting a profile
+frame using sample progress. Each badge surrounds the chosen portrait.
+The Sky scarf wraps around the neck in the fitting room, on Home and in play.
+Earlier studies below the welcome gallery may show the previous style.
 
 Inventory
 Open Inventory below Events on Home, or go to index.html#inventory.
@@ -34,6 +45,10 @@ Crystal, Seashell and Moonlight each include all five gameplay colors.
 They change the look of the regular marbles in play and on Home. The
 original physics, power rules and color indexes remain the same. The
 three sets and nine wearables are available free in this preview.
+Rolling-Sets.mp4 shows each set on the same course. The central designs
+rotate with travel while the glass reflections stay fixed. Reduced motion
+or switching off Rolling glass freezes the new designs. Lotus pearl and
+Pearl set roll in Home and collection previews and remain Home cosmetics.
 Power counts show spare shots. Regular shots are used first.
 Daily, Shop and Pass items keep their original unlocks. A locked item
 opens its source. Temporary Golden Luma remains an Airdrop try-on.
@@ -72,8 +87,7 @@ The small fish during gameplay are unchanged.
 Lotus Pass marbles
 Pass-Marbles.mp4 shows the updated list and reward details. Surge has
 moving solar loops, Echo has a twisting rainbow ribbon and Storm has
-shifting lightning. A highlight travels around the Lotus Pearl and each
-marble in the Pearl Set. Reduced motion keeps the marble art still.
+shifting lightning. The clip predates the rolling Lotus pearl and Pearl set. Reduced motion keeps the marble art still.
 The silent clip uses the preview clock at 24 frames per second.
 The earlier Pass-and-Pals recording predates the animated marbles and
 the new Missions layout.

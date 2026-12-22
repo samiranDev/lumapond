@@ -40,7 +40,6 @@ function coin(x,y,r,colors=green){
 }
 function prepare(){
  energy.prepare()
- sphere.prepare()
  victory.prepare()
  pondFinish.prepare()
  prepareSplash()
@@ -61,10 +60,7 @@ function marble(i,x,y,r=R,pose=sphere.identity){
  if(r<=0)return
  if(c===ctx&&pondMap.special.equipped)return pondMap.special.jewel(i,x,y,r,reduced?sphere.identity:pose)
  circle(x,y+2.5,r+.6,'#03181777');circle(x,y+.6,r+.5,'#132a2d')
- if(c===ctx&&pondMap.vault.set){
-  const turn=reduced||!rollingGlass?0:pose[2]+pose[5]*.65
-  return drawSetMarble(c,pondMap.vault.set.i,i,x,y,r,turn)
- }
+ if(c===ctx&&pondMap.vault.set)return drawSetMarble(c,pondMap.vault.set.i,i,x,y,r,pose)
  if(rollingGlass)sphere.draw(i,x,y,r,reduced?sphere.identity:pose)
  else c.drawImage(glass[i],x-r,y-r,r*2,r*2)
 }

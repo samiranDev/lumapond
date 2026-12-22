@@ -13,8 +13,8 @@
 }
 body{--pond-water:linear-gradient(#28caffdd,#0782deea),url(art/sunlit-water.png) center/cover;--lacquer:var(--berry);--pool:var(--soda);--carved:var(--candy-edge);color:#fffafd;background:#39b7f6}
 body:after{background:linear-gradient(#1b72ad4a,#29147c78)}
-#mapLoading{background:linear-gradient(#329cfb,#00bef4 50%,#4574f8)}
-#loadMeter{background:#3b178d}
+#mapLoading{background:linear-gradient(transparent 45%,#005eb32e 60%,#03359188),url(art/rainbow-garden.png) center 32%/cover #12bfff}
+#mapLoading.livePond{background:linear-gradient(transparent 45%,#005eb32e 60%,#03359188)}
 #loadMeter div{background:linear-gradient(90deg,#ff2647,#ff8600,#ffee1f,#82ea15,#00ebff,#a339ff)}
 #pondHome header{background:linear-gradient(#245ddb38,transparent)}
 #mapStage .homeTitle{width:85cqw;line-height:0;pointer-events:none;filter:drop-shadow(0 .6cqw .55cqw #13339474)}

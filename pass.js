@@ -108,10 +108,26 @@ function createAdventurePass(wallet,daily,coin,gem){
    glint(97+84*cos(a),155-92*sin(a),3+2*cos(t*3+i*4))
   }
  }
+ // The pearl remains a Home cosmetic. Its lotus follows the same roll as
+ // the gameplay sets, with a fixed gold rim around the glass.
+ let lotusInlay
+ function drawPearl(g,x,y,r,angle){
+  if(!lotusInlay){
+   lotusInlay=document.createElement('canvas')
+   lotusInlay.width=lotusInlay.height=200
+   const h=lotusInlay.getContext('2d')
+   h.translate(100,100);h.scale(.51,.51);h.translate(-189,-191)
+   h.clip(new Path2D('M65 184Q84 171 110 178Q104 157 116 137Q134 139 148 151Q159 118 190 104Q218 117 232 151Q248 139 263 137Q273 156 268 177Q293 169 312 182Q293 247 240 252Q253 261 255 275Q216 281 190 256Q158 285 121 278Q124 262 140 254Q86 251 65 184Z'))
+   h.drawImage(art['lotus-pass'],...atlas.jewel,0,0,372,360)
+  }
+  g.save()
+  g.beginPath();g.arc(x,y,r,0,tau);g.fillStyle='#ffcb39';g.fill()
+  sphere.draw(4,x,y,r*.925,reduced||!rollingGlass?sphere.identity:sphere.free(-.45,angle),g,lotusInlay)
+  g.restore()
+ }
  function marble(i,x,y,t){
   if(!(wearing('set')||i===1&&wearing('jewel')))return false
-  sprite('jewel',x,y,24)
-  if(!reduced)glint(x-4,y-5,1.8+sin(4*t+i))
+  drawPearl(c,x,y,11,t*PI+i)
   return true
  }
  // Use the Shop's four-second power loops. Only visible rewards share this
@@ -130,10 +146,7 @@ function createAdventurePass(wallet,daily,coin,gem){
   try{
    c=g
    function pearl(x,y,w,offset){
-    sprite('jewel',x,y,w)
-    if(reduced)return
-    const a=t*PI/2+offset
-    glint(x+.36*w*cos(a),y+.36*w*sin(a),w*(.068+.045*sin(2*a)))
+    drawPearl(g,x,y,w*.45,t*PI/2+offset)
    }
    if(kind==='jewel')pearl(0,0,70,0)
    else{
@@ -545,5 +558,5 @@ function createAdventurePass(wallet,daily,coin,gem){
   if(dialog.open)syncClock()
  })
  update()
- return {open,clear,wearing,decorate,marble,icon,paintMarble,resetRound(){earned=0},get earned(){return earned}}
+ return {open,clear,wearing,decorate,marble,icon,paintMarble,drawPearl,resetRound(){earned=0},get earned(){return earned}}
 }

@@ -155,3 +155,53 @@ body:not(.still) #pondVault[open] #vaultStage canvas{animation:vaultFloat 3s eas
 @keyframes palHop{0%,20%,100%{translate:0 0;rotate:0deg}8%{translate:0 -7%;rotate:4deg}15%{rotate:-2deg}}
 @keyframes showAccessory{0%,100%{rotate:-3deg}50%{rotate:3deg;translate:0 -3%}}
 @media(prefers-reduced-motion:reduce){#vaultStage canvas{animation:none!important}}
+
+/* Top-layer dialogs have their own clipping surface outside #frame. */
+@media(min-width:761px) and (min-height:571px) and (pointer:fine){
+ dialog:is(#pondVault,#pondShop,#pondDaily,#pondSpin,#specialDrop,#lotusPass,#quietPond,#pondInfo){
+  border-radius:30px;clip-path:inset(0 round 30px)}
+}
+#mapLoading{overflow-x:clip}
+#modal.support .settings .guideTabs button{min-width:0;font-size:17px}
+#modal.support .settings .guideTabs button:first-child{flex:1.38}
+#modal.support .settings [data-info]{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px}
+#modal.support .settings [data-info] .icon{font:24px/1 Material;background:none;color:#8b18bd}
+#pondInfo{position:fixed;inset:auto;margin:0;max-width:none;max-height:none;padding:5px;
+ border:0;border-radius:0;box-shadow:none;background:#27095470;backdrop-filter:blur(7px);overflow:auto;color:#471261;
+ container-type:size;overscroll-behavior:contain}
+#pondInfo::backdrop{background:none;backdrop-filter:none}
+#pondInfo[open]{display:grid;place-items:center;animation:none}
+#pondInfo section{width:min(100%,78cqh,470px);aspect-ratio:400/502;min-width:0;position:relative;
+ background:url(art/rainbow-frame.png) center/contain no-repeat;filter:drop-shadow(0 5px 6px #29084480)}
+#pondInfo #infoTitle{position:absolute;inset:0 0 auto;padding:0;margin:0;width:100%;max-width:none;
+ background:none;box-shadow:none;pointer-events:none}
+#pondInfo #infoClose{position:absolute;top:1%;right:1%;border-radius:50%;width:44px;min-height:44px;color:white;
+ background:var(--exit);box-shadow:var(--exit-edge);text-shadow:0 2px #820b23}
+#infoContent{position:absolute;inset:24% 14% 28%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ scrollbar-color:#ac42cb #f9dcea;font:475 clamp(15px,4.2cqw,18px)/1.32 Fredoka,sans-serif;overflow-wrap:anywhere;padding:2px 5px}
+#pondInfo:not([data-page=privacy]) #infoContent{display:flex;flex-direction:column;justify-content:safe center}
+#infoContent a{color:#16419b;font-weight:570;user-select:text}
+#infoContent p:empty{display:none}
+#infoContent p:has(+#copyStatus){margin-bottom:0}
+#pondInfo[data-page=privacy] #infoContent{border-bottom:2px solid #d9adca}
+#infoContent h3{margin:0 0 4px;font:630 18px/1.15 Fredoka}
+#infoContent p{margin:0 0 12px;font:inherit}
+#infoContent p:last-child{margin:0}
+#pondInfo[data-page=privacy] #infoContent{text-align:left}
+#infoDone{background:var(--confirm);box-shadow:var(--confirm-edge);font:620 19px/1 Fredoka;
+ position:absolute;bottom:13%;left:50%;translate:-50% 0;border-radius:32px;padding:6px 12px;
+ color:white;text-shadow:0 2px #065414;border:2px solid white;width:60%;min-height:12%}
+#pondInfo :focus-visible{outline-color:#8b18bd}
+@container (max-height:405px) or (max-width:275px){
+ #pondInfo section{width:min(96%,480px);height:min(95cqh,415px);aspect-ratio:auto;display:flex;flex-direction:column;
+  align-items:center;gap:8px;padding:5px 12px 12px;background:linear-gradient(#fffef5,#ffeff6,#ffdaed);
+  border:3px solid #ffd448;border-radius:24px;box-shadow:0 0 0 3px #c12d92}
+ #pondInfo #infoTitle{position:relative;font:650 19px/1.2 Fredoka;padding:9px 8px;width:calc(100% - 48px);margin-right:44px;
+  color:white;background:var(--berry);border-radius:23px;box-shadow:0 3px #761371;text-shadow:0 2px #471363}
+ #pondInfo #infoTitle canvas{display:none}
+ #pondInfo #infoTitle:after{content:attr(aria-label)}
+ #infoContent,#infoDone{position:static;translate:none;font-size:15px}
+ #infoContent{width:100%}
+ #infoDone{min-height:44px}
+ #infoContent p{margin-bottom:6px}
+}

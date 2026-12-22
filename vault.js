@@ -2,7 +2,7 @@
 // wallet. The same checks run again after loading the latest save on Equip.
 const profileBadges=['Bronze','Silver','Gold','Platinum','Diamond','Legend'].map((name,i)=>({
  id:'badge'+i,name,i,group:'Badges',type:'badge',goal:[0,3,6,10,15,20][i],
- about:'Wear this badge on your profile.'
+ about:'Frame your profile portrait with this badge.'
 }))
 function clearedLevels(s){
  // Only rescue chests are reliable evidence of individual clears in old saves.
@@ -88,7 +88,7 @@ function vaultStatus(item,s,golden=false){
  }else if(type==='badge'){
   const n=clearedLevels(s)
   owned=n>=item.goal;on=wornBadge(s)===item
-  source=owned?'Profile badge':n+' / '+item.goal+' levels cleared'
+  source=owned?'Profile frame':n+' / '+item.goal+' levels cleared'
  }else if(type==='wear'){
   owned=true;on=!golden&&wardrobeFor(s)[item.slot]===id
   source=item.slot==='costume'?'Frog costume':item.slot==='eyewear'?'Eyewear':'Neck accessory'
@@ -173,19 +173,70 @@ inventorySheet('wardrobe',wardrobeItems.map(i=>i.id),[
  [16,536,396,172],[428,524,390,191],[829,506,411,213],
  [11,884,402,254],[431,855,390,321],[849,844,368,338]
 ])
-// Draw a rigid glass sphere with a moving rim sparkle. The material never
-// changes the color index, the course radius or the power-shot renderer.
-function drawSetMarble(g,set,i,x,y,r,phase){
- const edge=305,sx=[166,488,810,1132,1454][i]-152,sy=[166,486,806][set]-152
- g.drawImage(art['inventory-sets'],sx,sy,edge,edge,x-r,y-r,r*2,r*2)
- if(reduced||r<7)return
- const a=phase-1.2,dx=x+r*.79*cos(a),dy=y+r*.79*sin(a)
- g.save();g.fillStyle='#ffffffcf';g.beginPath()
- g.ellipse(dx,dy,r*.038,r*.13,a,0,2*PI);g.fill();g.restore()
+// Trace only the inlays, excluding the atlas's baked reflections and rim.
+// Coordinates are relative to the first column. Cache once per material.
+const jewelMasks=[
+ 'M60 147L107 106Q166 88 228 106L274 147L167 255Z',
+ 'M167 570Q158 570 151 566L130 566Q120 566 120 542C98 526 63 524 69 496Q63 477 78 461Q82 438 106 433Q120 411 144 415Q166 401 190 415Q215 411 230 434Q252 439 256 462Q271 478 264 495C271 525 235 526 214 542Q214 566 204 566L182 566Q174 570 167 570Z',
+ 'M181 726C109 712 57 777 86 848C119 922 221 913 254 838C181 895 91 778 181 726Z M215 735L226 764L252 775L226 786L215 813L205 786L179 775L205 764Z'
+]
+const jewelInlays=[]
+function setInlay(set,i){
+ const key=set*5+i
+ if(jewelInlays[key])return jewelInlays[key]
+ const tile=document.createElement('canvas')
+ tile.width=tile.height=192
+ const g=tile.getContext('2d')
+ g.translate(96,96)
+ const scale=[.52,.55,.6][set]
+ g.scale(scale,scale);g.translate(-167,-[176,489,812][set])
+ const mask=new Path2D(jewelMasks[set])
+ g.strokeStyle='#54083c55';g.lineWidth=5;g.lineJoin='round';g.stroke(mask)
+ g.clip(mask);g.drawImage(art['inventory-sets'],-322*i,0)
+ return jewelInlays[key]=tile
+}
+function drawSetMarble(g,set,i,x,y,r,pose){
+ sphere.draw(i,x,y,r,reduced||!rollingGlass?sphere.identity:pose,g,setInlay(set,i))
 }
 function drawInventoryArt(g,id,x,y,size){
  const [key,sx,sy,w,h]=inventoryRegions[id],scale=size/Math.max(w,h)
  g.drawImage(art[key],sx,sy,w,h,x-w*scale/2,y-h*scale/2,w*scale,h*scale)
+}
+
+// Use the same full-resolution frame and inset in the picker and the HUD.
+// Each aperture covers the old shield mascot, retaining the rank's facets.
+let goldenFace
+function drawProfileFrame(g,x,y,size,profile,badge,goldActor){
+ const face='profile'+([1,2,3].includes(profile)?profile:0)
+ g.save()
+ g.translate(x,y);g.scale(size/512,size/512)
+ const rank=badge?.i
+ const radius=badge?[175,170,161,163,155,152][rank]:211
+ if(badge){
+  drawInventoryArt(g,badge.id,0,0,512)
+  g.translate(0,[-11,-14,-5,-2,-1,0][rank])
+  const metal=g.createLinearGradient(-125,-162,112,155)
+  const colors=[
+   ['#692404','#ffd693','#b94e19'],['#24214c','#ffffff','#aab7d7'],
+   ['#902704','#fff69b','#ffb800'],['#09384f','#edffff','#90dacb'],
+   ['#0a2086','#eeffff','#33caff'],['#861242','#fffa92','#ffb001']
+  ][rank]
+  for(const [i,k] of [0,1,2,1,0,2,1,2].entries())metal.addColorStop(i/7,colors[k])
+  g.beginPath();g.arc(0,0,radius+9,0,2*Math.PI)
+  g.lineWidth=24;g.strokeStyle=colors[0];g.stroke()
+  g.lineWidth=18;g.strokeStyle=metal;g.stroke()
+ }
+ g.beginPath();g.arc(0,0,radius,0,2*Math.PI);g.clip()
+ if(goldActor){
+  if(!goldenFace){
+   goldenFace=document.createElement('canvas')
+   goldenFace.width=goldenFace.height=320
+   goldenFace.getContext('2d').drawImage(goldActor.draw(.18,-4),0,0,320,320)
+  }
+  g.fillStyle='#44e0ff';g.fillRect(-radius,-radius,radius*2,radius*2)
+  g.drawImage(goldenFace,-radius*1.4,-radius*1.5,radius*2.8,radius*2.8)
+ }else drawInventoryArt(g,face,0,0,radius*2.5)
+ g.restore()
 }
 
 function createPondVault(wallet,daily,shop,pass,special){
@@ -221,17 +272,27 @@ function createPondVault(wallet,daily,shop,pass,special){
    energy.draw(g,item.i,x,y,y*.91,t,.1)
    return
   }
-  if(item.type==='suite'){
+  if(item.id==='jewel'){
+   pass.drawPearl(g,x,y,y*.89,t*2)
+   return
+  }
+  if(item.type==='suite'||item.id==='set'){
    const r=y*(large?.42:.35)
    for(const [i,dx,dy] of [[0,-.94,-.84],[3,.94,-.84],[2,-1.76,.73],[1,1.76,.73],[4,0,.82]]){
     const a=t*2+i*1.3
-    drawSetMarble(g,item.i,i,x+dx*r,y+(dy+(reduced?0:.12*sin(a)))*r,r,a)
+    const px=x+dx*r,py=y+(dy+(reduced?0:.12*sin(a)))*r
+    if(item.id==='set')pass.drawPearl(g,px,py,r,a)
+    else drawSetMarble(g,item.i,i,px,py,r,sphere.free(-.38,a))
    }
    return
   }
   const wide=['hat','wings','crown','garden','friend','stars'].includes(item.id)
   const size=large?(wide?el.width*.91:el.height*.94):el.width*.92
-  drawInventoryArt(g,item.id,x,y,size)
+  if(item.type==='badge'){
+   drawProfileFrame(g,x,y,size,wallet.balances.profile,item,special.equipped?special.actor:null)
+  }else if(large&&item.type==='profile'&&wornBadge(wallet.balances)){
+   drawProfileFrame(g,x,y,size,item.i,wornBadge(wallet.balances))
+  }else drawInventoryArt(g,item.id,x,y,size)
   if(reduced)return
   // A narrow specular pass is clipped to the icon, including jewel facets.
   const u=(t%3.8)/1.13
@@ -264,7 +325,7 @@ function createPondVault(wallet,daily,shop,pass,special){
      if(!item)continue
      const at=t+Number(el.dataset.phase)
      // Idle icons are cached between highlights. Powers keep their own loops.
-     if(!force&&!['shot','suite'].includes(item.type)&&at%3.8>1.24)continue
+     if(!force&&!['shot','suite'].includes(item.type)&&!['set','jewel'].includes(item.id)&&at%3.8>1.24)continue
      draw(el,item,at,false)
     }
    }
