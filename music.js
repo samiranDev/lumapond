@@ -88,6 +88,51 @@ const pondMusic=(()=>{
   get status(){return {loaded:!!tracks,active:sources.length,offset,vol:main?.gain.value,high:accent?.gain.value,cutoff:tone?.frequency.value,seconds:tracks?.map(t=>t.duration)}}}
 })()
 
+// A shot, its impact and the next shot share one voice. Fade only a
+// still-audible tail and start its replacement at the end of the fade.
+const marbleVoice=(()=>{
+ let current=null
+ function stop(){
+  const old=current
+  current=null
+  if(old?.media){old.media.pause();playing.delete(old.media)}
+  else if(old)old.node.stop()
+ }
+ function play(buffer,pitch){
+  const now=ac.currentTime,old=current
+  let start=now
+  if(old?.media)stop()
+  else if(old&&old.end>now){
+   if(old.start>=now){
+    // Several simulation events can land inside a single audio quantum.
+    // Supersede a queued cue without extending the original fade.
+    old.node.stop(now)
+    start=old.start
+   }else{
+    start=Math.min(now+.005,old.end)
+    old.gain.setValueAtTime(1,now)
+    old.gain.linearRampToValueAtTime(0,start)
+    old.node.stop(start)
+   }
+  }
+  const node=ac.createBufferSource(),volume=ac.createGain()
+  node.buffer=buffer;node.playbackRate.value=pitch
+  node.connect(volume);volume.connect(ac.destination)
+  current={node,gain:volume.gain,start,end:start+buffer.duration/node.playbackRate.value}
+  notes.add(node)
+  node.onended=()=>{
+   if(current?.node===node)current=null
+   notes.delete(node);node.disconnect();volume.disconnect()
+  }
+  node.start(start)
+ }
+ function fallback(media){
+  stop();current={media}
+ }
+ function ended(media){if(current?.media===media)current=null}
+ return {play,stop,fallback,ended}
+})()
+
 // A single launch has two soft mallet contacts. Render both into one buffer
 // so their spacing stays precise, even on a slow frame or when effects stop.
 function pondTong(rate){
@@ -122,9 +167,5 @@ function playTong(){
   tongBuffer=ac.createBuffer(1,samples.length,ac.sampleRate)
   tongBuffer.copyToChannel(samples,0)
  }
- const node=ac.createBufferSource()
- node.buffer=tongBuffer;node.playbackRate.value=rate
- node.connect(ac.destination)
- notes.add(node);node.onended=()=>notes.delete(node)
- node.start()
+ marbleVoice.play(tongBuffer,rate)
 }

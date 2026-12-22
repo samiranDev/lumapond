@@ -104,11 +104,7 @@ const marbleBlast=(()=>{
    name==='pop'?variations[cursor++%variations.length]:1
   const buffer=bank.get(name)
   if(!ac||!buffer){audio('crush',pitch);return}
-  const node=ac.createBufferSource()
-  node.buffer=buffer;node.playbackRate.value=pitch
-  node.connect(ac.destination)
-  notes.add(node);node.onended=()=>notes.delete(node)
-  node.start()
+  marbleVoice.play(buffer,pitch)
  }
  return {prepare,play,render,rate}
 })()

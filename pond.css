@@ -310,7 +310,7 @@ body.still .gleam{display:none}
 
 #mapScroll{scroll-padding-top:21cqw;scroll-padding-bottom:30cqw}
 #mapScroll:focus{outline:none}
-#mapBed,#swimmers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#mapBed,#pondHighlights{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .mapWake{position:absolute;pointer-events:none;translate:-50% -50%}
 .mapWake{width:14cqw;height:5cqw;border-radius:50%;border:.46cqw solid #e1ffffc9;animation:mapWake 3.6s ease-out infinite}
 @keyframes mapWake{from{scale:.35;opacity:0}20%{opacity:.95}to{scale:1.65;opacity:0}}

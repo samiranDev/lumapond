@@ -618,8 +618,8 @@ const pondMap=(()=>{
   }
   painted=true
  }
- // The bed stays screen-sized, while fish and banks share map coordinates.
- const waterView={g:$('swimmers').getContext('2d'),light:createPondLight(),h:0,
+ // The light layer stays screen-sized while the level markers scroll.
+ const waterView={g:$('pondHighlights').getContext('2d'),light:createPondLight(),h:0,
   scrollY:0,time:0,frame:-1,dirty:true}
 ﻿ // The horizon, waterfall and its moving highlights use the same uniform crop.
  function drawGarden(g,v,area){
@@ -747,7 +747,7 @@ const pondMap=(()=>{
   }
   v.dirty=true
  }
- function swim(dt,force){
+ function paintWaterLight(dt,force){
   const v=waterView,g=v.g
   if(!reduced)v.time+=dt
   const frame=reduced?0:floor(v.time*30)
@@ -756,188 +756,7 @@ const pondMap=(()=>{
   const t=frame/30
   g.clearRect(0,0,v.w,v.h)
   if(!onMap)return gardenLife(g,t,v)
-  g.save();g.translate((v.w-390*v.scale)/2,0)
-  g.scale(v.scale,v.scale);g.translate(0,height-v.scrollY)
-  swimKoi(g,t,v.scrollY-height,v.h/v.scale)
-  g.restore()
   if(!reduced&&sunlitRipples)v.light.paint(t,g,1)
- }
- // Closed splines are sampled by distance once. The motion clock controls
- // speed, so neither a tight bend nor a long stretch can snap a fish around.
- function circuit(knots){
-  const samples=[],n=knots.length
-  let length=0,last
-  for(let i=0;i<n;i++){
-   const a=knots[(i+n-1)%n],b=knots[i],c=knots[(i+1)%n],d=knots[(i+2)%n]
-   for(let j=0;j<=56;j++){
-    const t=j/56
-    const axis=k=>b[k]+.5*t*((c[k]-a[k])+t*(2*a[k]-5*b[k]+4*c[k]-d[k]+t*(3*(b[k]-c[k])+d[k]-a[k])))
-    const p={x:axis(0),y:-axis(1)}
-    if(last){
-     const span=hypot(p.x-last.x,p.y-last.y)
-     while(samples.length<length+span){
-      const q=(samples.length-length)/span
-      samples.push({x:mix(last.x,p.x,q),y:mix(last.y,p.y,q)})
-     }
-     length+=span
-    }
-    last=p
-   }
-  }
-  return d=>{
-   const f=((d%length+length)%length)*samples.length/length
-   const i=floor(f),a=samples[i],b=samples[(i+1)%samples.length]
-   return {x:mix(a.x,b.x,f-i),y:mix(a.y,b.y,f-i)}
-  }
- }
- const swims=[
-  [[195,184],[217,235],[276,291],[341,254],[354,182],[323,129],[241,92],[185,111]],
-  [[212,419],[195,363],[136,307],[50,331],[36,395],[61,481],[154,480]],
-  [[230,568],[333,530],[355,616],[286,719],[203,698],[172,644]],
-  [[132,892],[39,875],[42,779],[115,713],[211,800],[222,877]],
-  [[191,995],[270,933],[353,991],[323,1094],[215,1102],[176,1052]],
-  [[199,1238],[168,1154],[67,1126],[31,1231],[82,1309],[173,1300]],
-  [[175,1440],[240,1374],[343,1425],[310,1542],[204,1543],[135,1493]]
- ].map(circuit)
- // Koi accelerate in short bursts along each swim path.
- function swimKoi(g,t,top,h){
-  for(let j=0;j<swims.length;j++){
-   const at=swims[j],seed=j*2.47
-   const effort=.5+.5*sin(t*1.57+seed)
-   const distance=t*(j%2?24:30)+6*(cos(seed)-cos(t*1.57+seed))+1.5*sin(3.2*t+seed)
-   const phase=t*6.3+.42*sin(1.57*t+seed)+seed
-   const p=at(distance),front=at(distance+6),back=at(distance-6)
-   const yaw=atan2(front.y-back.y,front.x-back.x)
-   const {x,y}=p
-   if(y<top-60||y>top+h+60)continue
-   const prev=at(distance-27)
-   const curve=clamp((prev.y-p.y)*cos(yaw)-(prev.x-p.x)*sin(yaw),-10,10)
-   // Sink into the green water near floating markers and edge foliage.
-   // Islands and pearls are a separate layer physically above the fish.
-   let clearance=min(x,390-x,y-top,h-y+top)
-   for(const node of route){
-    const dy=node.y-height-y
-    if(abs(dy)<88)clearance=min(clearance,hypot(node.x-x,dy)-17)
-   }
-   const shallow=clamp((clearance-8)/43)
-   const surface=shallow*shallow*(3-2*shallow)
-   const size=(j%2?.87:1.13)*(.89+.11*surface+.04*sin(.81*t+seed))
-   g.save();g.translate(x,y);g.rotate(yaw);g.scale(size,size)
-   drawSwimmer(g,phase,effort,curve*size,j%3,surface)
-   g.restore()
-  }
- }
- // Top-down koi rig. A lateral wave travels from shoulder to tail.
- // Bending follows the wake of the previous turn, including the markings.
- function drawSwimmer(g,phase,effort,curve,type,surface){
-  const beat=.44+.56*effort
-  const spine=x=>{
-   const k=clamp((10-x)/31)
-   return k*k*(curve*.61+sin(phase-k*3.8)*5.2*beat)
-  }
-  const sway=.055*beat*sin(phase)
-  g.rotate(sway)
-  const warm=type===1,vermilion=warm?'#ffac17':'#fb5417'
-  const tail=spine(-21),flex=atan2(spine(-16)-tail,5)
-  const fan=flex*.64-.49*beat*sin(phase-4.9)
-  const body=new Path2D()
-  body.moveTo(18,0)
-  body.bezierCurveTo(17,-5,12,-7.3,5,-7.6)
-  body.bezierCurveTo(-6,-7.6+spine(-6),-11,-3.4+spine(-11),-21,tail-1.5)
-  body.lineTo(-21,tail+1.5)
-  body.bezierCurveTo(-11,3.4+spine(-11),-6,7.6+spine(-6),5,7.6)
-  body.bezierCurveTo(12,7.3,17,5,18,0)
-  body.closePath()
-  const tint=(a,b,c,d,colors)=>{
-   const color=g.createLinearGradient(a,b,c,d)
-   colors.forEach((v,i)=>color.addColorStop(i/(colors.length-1),v))
-   return color
-  }
-  const spot=(x,y,w,h,col,a=0)=>{
-   g.fillStyle=col;g.beginPath();g.ellipse(x,y,w,h,a,0,tau);g.fill()
-  }
-  const stroke=(p,color,width)=>{
-   g.strokeStyle=color;g.lineWidth=width;g.stroke(p)
-  }
-  g.globalAlpha=(.86+.07*sin(phase*.24))*(.19+.81*surface)
-  g.save();g.translate(-20,tail);g.rotate(fan)
-  for(const sign of [-1,1]){
-   g.save();g.scale(1,sign)
-   const length=16+sign*2*sin(phase-4)
-   const lobe=new Path2D()
-   lobe.moveTo(2,-1.9)
-   lobe.bezierCurveTo(-3,1,-6,8,-length,9.4)
-   lobe.quadraticCurveTo(-length+2,3,-9,1.1)
-   lobe.quadraticCurveTo(-5,-1,2,-1.9)
-   g.fillStyle=tint(0,0,-length,7,[vermilion,warm?'#ffdf65':'#ffb480','#fffce9','#fcffffb8'])
-   g.fill(lobe)
-   stroke(lobe,'#fff6ddc2',.55)
-   for(let k=0;k<3;k++){
-    const ray=new Path2D()
-    ray.moveTo(-2,.4);ray.quadraticCurveTo(-6,1+k,-length+4+k,4.6+k*1.25)
-    stroke(ray,'#fff7cea0',.6)
-   }
-   g.restore()
-  }
-  g.restore()
-  for(const side of [-1,1]){
-   // Paired pectoral fins fan out on a glide and tuck on a strong kick.
-   g.save();g.translate(8,side*5);g.scale(1,side)
-   g.rotate(.26*sin(phase*.78+side*.45)-.2*(1-effort))
-   const fin=new Path2D('M0 0Q-2 9 -10 10Q-14 6 -7 0Z')
-   g.fillStyle=tint(0,0,-7,10,[vermilion,'#ffc096','#ffffe9be'])
-   g.fill(fin)
-   stroke(fin,'#ffffe2b5',.5)
-   for(let i=0;i<3;i++){
-    const ray=new Path2D();ray.moveTo(-2,1);ray.lineTo(-10+i*2,7+i*.2)
-    stroke(ray,'#fffbd4aa',.6)
-   }
-   spot(-16,side*spine(-8)-.6,4,1.8,'#ffdfacb5',-.5)
-   g.restore()
-  }
-  g.fillStyle=tint(0,-8,0,8,warm?['#ba5521','#ffad21','#ffe47d','#ffa210','#d66b11']:
-   ['#de7943','#fff0c9','#fffff7','#ffeecc','#ca904a'])
-  g.fill(body)
-  g.save();g.clip(body)
-  // Each patch stays on its own section of the spine.
-  spot(10.6,.05,5.2,4.75,warm?'#ff7d09':'#ff561c')
-  spot(6.4,1,2.2,2.4,vermilion)
-  spot(1,-3,4.7,5,vermilion,-.37)
-  spot(-2.5,spine(-2.5)+.9,3.8,4.8,type===2?'#263740':vermilion)
-  spot(-8,spine(-8)+2.8,4.4,3.1,warm?'#ff8b0a':'#ef4218')
-  spot(-13,spine(-13)-2.3,3.4,4.9,vermilion)
-  spot(-18,spine(-18),2.1,2.8,type===2?'#253039':vermilion)
-  for(let i=-4;i<3;i++)for(let j=-1;j<=1;j++){
-   const x=i*2.45+j%2,y=spine(x)+j*2.6
-   const arc=new Path2D();arc.arc(x,y,1.45,2.5,3.8)
-   stroke(arc,'#fff4b760',.5)
-  }
-  const ridge=new Path2D()
-  ridge.moveTo(4,-.5);ridge.quadraticCurveTo(-3,-3.3,-13,spine(-13))
-  ridge.quadraticCurveTo(-3,.6,4,-.5)
-  g.fillStyle='#fffddaac';g.fill(ridge)
-  spot(10.5,-2,4,1.2,'#fffbd99c',.17)
-  g.restore()
-  for(const side of [-1,1]){
-   spot(13,side*4.1,1.78,1.55,'#ffdb8c')
-   spot(13.4,side*4.15,1.17,1.16,'#301d16')
-   spot(13.7,side*4.15-.45,.51,.51,'white')
-   const gill=new Path2D();gill.moveTo(10,side*2);gill.quadraticCurveTo(7,side*4.3,8,side*6)
-   stroke(gill,'#b22b1555',.68)
-   const whisker=new Path2D();whisker.moveTo(16.7,side*2.5)
-   whisker.quadraticCurveTo(20,side*4,18,side*6)
-   stroke(whisker,'#ffdda999',.68)
-  }
-  // Feathered ripples recede behind the nose as the fish surfaces.
-  const lift=surface*max(0,sin(phase*.22))**2
-  if(lift>0){
-   g.globalAlpha=lift*.45
-   for(const side of [-1,1]){
-    const wake=new Path2D();wake.moveTo(19,side*4)
-    wake.bezierCurveTo(15,side*10,6,side*14,-5,side*16)
-    stroke(wake,'#cefffb',.84)
-   }
-  }
  }
  // A five-ball shower. A long arc and a quick low pass alternate
  // with two short holds. Only the small, reusable frog poses are cached.
@@ -945,7 +764,7 @@ const pondMap=(()=>{
  let time=0,tick=-1,wasGold=false
  function animate(dt,force=false){
   updateSpring(dt,force)
-  swim(dt,force)
+  paintWaterLight(dt,force)
   if(onMap)return
   if(!reduced)time=(time+dt)%20
   const frame=reduced?0:floor(time*30)

@@ -454,7 +454,13 @@ function createPondModel(D,royal=false){
   gripLayer.putImageData(gripPixels,0,0)
   return {img:tile,hands:gripLayer.canvas}
  }
- return {draw,shooter,feverFace,wheelPose}
+ const primitives={model,point,world,ball,arm}
+ function companion(drawPose,kind,t){
+  depth.fill(-1000);rgba.fill(0)
+  drawPose(primitives,kind,t);shade()
+  return tile
+ }
+ return {draw,shooter,feverFace,wheelPose,companion}
 }
 const luma3d=createPondModel(2),shooter3d=createPondModel(1)
 

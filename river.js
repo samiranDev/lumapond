@@ -1,5 +1,5 @@
 // The final match drives one clock for the two running lights, their
-// return to the shooter and the lotus. Nothing in this file awards points.
+// return to the shooter and their merging glow. Nothing in this file awards points.
 const finishDuration=2.48
 const pondFinish=(()=>{
  const start=.12,runTime=1.32,flight=.43,meet=start+runTime+flight
@@ -10,7 +10,7 @@ const pondFinish=(()=>{
   ['#0078db','#02e5ff','#b1ffff','#ffffff'],
   ['#ff6d02','#ffae06','#fff495','#fffdea']
  ]
- let from=0,branches=[],petals=[],halos=[],chord,playingNode=null
+ let from=0,branches=[],halos=[],chord,playingNode=null
  function stamp(draw){
   const el=document.createElement('canvas')
   el.width=el.height=256
@@ -20,27 +20,10 @@ const pondFinish=(()=>{
   return el
  }
  function prepare(){
-  halos=['#00cfff','#ffad0c','#ff559e'].map(color=>stamp(g=>{
+  halos=['#00cfff','#ffad0c'].map(color=>stamp(g=>{
    const grad=g.createRadialGradient(0,0,0,0,0,100)
    ;['#ffffe9',color+'e0',color+'66',color+'18',color+'00'].forEach((s,i)=>grad.addColorStop(i/4,s))
    g.fillStyle=grad;g.fillRect(-101,-101,202,202)
-  }))
-  // Symmetric lens, a shaded fold on the far side and thin sunlit edges.
-  petals=[['#ffdcec','#ff70ad','#e52367','#982156'],['#fffce8','#ffb687','#ff5292','#c63767'],
-          ['#fffbc2','#ffdf4f','#ff972f','#da4560']].map(colors=>stamp(g=>{
-   function fill(d,paint,line,w=1){
-    const p=new Path2D(d);g.fillStyle=paint;g.fill(p)
-    if(line){g.strokeStyle=line;g.lineWidth=w;g.stroke(p)}
-   }
-   const grad=g.createLinearGradient(0,-93,0,85)
-   colors.forEach((col,i)=>grad.addColorStop(i/3,col))
-   g.lineJoin='round'
-   fill('M0 95 C-96 27 -48 -53 0 -96 C48 -53 96 27 0 95',grad,'#fff0c4',3)
-   fill('M0 -92 Q-26 1 0 91 C-72 43 -48 -42 0 -92','#79144e40')
-   fill('M0 -91 Q60 -5 2 85 Q98 4 0 -91','#ffedbd96')
-   fill('M-4 -83 Q-35 -8 -6 67 Q-24 -1 -4 -83','#fffced89')
-   fill('M4 -84 Q33 -45 32 -15 Q24 -47 4 -84','#ffffffd6')
-   fill('M-3 -80 Q-41 -38 -37 -7 Q-29 -45 -3 -80','#fffbe3bc')
   }))
   chord=music()
  }
@@ -151,39 +134,11 @@ const pondFinish=(()=>{
    c.restore()
   }
  }
- function blossom(t){
+ function mergeGlow(t){
   const age=t-meet
-  if(age<-.11)return
-  c.save();c.translate(anchor.x,anchor.y)
-  const base=fade(age,-.11,.22)
-  glow(0,0,155,1,base*.53)
-  for(let row=0;row<3;row++){
-   const n=[12,10,8][row],v=clamp((age+.10-row*.067)/.43)
-   if(!v)continue
-   const a=smooth(v),spread=1-(1-v)**3+.085*sin(PI*v)**2
-   c.save();c.globalAlpha=a
-   c.rotate(.28*(1-a)*(row%2?-1:1)+row*.32)
-   for(let j=0;j<n;j++){
-    c.rotate(tau/n)
-    const len=(95-row*16)*spread,w=(55-row*5)*a
-    c.drawImage(petals[row],-w/2,-len-27,w,len+9)
-   }
-   c.restore()
-  }
-  for(let i=0;i<34;i++){
-   const a=i*2.4,d=clamp((age-i%4*.029)/.72),r=49+(78+(i*17)%58)*(1-(1-d)**2)
-   if(!d)continue
-   const x=r*cos(a),y=r*sin(a)-24*d+48*d*d
-   const size=sin(PI*d)
-   if(i%3===0)glint(x,y,size*8)
-   else{
-    c.save();c.translate(x,y);c.rotate(a+1.7*d)
-    const w=size*(4+5*abs(cos(d*7+i)))
-    c.drawImage(petals[i%2+1],-w/2,-9*size,w,18*size)
-    c.restore()
-   }
-  }
-  c.restore()
+  if(age<0)return
+  const k=fade(age,0,.1)*(1-fade(age,.1,finishDuration-meet))
+  glow(anchor.x,anchor.y,62+44*fade(age,0,.42),1,k*.61)
  }
  function draw(){
   const t=finishDuration-wait
@@ -192,7 +147,7 @@ const pondFinish=(()=>{
   c.fillStyle='rgba(0,21,45,'+(.34*fade(t,.15,.58))+')'
   c.fillRect(0,0,W,H)
   for(const b of branches){wake(b,t);pearl(b,t)}
-  blossom(t)
+  mergeGlow(t)
   c.restore()
  }
  // The music and the visuals share the same travel curve. Render once,

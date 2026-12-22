@@ -85,7 +85,7 @@ function createAdventurePass(wallet,daily,coin,gem){
  const notice=$('passNotice'),track=$('passTrack')
  const read=()=>wallet.balances.lotusPass
  const wearing=key=>read()?.active.includes(key)||false
- let earned=0,view=null,lastButton,timer,midnight,hourly
+ let earned=0,view=null,lastButton,timer,midnight,tick
  const atlas={
   chest:[133,556,430,338],bird:[679,539,444,351],
   crown:[110,902,466,342],jewel:[697,892,372,360],wings:[0,0,1254,536]
@@ -121,6 +121,63 @@ function createAdventurePass(wallet,daily,coin,gem){
   if(!reduced)glint(x-4,y-5,1.8+sin(4*t+i))
   return true
  }
+ // Use the Shop's four-second power loops. Only visible rewards share this
+ // clock. The gameplay clock stays paused while the Pass is open.
+ const visibleMarbles=new Set()
+ let animation=0,lastFrame=-1
+ function paintMarble(canvas,t){
+  const kind=canvas.dataset.marble,power=model.powers.indexOf(kind)
+  const g=canvas.getContext('2d')
+  g.clearRect(-40,-40,80,80)
+  if(power>=0){
+   energy.draw(g,power,0,0,32,t*1.5,.2)
+   return
+  }
+  const saved=c
+  try{
+   c=g
+   function pearl(x,y,w,offset){
+    sprite('jewel',x,y,w)
+    if(reduced)return
+    const a=t*PI/2+offset
+    glint(x+.36*w*cos(a),y+.36*w*sin(a),w*(.068+.045*sin(2*a)))
+   }
+   if(kind==='jewel')pearl(0,0,70,0)
+   else{
+    pearl(-16,11,44,0);pearl(16,11,44,2);pearl(0,-12,45,4)
+   }
+  }finally{c=saved}
+ }
+ function animateMarbles(now){
+  animation=0
+  if(!dialog.open||document.hidden)return
+  const frame=reduced?0:Math.floor(now*.03)
+  let active=false
+  for(const canvas of visibleMarbles){
+   if(view&&!panel.contains(canvas))continue
+   active=true
+   if(frame!==lastFrame)paintMarble(canvas,frame/30)
+  }
+  lastFrame=frame
+  if(active&&!reduced)animation=requestAnimationFrame(animateMarbles)
+ }
+ function syncMarbles(){
+  cancelAnimationFrame(animation)
+  lastFrame=-1
+  animateMarbles(performance.now())
+ }
+ const marbleObserver=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+   if(isIntersecting&&target.isConnected)visibleMarbles.add(target)
+   else visibleMarbles.delete(target)
+  }
+  syncMarbles()
+ })
+ function retireMarble(el){
+  if(!el?.dataset.marble)return
+  marbleObserver.unobserve(el)
+  visibleMarbles.delete(el)
+ }
  function icon(r){
   const canvas=document.createElement('canvas')
   const wide=r.kind==='wings'
@@ -131,18 +188,20 @@ function createAdventurePass(wallet,daily,coin,gem){
   try{
    c=canvas.getContext('2d');c.setTransform(wide?6.3:2,0,0,wide?6.3:2,canvas.width/2,canvas.height/2)
    c.lineCap=c.lineJoin='round'
-   if(atlas[r.kind])sprite(r.kind,0,0,r.kind==='jewel'?70:79)
+   if(model.powers.includes(r.kind)||r.kind==='jewel'||r.kind==='set'){
+    canvas.dataset.marble=r.kind
+    paintMarble(canvas,reduced?0:performance.now()/1000)
+    marbleObserver.observe(canvas)
+   }else if(atlas[r.kind])sprite(r.kind,0,0,79)
    else if(r.kind==='coins'||r.kind==='gems'){
     const draw=r.kind==='coins'?coin:gem
     if(r.amount>=(r.kind==='coins'?100:2)){
      draw(-17,8);draw(17,8);draw(0,-10)
     }else{c.scale(1.86,1.86);draw(0,0)}
    }else if(r.kind==='garden')lotus(0,6,1.36)
-   else if(r.kind==='set'){
-    sprite('jewel',-16,11,44);sprite('jewel',16,11,44);sprite('jewel',0,-12,45)
-   }else if(r.kind==='stars'||r.kind==='trail'){
+   else if(r.kind==='stars'||r.kind==='trail'){
     for(let i=0;i<3;i++)label('star',-20+i*20,r.kind==='trail'?19-i*17:i===1?-9:10,i===1?43:31,'#ffdf19','#b6420b',3,'Material')
-   }else energy.draw(c,model.powers.indexOf(r.kind),0,0,32,0)
+   }
   }finally{c=saved}
   return canvas
  }
@@ -163,10 +222,67 @@ function createAdventurePass(wallet,daily,coin,gem){
   clearTimeout(timer);notice.textContent=text
   timer=setTimeout(()=>notice.textContent='',2300)
  }
+ function syncClock(){
+  const now=new Date(Date.now())
+  const seconds=now.getHours()*3600+now.getMinutes()*60+now.getSeconds()+now.getMilliseconds()/1000
+  const hands=$('passClock').children
+  for(const [i,period] of [43200,3600,60].entries()){
+   hands[i].style.setProperty('--period',period+'s')
+   hands[i].style.setProperty('--offset',-(seconds%period)+'s')
+   for(const a of hands[i].getAnimations())a.currentTime=0
+  }
+ }
  function countdown(){
+  clearTimeout(tick)
   const p=read(),end=new Date((p.start+model.duration)*86400000)
-  const hours=Math.max(0,Math.floor((new Date(end.getUTCFullYear(),end.getUTCMonth(),end.getUTCDate())-Date.now())/3600000))
-  $('passTime').textContent=!model.open(p)?'Ended':hours?Math.floor(hours/24)+'d '+hours%24+'h':'< 1h'
+  const now=Date.now(),left=Math.max(0,Math.ceil((new Date(end.getUTCFullYear(),end.getUTCMonth(),end.getUTCDate())-now)/1000))
+  const hours=Math.floor(left/3600),pad=n=>String(n).padStart(2,'0')
+  $('passTime').classList.toggle('expired',!left)
+  $('passRemaining').textContent=!left?'Ended':reduced?(hours?Math.floor(hours/24)+'d '+hours%24+'h':'< 1h'):
+   Math.floor(hours/24)+'d '+pad(hours%24)+':'+pad(Math.floor(left/60)%60)+':'+pad(left%60)
+  if(left&&!document.hidden&&dialog.open){
+   const period=reduced?60000:1000
+   tick=setTimeout(countdown,period-now%period+10)
+  }
+ }
+ // Limit the animation to the visible rows, even for a full-season claim.
+ function revealRows(ids){
+  if(reduced)return
+  const bounds=track.getBoundingClientRect()
+  let delay=0
+  for(const button of track.querySelectorAll('[data-reward]')){
+   if(ids&&!ids.has(button.dataset.reward))continue
+   const r=button.getBoundingClientRect()
+   if(r.top>=bounds.bottom)break
+   if(r.bottom<=bounds.top)continue
+   const el=ids?button.querySelector('i'):button
+   el.animate(ids?[{scale:'0'},{scale:'1.35',offset:.64},{scale:'1'}]:
+     [{translate:'0 10%',opacity:.3},{translate:'0 0',opacity:1}],
+     {duration:320,delay,fill:'backwards',easing:'ease-out'})
+   delay+=38
+  }
+ }
+ function celebrate(rewards){
+  if(reduced)return
+  const hero=$('passHero')
+  const dial=hero.querySelector('.vaultDial')
+  dial.animate([{rotate:'0deg'},{rotate:'-12deg',offset:.15},{rotate:'189deg',offset:.8},{rotate:'180deg'}],
+   {duration:750,easing:'ease-in-out'})
+  for(let i=0;i<6;i++){
+   const spark=i>=rewards.length
+   const jewel=spark?document.createElement('span'):icon(rewards[i])
+   jewel.className=spark?'vaultPrize vaultSpark':'vaultPrize'
+   hero.append(jewel)
+   const side=i%2?1:-1,x=i===0&&rewards.length===1?0:(1.2+Math.floor(i/2)*.85)*side,y=-1.63+i%3*.46
+   const frames=[]
+   for(let j=0;j<=20;j++){
+    const u=j/20
+    frames.push({transform:'translate('+x*u*100+'%,'+(y*4*u*(1-u)+u*u)*100+'%) rotate('+side*u*28+'deg) scale('+Math.min(1,.2+u*4)+')',
+     opacity:Math.min(1,5*(1-u))})
+   }
+   const flight=jewel.animate(frames,{duration:810,delay:140+i*48,fill:'backwards'})
+   flight.onfinish=flight.oncancel=()=>{retireMarble(jewel);jewel.remove()}
+  }
  }
  function refresh(){
   badge()
@@ -226,6 +342,7 @@ function createAdventurePass(wallet,daily,coin,gem){
   action.disabled=!p.gold&&!model.open(p)
   if(!reuse)track.replaceChildren(rows)
   track.scrollTop=scroll
+  syncMarbles()
  }
  function claim(item){
   const granted=[]
@@ -238,6 +355,8 @@ function createAdventurePass(wallet,daily,coin,gem){
   if(view)returnToTrack()
   else refresh()
   if(!granted.length)return
+  revealRows(new Set(granted.map(r=>r.id)))
+  celebrate(granted)
   bell(2)
   if(granted.length===1){
    const r=granted[0]
@@ -257,9 +376,25 @@ function createAdventurePass(wallet,daily,coin,gem){
   if(button?.isConnected&&!button.disabled)button.focus({preventScroll:true})
   else $('passMeter').focus()
  }
+ function backFromPanel(){
+  if(view!=='points')return returnToTrack()
+  view='missions';refresh()
+  $('passRules').focus({preventScroll:true})
+ }
  function showPanel(p){
   const heading=$('passHeading'),closed=!model.open(p)
   body.replaceChildren();body.className=''
+  back.textContent=view==='points'?'Back to missions':'Back to rewards'
+  const crest=$('passCrest')
+  function title(text,kind){
+   heading.setAttribute('aria-label',text)
+   const ribbon=ribbonTitle(text)
+   ribbon.setAttribute('aria-hidden','true')
+   heading.replaceChildren(ribbon)
+   retireMarble(crest.firstElementChild)
+   crest.replaceChildren(icon({kind}))
+   syncMarbles()
+  }
   accept.hidden=true;accept.onclick=null
   function paragraph(text){
    const line=document.createElement('p');line.textContent=text;body.append(line)
@@ -267,27 +402,55 @@ function createAdventurePass(wallet,daily,coin,gem){
   function button(label,click){
    accept.textContent=label;accept.onclick=click;accept.hidden=false
   }
-  if(view==='missions'){
-   heading.textContent='Missions';body.className='passMissions'
-   paragraph(p.points+' / 750 points'+(wallet.persistent?'':' · Session only'))
-   paragraph('Earn a tier every 15 points. Win +10, three stars +5, first rescue on levels 10 and 20 +50 each.')
+  if(view==='missions'||view==='points'){
+   const rules=view==='points'
+   title(rules?'Points':'Missions','wings')
+   body.className='passMissions'
    const row=(name,value)=>{
     const line=document.createElement('div'),v=document.createElement('b')
     v.textContent=value;line.append(name,v);body.append(line)
    }
+   if(rules){
+    paragraph(model.price+' points per tier')
+    row('Win a level','+10')
+    row('Three-star bonus','+5')
+    row('First win of the day','+20')
+    row('First rescue (10 & 20)','+50 each')
+    row('Weekly mission','+100')
+    paragraph('Weekly goals stay open all season.')
+    return
+   }
+   paragraph(p.points+' / '+model.price*model.limit+' points')
+   const total=body.firstElementChild
+   if(!wallet.persistent){
+    const note=document.createElement('small')
+    note.textContent='Session only';total.append(note)
+   }
+   const info=document.createElement('button')
+   info.id='passRules';info.textContent='i'
+   info.setAttribute('aria-label','How to earn Pass points')
+   info.title='How to earn points'
+   info.onclick=()=>{view='points';refresh();heading.focus({preventScroll:true})}
+   total.append(info)
    row('First win today · +20',p.day>=model.today()?'Done':closed?'Ended':'0 / 1')
    model.weekly.forEach(([name,target],i)=>{
     const count=p.weekly[i],later=model.age(p)<i*7
     row(name,count>=target?'Done':closed?'Ended':later?'Day '+(i*7+1):count+' / '+target)
    })
-   paragraph('Weekly missions give 100 points each. They stay open until the season ends.')
    return
   }
   if(view==='gold'){
-   heading.textContent=p.gold?'Gold active':'Gold Pass'
-   body.append(icon({kind:'wings'}))
-   paragraph('Unlock all 50 Gold rewards as you play, including tiers you’ve already earned.')
-   paragraph(p.gold?'Gold is active for this season. Keep your claimed rewards.':'Free preview for this season. No payment or renewal.')
+   title(p.gold?'Gold active':'Gold Pass','wings')
+   if(p.gold){
+    const count=model.pending(p).filter(r=>r.gold).length
+    paragraph('Tier '+model.tier(p)+' of '+model.limit)
+    paragraph(count?count+' Gold reward'+(count===1?' is':'s are')+' ready to claim.':'All earned Gold rewards collected!')
+    paragraph(closed?'The season has ended. Your collected rewards are yours to keep.':'Gold stays active all season. You keep the rewards you collect.')
+    return
+   }
+   paragraph('50 Gold rewards')
+   paragraph('Unlock a Gold reward at every tier, including tiers you’ve already earned.')
+   paragraph(closed?'Season ended.':'Free for this season. No payment or renewal.')
    if(!p.gold&&!closed)button('Activate free preview',()=>{
     const ok=wallet.updateDaily(s=>{
      const current=s.lotusPass
@@ -295,12 +458,12 @@ function createAdventurePass(wallet,daily,coin,gem){
      current.gold=true;return true
     })
     returnToTrack()
-    if(ok){bell(3);toast('Gold Pass activated!')}
+    if(ok){celebrate([{kind:'crown'},{kind:'gems',amount:1}]);bell(3);toast('Gold Pass activated!')}
    })
    return
   }
   const r=view,claimed=p.claimed.includes(r.id)
-  heading.textContent=r.label;body.append(icon(r))
+  title(r.label,r.kind)
   paragraph((r.gold?'Gold':'Free')+(r.n?' · Tier '+r.n:' · Welcome gift'))
   paragraph(r.detail)
   if(claimed){
@@ -342,18 +505,29 @@ function createAdventurePass(wallet,daily,coin,gem){
   notice.textContent='';fit();dialog.showModal();refresh();$('passClose').focus()
   const p=read()
   jump(model.pending(p)[0]?.n??Math.min(model.limit,model.tier(p)+1))
-  hourly=setInterval(countdown,60000)
+  syncClock();revealRows()
  }
  function close(){
-  clearTimeout(timer);clearInterval(hourly);dialog.close();pondMap.animate(0,true)
+  clearTimeout(timer);clearTimeout(tick)
+  cancelAnimationFrame(animation)
+  for(const a of dialog.getAnimations({subtree:true}))if(!a.animationName)a.cancel()
+  for(const el of dialog.querySelectorAll('.vaultPrize')){retireMarble(el);el.remove()}
+  dialog.close();pondMap.animate(0,true)
  }
  $('passTasks').onclick=()=>openPanel('missions',$('passTasks'))
 
  action.onclick=()=>openPanel('gold',action)
  all.onclick=()=>claim()
- $('passMeter').onclick=()=>jump(Math.min(model.limit,model.tier(read())+1))
- back.onclick=returnToTrack;$('passClose').onclick=close
- dialog.oncancel=e=>{e.preventDefault();view?returnToTrack():close()}
+ $('passMeter').onclick=()=>{
+  const n=Math.min(model.limit,model.tier(read())+1)
+  jump(n)
+  if(!reduced)track.children[n].querySelector('.passMedal').animate(
+   [{scale:'1'},{scale:'1.23',filter:'brightness(1.4)',offset:.42},{scale:'1'}],
+   {duration:530,easing:'ease-out'})
+ }
+ back.onclick=backFromPanel;$('passClose').onclick=close
+ $('passDismiss').onclick=returnToTrack
+ dialog.oncancel=e=>{e.preventDefault();view?backFromPanel():close()}
  new ResizeObserver(()=>{if(dialog.open)fit()}).observe($('pondHome'))
  window.addEventListener('resize',()=>{if(dialog.open)fit()})
  function update(){
@@ -365,7 +539,11 @@ function createAdventurePass(wallet,daily,coin,gem){
   midnight=setTimeout(update,Math.max(100,d-Date.now()))
  }
  window.addEventListener('storage',e=>{if(e.key==='luma.pond.preview.spin.v1')update()})
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()})
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){clearTimeout(tick);cancelAnimationFrame(animation);return}
+  update()
+  if(dialog.open)syncClock()
+ })
  update()
  return {open,clear,wearing,wings,decorate,marble,resetRound(){earned=0},get earned(){return earned}}
 }

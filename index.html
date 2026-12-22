@@ -39,7 +39,7 @@
   <div id="inputs"></div>
 <section id="pondHome" aria-label="Luma Pond home and level map">
  <canvas id="mapBed" aria-hidden="true"></canvas>
- <canvas id="swimmers" aria-hidden="true"></canvas>
+ <canvas id="pondHighlights" aria-hidden="true"></canvas>
  <div id="mapStage">
  <div id="mapScroll" tabindex="-1">
   <div id="islands">
@@ -214,13 +214,38 @@
 <dialog id="lotusPass" aria-labelledby="passTitle">
  <div id="passLayout">
   <div id="passLead">
-   <div id="passHero">
+   <div id="passHead">
     <button id="passTasks" aria-label="Pass information and missions">i</button>
     <button class="icon" id="passClose" aria-label="Close pass">&#xf647;</button>
     <h2 id="passTitle">Lotus Pass</h2>
-    <div id="passTime"></div>
+   </div>
+   <div id="passHero" aria-hidden="true">
+    <svg class="vaultDial" viewBox="0 0 400 400">
+     <defs>
+      <radialGradient id="doorEnamel" cx=".46" cy=".36" r=".65">
+       <stop stop-color="#ff4768"/><stop offset=".67" stop-color="#e4002d"/><stop offset=".91" stop-color="#bb001d"/><stop offset="1" stop-color="#80001d"/>
+      </radialGradient>
+      <linearGradient id="handleGold">
+       <stop stop-color="#ce5100"/><stop offset=".21" stop-color="#ffaf04"/><stop offset=".42" stop-color="#fffda0"/><stop offset=".6" stop-color="#ffca10"/><stop offset="1" stop-color="#df6300"/>
+      </linearGradient>
+      <g id="vaultSpoke" fill="url(#handleGold)" stroke="#be4a00" stroke-width="3">
+       <rect x="180" y="34" width="40" height="120" rx="15"/>
+       <rect x="172" y="13" width="56" height="51" rx="20"/>
+       <path d="M181 30Q185 16 203 21" stroke="#fff7a0" stroke-width="6" stroke-linecap="round" fill="none"/>
+      </g>
+     </defs>
+     <circle cx="200" cy="200" r="184" fill="url(#doorEnamel)" stroke="#830b23" stroke-width="4"/>
+     <circle cx="200" cy="200" r="132" fill="none" stroke="#970019" stroke-width="8"/>
+     <path d="M69 200a131 131 0 0 1 262 0" stroke="#ff647a" stroke-width="4" fill="none"/>
+     <g class="vaultWheel">
+      <use href="#vaultSpoke"/><use href="#vaultSpoke" transform="rotate(90 200 200)"/>
+      <use href="#vaultSpoke" transform="rotate(180 200 200)"/><use href="#vaultSpoke" transform="rotate(270 200 200)"/>
+     </g>
+    </svg>
+    <span class="vaultHeart"></span>
    </div>
    <div id="passBar">
+    <div id="passTime"><span id="passClock" aria-hidden="true"><i></i><i></i><i></i></span><span id="passRemaining"></span></div>
     <button id="passMeter">
      <span id="passProgress"><i></i><strong></strong></span>
      <svg viewBox="0 0 36 60" aria-hidden="true">
@@ -239,10 +264,16 @@
    <button id="passAll" hidden></button>
   </div>
  </div>
- <section id="passPanel" hidden>
-  <h3 id="passHeading" tabindex="-1"></h3>
-  <div id="passBody"></div>
-  <button id="passAccept"></button><button id="passBack">Back to rewards</button>
+ <section id="passPanel" aria-labelledby="passHeading" hidden>
+  <div id="passCrest" aria-hidden="true"></div>
+  <div class="pauseFrame">
+   <h3 id="passHeading" tabindex="-1"></h3>
+   <button class="icon restClose" id="passDismiss" aria-label="Close and return to rewards">&#xf647;</button>
+   <div id="passBody"></div>
+   <div id="passControls">
+    <button id="passAccept"></button><button id="passBack">Back to rewards</button>
+   </div>
+  </div>
  </section>
  <div id="passNotice" role="status"></div>
 </dialog>

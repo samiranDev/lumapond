@@ -9,7 +9,32 @@ It samples Home, the Level 6 combo demo and a staged three-star Level 10 win.
 It uses the game animation clock. It does not measure phone performance.
 Older clips and screenshots without the Rainbow prefix show earlier colors.
 
-Popup animation
+The level map keeps the water reflections and butterflies without fish.
+The small fish during gameplay are unchanged.
+
+Lotus Pass marbles
+Pass-Marbles.mp4 shows the updated list and reward details. Surge has
+moving solar loops, Echo has a twisting rainbow ribbon and Storm has
+shifting lightning. A highlight travels around the Lotus Pearl and each
+marble in the Pearl Set. Reduced motion keeps the marble art still.
+The silent clip uses the preview clock at 24 frames per second.
+The earlier Pass-and-Pals recording predates the animated marbles and
+the new Missions layout.
+
+Pass and Pond Pals
+Pass-and-Pals.mp4 shows the working reward track, a Surge claim, Pip,
+Rosie, Splash and the final blue and gold lights. The silent recording
+uses a test wallet and a staged level finish at 24 frames per second.
+Play the preview to hear shots and blasts. They now share one audio
+channel. A short fade ends the previous sound before the next begins.
+
+The vault wheel turns around its heart, the key tips and the progress
+bar fills to the earned amount. Tap the key to highlight the next tier.
+The clock hands show local time. The digits count down to the season
+deadline. Reduced motion keeps the hands still and shows days and hours.
+Missions, Gold status and reward details use the illustrated ribbon frame.
+
+Earlier popup animation
 The full gallery includes Lotus-Popups.mp4, a silent 12-second capture
 of the three live screens stepped at 24 frames per second. Luma breathes,
 blinks and looks at the wheel before you spin. Golden Luma waves from
@@ -21,7 +46,8 @@ and close controls red. In-game panels retain the illustrated lotus frame.
 Lotus Pass
 Tap Pass on Home or open index.html#pass. The first visit or level win
 starts a single season lasting 30 local calendar days. Tap the information
-button for missions. Scroll down to preview all 50 tiers, or tap the key
+button for missions. Select the blue information button beside the points
+total for the scoring rules. Scroll down to preview all 50 tiers, or tap the key
 meter to jump to the next tier. A welcome gift is ready straight away.
 Select Activate to review and confirm the free Gold preview. Earlier Gold
 rewards become available too. There is no charge or renewal.
@@ -46,6 +72,8 @@ One spare Surge costs 150 coins, Echo 200 and Storm 250. Spare shots
 carry over between levels and are used after the level’s regular stock.
 Fever shots stay free. Pip costs 3 gems, Rosie 5 and Splash 8. Unlocking
 a pal brings it to Home. Switch pals or put one away for free in Shop.
+Pip hops and opens his beak, Rosie flutters both pairs of wings
+and Splash steers with a moving tail. Reduced motion holds their poses.
 They leave the game board and difficulty unchanged.
 
 Purchases, gifts and companions share the existing local wallet with
@@ -287,7 +315,7 @@ Reduced motion stops all three cores. The dock retains its selection light.
 Power impacts, match effects, 400 ms anticipation,
 fiery pullback, Fever and the existing victory performance are preserved.
 After the last match, blue and gold trails race along the lane, popping
-pearls in sequence. They meet at Luma and open a lotus before the dance.
+pearls in sequence. They meet at Luma in a soft glow before the dance.
 On a loss, the gaps close and the entire remaining chain spirals into
 the pool before Try again appears. Tap to skip either ending. Reduced
 motion skips the opening trace, final light trails and whirlpool plunge.
@@ -347,7 +375,8 @@ Resizing while paused fits the existing board to the available space so a shot o
 DEWDROP DRIFT
 Open index.html. If the browser waits for permission to play audio, tap anywhere. The music continues across Home, Map, rewards, levels, Pause and results. It softens in menus and while aiming. It stops when the game loses focus or moves to the background, then resumes from the same position. Music, Volume and Sound effects are independent browser preferences in Settings.
 
-Marble-Blasts.mp4 shows a match, Surge, Echo, Storm and a Level 6 cascade.
+Marble-Blasts.mp4 predates the shared shot and impact audio channel.
+It shows a match, Surge, Echo, Storm and a Level 6 cascade.
 The clip uses scripted shots at 30 fps. The effects follow the game events
 over a listening mix of Dewdrop Drift. Marble-Blasts.mp3 plays those effects
 without music. Both files are in the full review folder. Pond-Soft-Burst.mp3

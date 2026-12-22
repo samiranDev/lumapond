@@ -7,31 +7,30 @@ dialog{
  --gold-rim:inset 0 2px 2px #fff7b4,0 0 0 2px #ffcf31,0 4px 0 2px #b55016,0 9px 12px #37066769;
  --reward-paper:linear-gradient(#ffe7bc,#fffdf7 21%,#fff5e1 82%,#ffdfaf);
 }
-:is(#pondShop,#pondDaily,#specialDrop,#pondSpin,#quietPond),#modal.rescuing[open]{
+:is(#pondShop,#pondDaily,#specialDrop,#pondSpin,#quietPond,#lotusPass),#modal.rescuing[open]{
  background:radial-gradient(ellipse at 50% 26%,#ac4eff45,transparent 62%),
  linear-gradient(#360868c9,#6c21c184 36%,#4510b2dd 76%,#270650f7);
  --gift-edge:var(--gold-rim);--porcelain:var(--reward-paper)
 }
-:is(#pondSpin,#pondDaily,#quietPond,#pondShop,#specialDrop,#modal)
- :is(#spinClose,#dailyClose,#quietClose,#shopClose,#specialClose,.close,.restClose){
+:is(#pondSpin,#pondDaily,#quietPond,#pondShop,#specialDrop,#modal,#lotusPass)
+ :is(#spinClose,#dailyClose,#quietClose,#shopClose,#specialClose,.close,.restClose,#passClose){
  color:white;border:none;border-radius:50%;background:var(--exit);box-shadow:var(--exit-edge);
  -webkit-text-stroke:.09em #7f1f08;paint-order:stroke fill;text-shadow:0 .07em #801e1a}
-#lotusPass #passClose:before{background:var(--exit);box-shadow:var(--exit-edge)}
 /* One green for the primary action, blue for alternatives and red only for dismiss. */
 :is(#pondShop,#pondDaily,#specialDrop,#pondSpin,#quietPond,#lotusPass)
  :is(#shopGift:enabled strong,#shopConfirm,#dailyClaim,#dailyContinue,#specialPreview,#spinAction:enabled,#treasureAction,#quietPlans button:last-child,#passAction,#passAccept,#passAll),
-#modal .wins button.advance,#modal .rescueMain,#modal button.leaf:not([data-action="help"]):not([data-action="demo"]){
+#lotusPass #passAccept[hidden]+#passBack,#modal .wins button.advance,#modal .rescueMain,#modal button.leaf:not([data-action="help"]):not([data-action="demo"]){
  background:var(--confirm);box-shadow:var(--confirm-edge);border-color:#117100;
  color:white;-webkit-text-stroke:.115em #163411;paint-order:stroke fill;text-shadow:0 .085em #183511}
 #quietPlans button:last-child strong,#modal .advance .icon{paint-order:stroke fill;-webkit-text-stroke-color:#163411}
 #quietPlans button[aria-pressed=true]{border-color:#ffe85b}
 /* Gold plaques follow the title width independently of the layout columns. */
-#spinHeading span,#shopTitle,#dailyTitle span,#specialTitle,#quietTitle,#modal .rescueLead h2{
+#spinHeading span,#shopTitle,#dailyTitle span,#specialTitle,#quietTitle,#passTitle,#modal .rescueLead h2{
  position:relative;isolation:isolate;white-space:nowrap;width:fit-content;justify-self:center;
  font-weight:670;letter-spacing:-.022em;color:#fffdf1;
  -webkit-text-stroke:.14em #59210b;paint-order:stroke fill;text-shadow:0 .085em #59210b}
 #dailyTitle span,#specialTitle{margin-inline:auto}
-#spinHeading span:before,#shopTitle:before,#dailyTitle span:before,#specialTitle:before,#quietTitle:before,#modal .rescueLead h2:before{
+#spinHeading span:before,#shopTitle:before,#dailyTitle span:before,#specialTitle:before,#quietTitle:before,#passTitle:before,#modal .rescueLead h2:before{
  content:"";position:absolute;z-index:-1;inset:50% -.53em auto;height:1.32em;translate:0 -50%;
  background:linear-gradient(#fff165,#ffdb17 26%,#ffbc06 80%,#ffae09);
  border-radius:.55em;border:.045em solid #a14704;box-shadow:inset 0 .08em .04em #fff8b3,inset 0 -.08em .05em #ea8504,0 .08em .02em #b75207,0 .14em .14em #2707529c}

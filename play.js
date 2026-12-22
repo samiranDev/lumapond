@@ -22,7 +22,9 @@ function audio(name,rate=1){
  const s=new Audio('art/'+name+'.wav')
  s.volume=name==='shot'?1:.32;s.playbackRate=rate
  if(name==='shot')s.preservesPitch=false
- playing.add(s);s.onended=()=>playing.delete(s);s.play().catch(()=>playing.delete(s))
+ if(name==='shot'||name==='hit'||name==='crush')marbleVoice.fallback(s)
+ const done=()=>{playing.delete(s);marbleVoice.ended(s)}
+ playing.add(s);s.onended=done;s.play().catch(done)
 }
 function bell(n){
  pondMusic.match(n)
@@ -36,7 +38,7 @@ function bell(n){
   o.connect(g).connect(ac.destination);o.start(at);o.stop(at+.44)
  }
 }
-function stopEffects(){for(let s of playing)s.pause();playing.clear();for(let o of notes)o.stop();notes.clear()}
+function stopEffects(){marbleVoice.stop();for(let s of playing)s.pause();playing.clear();for(let o of notes)o.stop();notes.clear()}
 function surfaceSize(){
  const st=getComputedStyle(document.querySelector('main'))
  const w=innerWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight)
