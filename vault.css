@@ -205,3 +205,19 @@ body:not(.still) #pondVault[open] #vaultStage canvas{animation:vaultFloat 3s eas
  #infoDone{min-height:44px}
  #infoContent p{margin-bottom:6px}
 }
+
+/* Give the glass room to stand out against its own colored light. */
+#vaultDetail[data-finish=suite0]{--light:#5bffff;--shade:#174dd6}
+#vaultDetail[data-finish=suite1]{--light:#7affed;--shade:#0089ab}
+#vaultDetail[data-finish=suite2]{--light:#9789ff;--shade:#4121aa}
+#vaultDetail[data-finish=lotus]{--light:#ffbdee;--shade:#bd2b9b}
+#vaultDetail[data-finish] #vaultPreview{
+ background:radial-gradient(ellipse at 50% 29%,var(--light),var(--shade) 31%,#2a1168 60%,#4e1593)}
+#vaultDetail[data-finish] #vaultStage:before{
+ background:radial-gradient(ellipse closest-side,#fffbc8,transparent 89%),
+ repeating-conic-gradient(from 5deg,#fffaec5c 0deg 4deg,transparent 6deg 18deg)}
+#vaultDetail[data-finish] #vaultStage:after{
+ width:63%;bottom:3%;height:14%;
+ background:radial-gradient(ellipse,#180640 15%,var(--shade) 57%,var(--light) 66%,#fffac6 68%,#ffbf30 70%);
+ box-shadow:0 .6em #99420b,0 1.1em #fff185,0 1.65em #ac5306,0 2.4em 2em #180537}
+#vaultDetail[data-finish] #vaultStage canvas{filter:drop-shadow(0 .7em .5em #13043d99)}

@@ -45,10 +45,17 @@ Crystal, Seashell and Moonlight each include all five gameplay colors.
 They change the look of the regular marbles in play and on Home. The
 original physics, power rules and color indexes remain the same. The
 three sets and nine wearables are available free in this preview.
-Rolling-Sets.mp4 shows each set on the same course. The central designs
-rotate with travel while the glass reflections stay fixed. Reduced motion
-or switching off Rolling glass freezes the new designs. Lotus pearl and
-Pearl set roll in Home and collection previews and remain Home cosmetics.
+Rolling-Sets.mp4 shows normal-speed gameplay with Crystal at Level 1,
+then Seashell and Moonlight on Level 3. The recording uses sample progress
+and a fixed simulation step. Choose Inventory > Marbles and select Equip.
+Large previews show cut crystal, opal shells and star fields. On the
+board, the starter glass and fixed highlights surround a rolling diamond,
+shell or moon. The small jewel travels with the chain and reverses during
+pullback. The Golden Luma try-on uses rolling crowns. Lotus pearls are
+Home cosmetics. No level movement, scoring or unlock rules changed.
+Reduced motion or turning off Rolling glass freezes the material animation.
+All five finishes use local layered Canvas rendering in treasures.js.
+The starter marbles and the separate Android release are unchanged.
 Power counts show spare shots. Regular shots are used first.
 Daily, Shop and Pass items keep their original unlocks. A locked item
 opens its source. Temporary Golden Luma remains an Airdrop try-on.

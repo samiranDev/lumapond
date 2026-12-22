@@ -108,22 +108,9 @@ function createAdventurePass(wallet,daily,coin,gem){
    glint(97+84*cos(a),155-92*sin(a),3+2*cos(t*3+i*4))
   }
  }
- // The pearl remains a Home cosmetic. Its lotus follows the same roll as
- // the gameplay sets, with a fixed gold rim around the glass.
- let lotusInlay
+ // Lotus pearls decorate Home only.
  function drawPearl(g,x,y,r,angle){
-  if(!lotusInlay){
-   lotusInlay=document.createElement('canvas')
-   lotusInlay.width=lotusInlay.height=200
-   const h=lotusInlay.getContext('2d')
-   h.translate(100,100);h.scale(.51,.51);h.translate(-189,-191)
-   h.clip(new Path2D('M65 184Q84 171 110 178Q104 157 116 137Q134 139 148 151Q159 118 190 104Q218 117 232 151Q248 139 263 137Q273 156 268 177Q293 169 312 182Q293 247 240 252Q253 261 255 275Q216 281 190 256Q158 285 121 278Q124 262 140 254Q86 251 65 184Z'))
-   h.drawImage(art['lotus-pass'],...atlas.jewel,0,0,372,360)
-  }
-  g.save()
-  g.beginPath();g.arc(x,y,r,0,tau);g.fillStyle='#ffcb39';g.fill()
-  sphere.draw(4,x,y,r*.925,reduced||!rollingGlass?sphere.identity:sphere.free(-.45,angle),g,lotusInlay)
-  g.restore()
+  treasures.draw(g,3,4,x,y,r,sphere.free(-.45,angle))
  }
  function marble(i,x,y,t){
   if(!(wearing('set')||i===1&&wearing('jewel')))return false

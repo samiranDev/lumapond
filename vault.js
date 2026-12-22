@@ -30,7 +30,11 @@ const wardrobeItems=[
 ].map(([id,name,slot])=>({id,name,slot,group:'Looks',type:'wear',
  about:slot==='costume'?'Dress Luma on Home and during play.':'Wear this on Home and during play.'}))
 const jewelSets=['Crystal','Seashell','Moonlight'].map((name,i)=>({
- id:'suite'+i,name,i,type:'suite',group:'Marbles',about:'Five matching marbles for Home and play.'
+ id:'suite'+i,name,i,type:'suite',group:'Marbles',about:[
+  'Cut gems catch the light as they roll.',
+  'A pearl floats inside each shell.',
+  'Golden moons drift through starlight.'
+ ][i]
 }))
 function wornSet(s){return jewelSets.find(item=>item.id===s.marbleSet)}
 function wardrobeFor(s,preview){
@@ -173,30 +177,8 @@ inventorySheet('wardrobe',wardrobeItems.map(i=>i.id),[
  [16,536,396,172],[428,524,390,191],[829,506,411,213],
  [11,884,402,254],[431,855,390,321],[849,844,368,338]
 ])
-// Trace only the inlays, excluding the atlas's baked reflections and rim.
-// Coordinates are relative to the first column. Cache once per material.
-const jewelMasks=[
- 'M60 147L107 106Q166 88 228 106L274 147L167 255Z',
- 'M167 570Q158 570 151 566L130 566Q120 566 120 542C98 526 63 524 69 496Q63 477 78 461Q82 438 106 433Q120 411 144 415Q166 401 190 415Q215 411 230 434Q252 439 256 462Q271 478 264 495C271 525 235 526 214 542Q214 566 204 566L182 566Q174 570 167 570Z',
- 'M181 726C109 712 57 777 86 848C119 922 221 913 254 838C181 895 91 778 181 726Z M215 735L226 764L252 775L226 786L215 813L205 786L179 775L205 764Z'
-]
-const jewelInlays=[]
-function setInlay(set,i){
- const key=set*5+i
- if(jewelInlays[key])return jewelInlays[key]
- const tile=document.createElement('canvas')
- tile.width=tile.height=192
- const g=tile.getContext('2d')
- g.translate(96,96)
- const scale=[.52,.55,.6][set]
- g.scale(scale,scale);g.translate(-167,-[176,489,812][set])
- const mask=new Path2D(jewelMasks[set])
- g.strokeStyle='#54083c55';g.lineWidth=5;g.lineJoin='round';g.stroke(mask)
- g.clip(mask);g.drawImage(art['inventory-sets'],-322*i,0)
- return jewelInlays[key]=tile
-}
 function drawSetMarble(g,set,i,x,y,r,pose){
- sphere.draw(i,x,y,r,reduced||!rollingGlass?sphere.identity:pose,g,setInlay(set,i))
+ treasures.draw(g,set,i,x,y,r,pose)
 }
 function drawInventoryArt(g,id,x,y,size){
  const [key,sx,sy,w,h]=inventoryRegions[id],scale=size/Math.max(w,h)
@@ -277,10 +259,10 @@ function createPondVault(wallet,daily,shop,pass,special){
    return
   }
   if(item.type==='suite'||item.id==='set'){
-   const r=y*(large?.42:.35)
+   const r=y*(large?.46:.35)
    for(const [i,dx,dy] of [[0,-.94,-.84],[3,.94,-.84],[2,-1.76,.73],[1,1.76,.73],[4,0,.82]]){
-    const a=t*2+i*1.3
-    const px=x+dx*r,py=y+(dy+(reduced?0:.12*sin(a)))*r
+    const a=t*1.62+i*1.3
+    const px=x+dx*r,py=y+(dy+(reduced?0:.09*sin(a)))*r
     if(item.id==='set')pass.drawPearl(g,px,py,r,a)
     else drawSetMarble(g,item.i,i,px,py,r,sphere.free(-.38,a))
    }
@@ -385,6 +367,9 @@ function createPondVault(wallet,daily,shop,pass,special){
   const item=selected
   if(!item)return
   $('vaultName').textContent=item.name
+  const finish=item.type==='suite'?item.id:['jewel','set'].includes(item.id)?'lotus':''
+  if(finish)detail.dataset.finish=finish
+  else delete detail.dataset.finish
   const state=status(item)
   $('vaultSource').textContent=(state.on?'Equipped · ':state.owned||item.type==='shot'?'':'Locked · ')+state.source
   $('vaultAbout').textContent=item.type==='badge'&&!state.owned?'Clear '+item.goal+' different levels to earn this badge.':item.about

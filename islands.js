@@ -2389,7 +2389,6 @@ function createAirdrop(coin,gem,heart){
  const sheet=$('specialDrop'),scene=$('specialScene'),context=scene.getContext('2d')
  const preview=$('specialPreview'),tryOn=$('specialTry'),note=$('specialNote')
  const gold=['#fffbcf','#ffeb4d','#ffae09','#e27409','#ffb217','#fff59f']
- const brass=['#7c2603','#ffaf19','#fff8ab','#fffef0','#ffda58','#ffac15','#e77c04','#a13f04','#fc8f04','#ffed74','#8d3204']
  const podium=$('giftArt'),gifts=[...$('royalBundle').querySelectorAll('canvas')]
  // If opened on a slow connection, refresh a stationary reduced-motion preview too.
  podium.addEventListener('load',()=>{if(sheet.open&&mode==='offer'&&reduced)render(2.3)})
@@ -2402,10 +2401,7 @@ function createAirdrop(coin,gem,heart){
  }
  function jewel(i,x,y,r,pose){
   circle(x,y+1,r+1,'#713000')
-  circle(x,y,r,lacquer(x-r,y-r,1.5*r,1.5*r,brass))
-  circle(x,y,r*.88,'#933309')
-  sphere.draw(i,x,y,r*.84,pose)
-  trim(new Path2D('M'+(x-r*.86)+' '+(y-r*.26)+' Q'+(x-r*.67)+' '+(y-r*.85)+' '+(x-r*.15)+' '+(y-r*.91)),'#fffac9',r*.09)
+  treasures.draw(c,4,i,x,y,r,pose)
  }
  function hero(t,y,celebrate,royal=true){
   actor??=createPondModel(1.5,true)
