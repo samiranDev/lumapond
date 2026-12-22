@@ -97,6 +97,7 @@ const support=(()=>{
    (close?'<button class="icon restClose close" data-action="back" aria-label="Close">&#xf647;</button>':'')+
    '</section></div>',false)
   const wrap=modal.querySelector('.guide')
+  for(const control of wrap.querySelectorAll('select'))stylePondSelect(control)
   const paint=t=>{
    const el=wrap.querySelector('.guidePage:not([hidden]) .diagram,.guideBody>.diagram')
    if(el&&(t===0||!['swap','chain'].includes(el.dataset.picture)))renderDiagram(el,t)
@@ -112,3 +113,87 @@ const support=(()=>{
  }
  return {open,refreshToggle}
 })()
+
+// Keep the original select as the value source for the game and settings.
+// The top-layer picker stays clear of scrolling cards and scaled panels.
+function stylePondSelect(control){
+ const title=control.getAttribute('aria-label')||control.parentNode.firstChild.textContent
+ const trigger=document.createElement('button')
+ trigger.type='button'
+ trigger.className='pondChoice'
+ trigger.dataset.for=control.id
+ trigger.setAttribute('aria-haspopup','dialog')
+ trigger.setAttribute('aria-expanded','false')
+ function sync(){
+  trigger.textContent=control.selectedOptions[0].textContent
+  trigger.setAttribute('aria-label',title+', '+trigger.textContent)
+ }
+ control.hidden=true
+ control.before(trigger)
+ control.addEventListener('change',sync)
+ sync()
+ function open(){
+  if(trigger.getAttribute('aria-expanded')==='true')return
+  const menu=document.createElement('dialog')
+  menu.className='pondChoices'
+  menu.setAttribute('aria-label',title)
+  const buttons=Array.from(control.options,(option,i)=>{
+   const b=document.createElement('button')
+   b.textContent=option.textContent
+   b.disabled=option.disabled
+   b.setAttribute('aria-pressed',String(option.selected))
+   b.onclick=()=>{
+    menu.close()
+    if(control.selectedIndex!==i){
+     control.selectedIndex=i
+     control.dispatchEvent(new Event('change',{bubbles:true}))
+    }
+   }
+   menu.append(b)
+   return b
+  })
+  const parent=control.closest('dialog')
+  function place(){
+   const r=trigger.getBoundingClientRect()
+   const bounds=$('pondHome').getBoundingClientRect()
+   const left=bounds.width?Math.max(10,bounds.left+10):10
+   const right=bounds.width?Math.min(innerWidth-10,bounds.right-10):innerWidth-10
+   const width=Math.min(right-left,Math.max(203,r.width))
+   const above=r.top-18,below=innerHeight-r.bottom-18
+   const down=below>=Math.min(48*buttons.length+20,320)||below>=above
+   const room=Math.max(130,down?below:above)
+   Object.assign(menu.style,{width:width+'px',maxHeight:Math.min(innerHeight-20,room)+'px',
+    left:Math.max(left,Math.min(right-width,r.right-width))+'px'})
+   const y=down?r.bottom+7:r.top-menu.offsetHeight-7
+   menu.style.top=Math.max(10,Math.min(innerHeight-10-menu.offsetHeight,y))+'px'
+  }
+  const dismiss=()=>menu.close()
+  menu.onkeydown=e=>{
+   const active=buttons.indexOf(document.activeElement)
+   if(e.key==='Enter'&&active>=0){e.preventDefault();buttons[active].click();return}
+   const next={ArrowDown:active+1,ArrowUp:active-1,Home:0,End:buttons.length-1}[e.key]
+   if(next===undefined)return
+   e.preventDefault()
+   buttons[(next+buttons.length)%buttons.length].focus()
+  }
+  menu.onclick=e=>{if(e.target===menu)dismiss()}
+  menu.onclose=()=>{
+   window.removeEventListener('resize',place)
+   parent.removeEventListener('close',dismiss)
+   trigger.setAttribute('aria-expanded','false')
+   menu.remove()
+  }
+  parent.addEventListener('close',dismiss)
+  window.addEventListener('resize',place)
+  trigger.setAttribute('aria-expanded','true')
+  document.body.append(menu)
+  menu.showModal()
+  place()
+  buttons[control.selectedIndex].focus()
+ }
+ trigger.onclick=open
+ trigger.onkeydown=e=>{
+  if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();open()}
+ }
+}
+stylePondSelect($('vaultSort'))

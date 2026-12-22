@@ -144,7 +144,11 @@ function render(id,t){
    const z=sqrt(1-d*d),angle=atan2(y,x)
    const u=x*.72+y*.694,v=x*.694-y*.72
    const lens=.825+.32*d*d
-   const p=(floor((x*lens+1)*R)+S*floor((y*lens+1)*R))*3
+   // Refraction can project past the texture. Outside the luminous core
+   // only the continuous glass shell and its reflections are visible.
+   const sx=floor((x*lens+1)*R),sy=floor((y*lens+1)*R)
+   const sampleCore=sx>=0&&sx<S&&sy>=0&&sy<S
+   const p=(sx+S*sy)*3
    const core=exp(-d*d*(id===2?5:2.8))
    const band=.15+.33*core+.22*y+.23*G((d-.91)/.07)
    const focus=G((d-.796-.056*cos(3*angle))/.12)*G((angle-1.13)/.94)
@@ -161,14 +165,18 @@ function render(id,t){
    for(let k=0;k<3;k++){
     const transmitted=(dark[k]+(mid[k]-dark[k])*band)*(1-well)
     const water=shine[k]*.55*G((d-.767)/.026)*G((angle-1.66)/.57)+bright[k]*(focus*.99+reflection*.89)+shine[k]*G((d-.915)/.017)*.31
-    const energy=light[p+k]+blur[p+k]*(id===1?.09:id===2?.65:.29)
-    const opacity=zbuf[p/3]>-2?1:0
+    const energy=sampleCore?light[p+k]+blur[p+k]*(id===1?.09:id===2?.65:.29):0
+    const opacity=sampleCore&&zbuf[p/3]>-2?1:0
     const color=(transmitted+water+(id===2?[44,3,94][k]:id===0?[98,7,0][k]:[0,29,60][k])*core)*(1-.93*opacity)+energy*(1-smooth((d-.78)/.09))
     rgb[k]+=min(255,color)*(1-white)+255*white
    }
   }
   const pos=(i+j*N)*4
-  if(a){for(let k=0;k<3;k++)out[pos+k]=rgb[k]/a;out[pos+3]=255*a/(AA*AA)}
+  if(a){
+   if(!rgb.every(Number.isFinite))throw Error('Invalid glass sample '+[id,t,i,j])
+   for(let k=0;k<3;k++)out[pos+k]=rgb[k]/a
+   out[pos+3]=255*a/(AA*AA)
+  }
  }
  return Buffer.from(out.buffer)
 }

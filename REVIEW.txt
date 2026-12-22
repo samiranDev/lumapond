@@ -9,6 +9,43 @@ It samples Home, the Level 6 combo demo and a staged three-star Level 10 win.
 It uses the game animation clock. It does not measure phone performance.
 Older clips and screenshots without the Rainbow prefix show earlier colors.
 
+Inventory
+Open Inventory below Events on Home, or go to index.html#inventory.
+Choose Collection to browse 45 items or Owned to hide locked items and
+empty power reserves. Tap a card to preview an item. Equip and Put away
+are free. An empty slot with a plus opens the matching category.
+
+Looks includes four portraits and nine new wearable items. Try Captain,
+Wizard or Sun hero with sunglasses, heart frames or goggles. Add a bow
+tie, scarf or pendant. Luma wears the outfit in Inventory, on Home and
+in play. Sun hat, Royal Luma, Lotus crown and Lotus wings also have live
+fittings. The royal cape replaces the coat and neckwear while it is on.
+Removing it restores those choices. The overhead frog wears a smaller
+version with a side clasp to keep both marbles visible. Fever and the
+temporary Golden Luma try-on have their own appearance.
+
+Tap the profile portrait or open index.html#badges to see six badges.
+Bronze is the starter. Silver, Gold, Platinum, Diamond and Legend require
+3, 6, 10, 15 and 20 distinct level clears. Replaying a level can improve
+its stars. Old rescue records count once. The previous version did not
+store ordinary clears across sessions, so lost counts cannot be recovered.
+
+Crystal, Seashell and Moonlight each include all five gameplay colors.
+They change the look of the regular marbles in play and on Home. The
+original physics, power rules and color indexes remain the same. The
+three sets and nine wearables are available free in this preview.
+Power counts show spare shots. Regular shots are used first.
+Daily, Shop and Pass items keep their original unlocks. A locked item
+opens its source. Temporary Golden Luma remains an Airdrop try-on.
+When local storage is unavailable, changes last only for this session.
+
+Inventory sorting and Settings share the same picker. Tap a row or use
+the arrow keys and Enter. Escape closes the list without changing it.
+Reduced motion stops decorative animations in the collection.
+
+The review package includes verify-vault.cjs, INVENTORY-ART.json and
+Inventory-Tour.mp4, a silent 18-second capture with a test collection.
+
 First game
 On a fresh profile, tap Play. A translucent hand shows each gesture twice
 and then waits. Tap the red pair. Drag from the frog toward the green pair
@@ -173,7 +210,7 @@ Play starts the indicated level. The Map tab opens the scrolling trail.
 Tap any numbered jewel to play that level. The locator brings the current
 stop back into view. Use the cottage to return Home.
 
-Tap the profile to cycle outfits. Tap the heart to preview a missing life.
+Tap the profile to pick a portrait. Tap the heart to preview a missing life.
 A 15-minute countdown replaces Full in the same space. Tap again to
 return to five hearts. This preview does not charge lives for playing.
 Pass opens Lotus Pass. Events opens the rescue missions.
@@ -468,7 +505,7 @@ The large marble in the mouth fires first. The smaller one on Luma's back shows 
 
 Start with the red pair on Garden Channel. Watch the two blue ends light up for 400 ms, then meet, spark and start a cascade. Three matches fill the trial Fever meter. The frog and channel edges fade to gold over 320 ms. An amber halo lights up behind Luma. Reduced motion applies the color change immediately. Fever gives three untimed power shots. The smaller marble previews the following shot even when a power is armed. Try the blue hunt on level 3, ice at 8 and instant Fever at 10. On levels divisible by five the result offers a free Pond Delivery gift for the next round.
 
-The prototype uses two waves per level. A new wave waits for a shot. The simulation resolves one shot and its chain reactions at a time. Levels and rewards are examples. Resizing during play or changing the banner allowance starts the level over. Closing the preview discards level progress.
+The prototype uses two waves per level. A new wave waits for a shot. The simulation resolves one shot and its chain reactions at a time. Levels and rewards are examples. Resizing during play or changing the banner allowance starts the level over. Closing the preview discards the current attempt. Completed levels and best star ratings are saved locally.
 
 Checks in desktop Chromium included all 20 opening shots at 360x640, 375x667, 390x844, 412x915, 800x1280 and 844x390. The earlier 390x844 playthrough predates the new rescue rules. Switching through all three finishes during a paused cascade preserved game state. Separate checks covered tap, swap, cancel, drag release, power spending, pause, Fever and reduced motion. Endpoint checks at 390x844, 360x640 and 844x390 covered approach, pause, disabled input during the plunge, retry, Frenzy and the reduced-motion shortcut. The MP4 is encoded at 60 fps. Device performance, touch comfort and player enjoyment still need phone testing.
 

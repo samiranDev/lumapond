@@ -12,7 +12,6 @@ const pondMap=(()=>{
  const best=new Map()
  const drop=$('pondDrop'),noAds=$('noAds'),lives=$('lives'),avatar=$('portrait')
  const pearls=[]
- let outfit=0
  let active=false,current=1,resume=false,painted=false
  let onMap=false
  const retreat=$('retreat'),dock=$('pondDock')
@@ -50,7 +49,7 @@ const pondMap=(()=>{
   if(index===2)spin.open()
  })
  // Anchor each halo to the actual reward, including the landscape layout.
- for(const id of ['giftHero','prizeWheel','quietHero','royalStage','shopBooth','passHero']){
+ for(const id of ['giftHero','prizeWheel','quietHero','royalStage','shopBooth','passHero','inventoryHero']){
   const sun=document.createElement('div')
   sun.className='giftSun';sun.setAttribute('aria-hidden','true')
   for(const side of [-1,1]){
@@ -64,6 +63,11 @@ const pondMap=(()=>{
   $(id).prepend(sun)
  }
  const spin=createPondSpin(coin,gemstone)
+ for(let n=1;n<=route.length;n++){
+  const stars=spin.balances.levelStars?.[n]
+  if([0,1,2,3].includes(stars))best.set(n,stars)
+  else if([10,20].includes(n)&&spin.balances.rescues?.[n])best.set(n,0)
+ }
  const daily=createDailyTreasure(coin,gemstone,spin,dragon)
  const shop=createPondShop(spin,daily,coin,gemstone)
  const pass=createAdventurePass(spin,daily,coin,gemstone)
@@ -146,28 +150,34 @@ const pondMap=(()=>{
   c.fillStyle=fill;c.beginPath();c.ellipse(x,y,w,h,0,0,tau);c.fill()
  }
  function portrait(){
-  c.save();c.translate(35,34)
+  c.save();c.translate(35,31)
+  if(special.equipped)goldenPortrait()
+  else drawInventoryArt(c,'profile'+([1,2,3].includes(spin.balances.profile)?spin.balances.profile:0),0,0,57)
+  const pin=wornBadge(spin.balances)
+  // The badge anchors the left of the score bar, below the face.
+  // Keep the star and both digits clear even with the widest wings.
+  const left=pin?-29:-23,width=pin?60:46
+  box(left,22,width,22,11,'#681642')
+  box(left,21,width,21,11,gradient(21,21,champagne))
+  box(left+1.7,22.7,width-3.4,17.6,9,gradient(22,18,['#bd43ef','#7b19b8','#480781']))
+  c.drawImage(medal,pin?-6:-21,22.5,18,18)
+  if(pin){
+   c.save();c.shadowColor='#330824aa';c.shadowBlur=3;c.shadowOffsetY=2
+   drawInventoryArt(c,pin.id,-17,30,31)
+   c.restore()
+  }
+  avatar.classList.toggle('ranked',!!pin)
+  avatar.setAttribute('aria-label','Profile badges in Inventory'+(pin?', '+pin.name+' equipped':''))
+  c.restore()
+ }
+ function goldenPortrait(){
   circle(0,2,29,'#4e230c')
   circle(0,0,28.5,gradient(-29,58,honey))
   circle(0,0,25.5,'#935010')
   circle(0,0,24.2,gradient(-24,48,['#efffff','#51f4ff','#0ca2d9','#046a99']))
   c.save();c.clip()
-  c.drawImage((special.equipped?special.actor:puppet).draw(.18,-4),-32,-30,64,64)
+  c.drawImage(special.actor.draw(.18,-4),-32,-30,64,64)
   c.restore()
-  const style=special.equipped?0:outfit
-  if(style===1){
-   c.save();c.translate(0,-17);c.rotate(-.09)
-   ink('M-10 2L-13 -10L-5 -5L0 -14L6 -5L13 -10L10 3Z',gradient(-13,16,honey),'#7c3800',1.3)
-   circle(0,-4,3,'#fc1355');circle(-1,-5,1,'white')
-   c.restore()
-  }else if(style===2)lotus(16,-12,.7)
-  else if(style===3){
-   oval(0,-20,13,9,gradient(-29,18,honey))
-   box(-13,-22,26,6,2,'#da1444');oval(0,-17,22,3,'#b94c02');oval(0,-19,22,3,'#ffe35c')
-  }
-  box(-24,18,48,22,11,'#663211');box(-24,17,48,21,11,gradient(17,20,champagne))
-  box(-22,19,44,17,9,gradient(19,17,['#c038f2','#540988']))
-  c.drawImage(medal,-24,16,22,22);c.restore()
  }
  function heart(){
   c.translate(24,24);c.lineJoin='round'
@@ -177,8 +187,7 @@ const pondMap=(()=>{
   oval(9,-11,3.2,1.5,'#ffdabf')
   trim(new Path2D('M14 1Q11 8 1 13'),'#ff99aa',1.5)
  }
- function adBadge(lift=0){
-  c.save();c.translate(35,25);c.lineJoin=c.lineCap='round'
+ function badgeWings(lift){
   for(const s of [-1,1]){
    c.save();c.scale(s,1);c.translate(12,0);c.rotate(.18-.62*lift)
    for(let i=2;i>=0;i--){
@@ -188,6 +197,10 @@ const pondMap=(()=>{
    }
    c.restore()
   }
+ }
+ function adBadge(lift=0){
+  c.save();c.translate(35,25);c.lineJoin=c.lineCap='round'
+  badgeWings(lift)
   for(const side of [-1,1]){
    line(0,-10,side*9,-21,2.6,'#803c07');line(0,-10,side*9,-21,1.35,'#ffe235')
    circle(side*9,-21,2.75,'#803c07');circle(side*9,-21.5,2.3,'#ffee5d')
@@ -201,6 +214,49 @@ const pondMap=(()=>{
   line(-12,11,12,-13,1.1,'#ff9f88')
   if(lift>.3)glint(15,-12,5*lift)
   c.restore()
+ }
+ // Standalone safe, with the same gold feathers as the No Ads badge.
+ let lastDial=-1
+ function vaultBadge(t){
+  const dial=reduced?0:round(pulse(4,5.6,t%9)**2*32)
+  if(dial===lastDial)return
+  lastDial=dial
+  const saved=c
+  try{
+   c=$('vaultBadge').getContext('2d')
+   c.setTransform(4,0,0,4,152,128);c.clearRect(-38,-32,76,64)
+   c.lineJoin=c.lineCap='round'
+   const lift=dial/32
+   badgeWings(.21+.39*lift)
+   for(const s of [-1,1]){
+    box(13*s-5,15,10,7,2,'#65153d')
+    box(13*s-4,15,8,5.5,1.5,gradient(15,6,honey))
+   }
+   box(-22,-21,44,41,9,'#5b1533')
+   box(-21,-20,42,38,8,gradient(-20,38,honey))
+   box(-18.5,-17.5,37,33,6,'#5f1897')
+   box(-17.5,-16.5,35,30,5,gradient(-17,31,['#eb9eff','#aa44f6','#6623d1','#360893','#9f3eff']))
+   for(const y of [-12,4]){
+    box(-22,y,6,9,2,'#803202')
+    box(-21.5,y,5,7.8,1.5,gradient(y,8,honey))
+   }
+   c.translate(1,-1)
+   circle(0,1,13.8,'#460d62')
+   circle(0,0,13.2,gradient(-13,26,honey))
+   circle(0,0,10.6,'#963b07')
+   circle(0,.6,10,gradient(-10,20,['#401186','#6135db','#17bdff']))
+   c.save();c.rotate(lift*PI*.67)
+   for(let i=0;i<3;i++){
+    c.rotate(tau/3)
+    line(0,0,0,-8,4.5,'#8e3b10');line(0,0,0,-8,3.2,'#ffd12a')
+    circle(0,-8,1.7,'#fff0a1')
+   }
+   c.restore()
+   circle(0,0,5.8,'#93290b');circle(0,-.5,5.3,gradient(-6,11,honey))
+   circle(0,-.5,3.7,gradient(-4,7,['#ffb6d2','#ff135c','#af0347']))
+   circle(-1,-2,1.1,'white')
+   glint(15,-17,3.8+3.5*lift)
+  }finally{c=saved}
  }
  // Tiny articulated courier, tethered lid and independent wing beats.
  function dragon(x,y,t,angle){
@@ -422,6 +478,7 @@ const pondMap=(()=>{
   }
   const top=height-waterView.scrollY,y=padY
   const visible=!onMap
+  if(visible)vaultBadge(springTime)
   if(reduced)arrival=5
   else if(visible)arrival+=step
   const eligible=visible&&arrival>=springClock.land
@@ -442,10 +499,9 @@ const pondMap=(()=>{
  }
 
 
- avatar.onclick=()=>{
-  outfit=(outfit+1)%4;drawTrim()
-  $('live').textContent=['Luma','Royal Luma','Lotus Luma','Explorer Luma'][outfit]
- }
+ const vault=createPondVault(spin,daily,shop,pass,special)
+ $('vaultOpen').onclick=()=>vault.open()
+ avatar.onclick=()=>vault.open(true)
  const fx=$('spring').getContext('2d')
  let screenH=0,padX=0,padY=0,wing=0
  function fitSpring(h){
@@ -459,6 +515,7 @@ const pondMap=(()=>{
    el.style.left=x/390*100+'%';el.style.top=y/h*100+'%'
   }
   place($('pass'),edge,row1);place($('events'),edge,row2)
+  place($('vaultOpen'),edge,row2+87)
   place(noAds,padX,row1);place(drop,padX,padY)
   const center=wing?293:195
   const padBottom=wing?(h-110+75)/2+min(101,(h-185)/2):h-281
@@ -761,7 +818,7 @@ const pondMap=(()=>{
  // A five-ball shower. A long arc and a quick low pass alternate
  // with two short holds. Only the small, reusable frog poses are cached.
  const puppet=luma3d,frames=[],hero=$('juggler').getContext('2d')
- let time=0,tick=-1,wasGold=false
+ let time=0,tick=-1,wasGold=false,lastOutfit=''
  function animate(dt,force=false){
   updateSpring(dt,force)
   paintWaterLight(dt,force)
@@ -773,19 +830,19 @@ const pondMap=(()=>{
   const t=frame/30,beat=t/.5
   const stumble=!reduced&&look===0&&t>=12&&t<13.91
   const reaction=stumble?2:look>.72?1:look>.12?3:0
-  if(wasGold!==special.equipped){frames.length=0;wasGold=special.equipped}
+  const outfit=wardrobeFor(spin.balances)
+  const outfitKey=[outfit.costume,outfit.eyewear,outfit.neck,outfit.headwear,outfit.wings].join('/')
+  if(wasGold!==special.equipped||lastOutfit!==outfitKey){
+   frames.length=0;wasGold=special.equipped;lastOutfit=outfitKey
+  }
   const pose=frame%60+reaction*60
   if(!frames[pose]){
    const tile=document.createElement('canvas')
    tile.width=tile.height=288
-   tile.getContext('2d').drawImage((wasGold?special.actor:puppet).draw((frame%60)/30,-4-reaction),0,0,288,288)
+   tile.getContext('2d').drawImage((wasGold?special.actor:puppet).draw((frame%60)/30,-4-reaction,outfit),0,0,288,288)
    frames[pose]=tile
   }
   hero.setTransform(3,0,0,3,0,0);hero.clearRect(0,0,194,214)
-  if(pass.wearing('wings')){
-   const original=c
-   try{c=hero;pass.wings(t)}finally{c=original}
-  }
   hero.save()
   hero.translate(97,186);hero.scale(.79,.79);hero.translate(-160,-124)
   restPanel.lily(hero,t,frames[pose])
@@ -799,7 +856,7 @@ const pondMap=(()=>{
   const saved=c
   try{
    c=hero
-   if(!wasGold)daily.dress(t,pass.wearing('crown'))
+   if(!wasGold)daily.dress(t)
    shop.companion(hero,t)
    pass.decorate(t)
    for(let i=0;i<5;i++){
@@ -818,6 +875,10 @@ const pondMap=(()=>{
        mix(tip,end[1],2*f-1)-53*4*(2*f-1)*(2-2*f)
      }
     }else [x,y]=hand(beat,phase<4.14?1:-1)
+    if(!wasGold&&vault.set){
+     drawSetMarble(c,vault.set.i,[1,3,2,4,0][i],x,y,11,t*2+i)
+     continue
+    }
     if(pass.marble(i,x,y,t))continue
     if(wasGold)special.jewel([1,3,2,4,0][i],x,y,11,sphere.free(-.7,t*PI+i))
     else if(i!==0||!daily.jewel(x,y,11))marble([1,3,2,4,0][i],x,y,11,sphere.free(-.7,t*PI+i))
@@ -898,8 +959,9 @@ const pondMap=(()=>{
  }
  function record(n,count){
   best.set(n,max(count,best.get(n)||0))
+  spin.updateDaily(s=>saveClear(s,n,count))
  }
- return {coin,gemstone,special,open,choose,showTrail:()=>selectPage(true),find,record,drawTrim,animate,fitWater,daily,shop,pass,get resume(){return resume},get active(){return active},get current(){return current}}
+ return {coin,gemstone,special,open,choose,showTrail:()=>selectPage(true),find,record,drawTrim,animate,fitWater,daily,shop,pass,vault,get resume(){return resume},get active(){return active},get current(){return current}}
 })()
 
 // Spin & Earn is isolated from the level engine and the native wallet.
@@ -1953,19 +2015,10 @@ function createDailyTreasure(coin,gem,wallet,dragon){
   }
   c.restore()
  }
- function dress(t,hasCrown=false){
-  const d=data()
-  if(!d.hat&&!d.friend&&!d.royal)return
+ function dress(t){
+  if(!data().friend)return
   c.save();c.translate(97,186+2.37*sin(t*PI/2));c.rotate(.018*sin(t*PI/2))
-  if(d.friend)accessory(2,66+5*sin(3*t),-87+7*cos(4*t),.83,t)
-  if(d.hat&&!hasCrown)accessory(1,-1,-88,.84,t)
-  if(d.royal&&!hasCrown){
-   c.save();c.translate(0,-88);c.beginPath();c.rect(-30,-35,60,36);c.clip()
-   accessory(3,0,0,.88,t);c.restore()
-   const scarf=new Path2D('M-26 -30Q0 -19 26 -30L23 -21Q0 -9 -23 -21Z')
-   c.fillStyle=gradient(-30,14,['#ff8080','#f00e39','#c00f43']);c.fill(scarf);trim(scarf,'#ffdd55',1.8)
-   circle(0,-20,7,'#ffdf42');circle(0,-20,5,'#00bfe9');glint(2,-23,3)
-  }
+  accessory(2,66+5*sin(3*t),-87+7*cos(4*t),.83,t)
   c.restore()
  }
  // Day 3 and Day 6 share the live glass materials used by the shooter.
@@ -2023,7 +2076,8 @@ function createDailyTreasure(coin,gem,wallet,dragon){
   book.replaceChildren()
   for(let i=0;i<4;i++){
    const row=document.createElement('button'),unlocked=d.days>=milestones[i]
-   const equipped=[d.marble>=0,d.hat,d.friend,d.royal][i]
+   const look=wardrobeFor(wallet.balances)
+   const equipped=!pondMap.special.equipped&&[d.marble>=0,look.headwear==='hat',d.friend,look.headwear==='royal'][i]
    const selected=i===0&&equipped?d.marble:0
    const name=i===0&&unlocked?names[selected]+' marble':titles[i]
    row.innerHTML='<canvas width="180" height="150"></canvas><div><strong>'+name+'</strong><small>'+(unlocked?(i===0?n+' collected':'Unlocked'):'Day '+milestones[i])+'</small></div><b>'+(unlocked?(equipped?(i===0&&selected+1<n?'Next':'Remove'):'Use'):milestones[i]-d.days+' left')+'</b>'
@@ -2032,12 +2086,16 @@ function createDailyTreasure(coin,gem,wallet,dragon){
     wallet.updateDaily(s=>{
      const v=s.daily
      if(!v||v.days<milestones[i])return false
-     if(i===0)v.marble=v.marble+1<n?v.marble+1:-1
-     if(i===1){v.hat=!v.hat;v.royal=false}
+     if(i===0){s.marbleSet=null;v.marble=v.marble+1<n?v.marble+1:-1}
+     if(i===1||i===3){
+      const enable=pondMap.special.equipped||wardrobeFor(s).headwear!==(i===1?'hat':'royal')
+      if(enable&&s.lotusPass)s.lotusPass.active=s.lotusPass.active.filter(k=>k!=='crown')
+      v.hat=enable&&i===1;v.royal=enable&&i===3
+     }
      if(i===2)v.friend=!v.friend
-     if(i===3){v.royal=!v.royal;v.hat=false}
      return true
     })
+    pondMap.special.removeLook()
     showCollection();book.children[i].focus()
    }
    book.append(row)
@@ -2219,7 +2277,7 @@ function createDailyTreasure(coin,gem,wallet,dragon){
  }
  function close(){
   cancelAnimationFrame(raf);weekly.close();fx.width=1;claimAt=-1
-  claim.disabled=toggle.disabled=false;sheet.close()
+  claim.disabled=toggle.disabled=false;sheet.close();pondMap.drawTrim();pondMap.animate(0,true)
  }
  claim.onclick=()=>{
   if(!available()){close();return}
@@ -2272,7 +2330,7 @@ function createDailyTreasure(coin,gem,wallet,dragon){
    return true
   })
  }
- return {open,dress,jewel,reserve,spend,rewardAt,earn,collect,today,defaults,get persistent(){return wallet.persistent}}
+ return {open,dress,jewel,reserve,spend,rewardAt,earn,collect,today,defaults,names,orb,accessory,get persistent(){return wallet.persistent}}
 }
 
 
@@ -2515,7 +2573,7 @@ function createAirdrop(coin,gem,heart){
    start+=performance.now()-hiddenAt;hiddenAt=null;raf=requestAnimationFrame(stepOffer)
   }
  })
- return {open,jewel,get actor(){return actor??=createPondModel(1.5,true)},get equipped(){return equipped}}
+ return {open,jewel,removeLook(){equipped=false},get actor(){return actor??=createPondModel(1.5,true)},get equipped(){return equipped}}
 }
 
 // One transparent wordmark per world. The name stays readable to assistive

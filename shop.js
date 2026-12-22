@@ -191,7 +191,7 @@ function createPondShop(wallet,daily,coin,gem){
   wallet.reload();refresh();schedule();if(sheet.open)restart()
  })
  badge();schedule()
- return {open,companion}
+ return {open,companion,pals,pet}
 }
 
 // The same depth renderer used by Luma shades the joints and moving heads.

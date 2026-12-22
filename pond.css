@@ -341,6 +341,7 @@ body.mapping:has(dialog[open]) #pondHome *{animation-play-state:paused}
 
 #pondHome header #portrait{left:8.97cqw;top:10.26cqw;width:max(48px,15cqw);height:max(48px,18cqw)}
 #portrait #starCount{position:absolute;top:calc(50% + 5.5cqw);left:calc(50% + 2cqw);translate:-50% -50%;font:610 3.6cqw/1 Fredoka;color:#fffbe1;text-shadow:0 .3cqw #004538}
+#portrait.ranked #starCount{left:calc(50% + 4.85cqw);top:calc(50% + 5.75cqw);font-size:3.45cqw}
 #pondHome header #lives{left:26.54cqw;width:18.2cqw;font:610 5.1cqw/1 Fredoka;text-shadow:0 .4cqw #001c2280}
 #livesCanvas{position:absolute;top:50%;left:29%;translate:-50% -50%;width:12.3cqw;animation:heartBeat 6.9s ease-in-out infinite}
 #lives b{position:absolute;left:75%;top:50%;translate:-50% -50%}

@@ -1,0 +1,157 @@
+#vaultOpen canvas{width:106%;top:44%;translate:-50% -50%}
+#vaultOpen span{font-size:3.8cqw;white-space:nowrap}
+body:has(#pondVault[open]) #mapStage{visibility:hidden}
+body:has(#pondVault[open]) #pondHome{filter:blur(3px)}
+#pondVault{position:fixed;inset:auto;margin:0;max-width:none;max-height:none;padding:0;overflow:hidden;
+ container-type:size;border:0;border-radius:0;box-shadow:none;color:white;font-weight:580;
+ --outline:#3d104d;--card-edge:inset 0 .6em #fff,0 .7em #9a3e16,0 1em 1em #47045055}
+#pondVault[open]{display:grid;animation:none;place-items:center}
+#pondVault::backdrop{background:none;backdrop-filter:none}
+#pondVault [hidden]{display:none}
+#pondVault button{min-height:44px}
+#pondVault canvas{pointer-events:none}
+#vaultLayout{font-size:min(1cqw,.574cqh);width:min(100cqw,120em);height:100cqh;display:grid;
+ padding:2em 3.6em 5em;grid-template-rows:max(51px,16em) 34em max(46px,12em) 19em minmax(0,1fr);gap:1.3em}
+#vaultHead{position:relative;display:grid;place-items:center;z-index:2}
+#inventoryTitle{font:670 8.5em/1.2 Fredoka}
+#vaultClose,#vaultBack{position:absolute;width:clamp(44px,11cqw,52px);aspect-ratio:1;border-radius:50%;right:0;
+ font-size:clamp(27px,7cqw,34px);background:var(--exit);box-shadow:var(--exit-edge);text-shadow:0 .07em #801e1a;
+ -webkit-text-stroke:.085em #842609;paint-order:stroke fill}
+#vaultRack{position:relative;isolation:isolate;align-self:center;width:100%;height:100%}
+#inventoryHero{position:absolute;width:37em;height:37em;left:50%;top:46%;translate:-50% -50%;z-index:-1}
+#inventoryHero .giftSun{width:218%;opacity:.85}
+#inventoryHero canvas{width:100%;height:100%;filter:drop-shadow(0 1em .5em #4d035c88)}
+#vaultSlots{display:grid;width:100%;height:100%;grid-template-columns:1fr 1fr 34em 1fr 1fr;
+ grid-template-rows:repeat(2,minmax(0,1fr));gap:3.9em 1.7em;align-content:center;justify-items:center;align-items:center;padding:1em 0 2em}
+#vaultSlots button:nth-child(3),#vaultSlots button:nth-child(7){grid-column:4}
+#inventoryViews{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:3em;padding-inline:4em;z-index:1}
+#inventoryViews button{font:645 max(16px,5.2em)/1 Fredoka;border:2px solid #ffea8b;border-radius:2em;
+ background:var(--berry);box-shadow:0 .16em #76134a,0 .21em .17em #37034b7d}
+#inventoryViews button[aria-pressed=true]{background:var(--confirm);box-shadow:var(--confirm-edge);--outline:#174413}
+#inventoryViews button,#vaultTabs span,#vaultTools strong,#vaultCount,#pondVault .pondChoice,#vaultGrid i,#vaultSlots i{
+ -webkit-text-stroke:.14em var(--outline);paint-order:stroke fill;text-shadow:0 .085em var(--outline);letter-spacing:-.01em}
+#vaultTabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative;z-index:1;align-self:center;min-height:16em}
+#vaultTabs button{position:relative;isolation:isolate;display:grid;justify-items:center;align-content:center;gap:.3em;border-radius:2em}
+#vaultTabs button[aria-pressed=true]:before{content:"";position:absolute;inset:0 .2em -.5em;z-index:-1;
+ border:.54em solid #fff49b;border-radius:3em;background:linear-gradient(#ffde50,#ffab06 56%,#fa7500);box-shadow:0 .7em #b04003}
+#vaultTabs canvas{width:11em;height:11em;filter:drop-shadow(0 .45em .25em #43034a99)}
+#vaultTabs button:is(:first-child,:nth-child(2)) canvas{width:13em;object-fit:cover}
+#vaultTabs span{font:620 max(11px,3.37em)/1.1 Fredoka}
+#vaultShelf{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;min-width:0;padding:1.8em 1em .6em;
+ background:var(--berry);box-shadow:var(--gold-rim);border:2px solid #fff7bd;border-radius:5em;overflow:hidden;position:relative}
+#vaultTools{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:0 1.3em 1.5em 2em;
+ border-bottom:1px solid #ffd0ff75}
+#vaultTools div{display:grid;gap:.75em}
+#vaultTools strong{font:660 max(17px,5.2em)/1.08 Fredoka}
+#vaultCount{font:615 max(13px,3.9em)/1.1 Fredoka;color:#fff492}
+#vaultTools label{position:relative}
+#pondVault .pondChoice{display:grid;place-items:center;min-height:44px;font:625 max(13px,4em)/1.1 Fredoka;
+ width:8.6em;height:2.8em;padding:0 1.25em 0 .3em;text-align:center;
+ border:.13em solid #ffe99d;border-radius:2em;color:white;background:var(--soda);
+ --outline:#133e79;box-shadow:inset 0 .14em #92eaff,0 .16em #392072}
+#vaultSort option{color:#391348;background:white;text-shadow:none}
+#vaultTools label:after{content:"";position:absolute;right:2.5em;top:45%;border:1.34em solid transparent;border-top:1.63em solid white;
+ pointer-events:none;filter:drop-shadow(0 .45em #0b1240)}
+#vaultSlots button,#vaultGrid button[data-item]{position:relative;isolation:isolate;display:grid;justify-items:center;align-items:center;
+ width:100%;min-width:0;border-radius:3.6em}
+#vaultSlots button{height:100%;max-width:15em}
+#vaultSlots button:before,#vaultGrid button[data-item]:before{content:"";position:absolute;inset:0;border-radius:3em;z-index:-1;
+ border:max(1px,.46em) solid #ffd05b;background:var(--reward-paper);box-shadow:var(--card-edge)}
+#vaultSlots [data-state=empty]:before{background:linear-gradient(#491082dd,#7925c7dd);border-color:#ffdf9a;
+ box-shadow:inset 0 1em 1.4em #0003,0 .65em #540358}
+#vaultSlots [data-state=empty] canvas{filter:grayscale(1) brightness(2);opacity:.46}
+#vaultSlots canvas,#vaultGrid canvas{position:absolute;width:100%;height:100%;object-fit:contain;
+ filter:drop-shadow(0 .48em .2em #68295259)}
+#vaultSlots [data-state=empty] i,#vaultGrid i,#vaultSlots [data-state=count] i{position:absolute;top:-.3em;right:-.25em;
+ font:650 max(12px,3.8em)/1 Fredoka;display:grid;place-items:center;min-width:1.46em;height:1.46em;border-radius:1em;
+ padding-inline:.24em;box-shadow:0 .12em #0b1037;background:#2e368b;border:.115em solid #0b1037;font-style:normal}
+#vaultSlots [data-state=empty] i{color:white;background:linear-gradient(#a5f632,#27b319);font-size:max(14px,4.3em);min-width:1.33em;height:1.33em}
+#vaultGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;
+ gap:3.5em 2em;padding:3em 1.3em 4em;overflow:auto;overscroll-behavior:contain;
+ scrollbar-width:thin;scrollbar-color:#fff1c7aa transparent;scroll-padding-block:3em}
+#vaultGrid button[data-item]{aspect-ratio:.78;touch-action:pan-y;align-items:end;color:#65136b}
+#vaultGrid [data-item] canvas{height:78%;top:0;width:98%;align-self:start}
+#vaultGrid span{font:605 max(11.4px,3.34em)/1.08 Fredoka;white-space:nowrap;align-self:end;padding-bottom:.48em;letter-spacing:-.02em}
+#vaultGrid small{display:none}
+#vaultGrid.badgeGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:3.8em 3em;padding-inline:2.6em}
+#vaultGrid.badgeGrid [data-item]{aspect-ratio:.77}
+#vaultGrid.badgeGrid [data-item] canvas{height:70%}
+#vaultGrid.badgeGrid span{font-size:max(14px,4.3em)}
+#vaultGrid.badgeGrid small{display:block;color:#874588;font:540 max(11px,.81em)/1.26 Fredoka}
+#vaultGrid [data-state=on]:before{background:linear-gradient(#fffbcf,#ffdc47);box-shadow:inset 0 0 0 .62em #fffdd4,0 .82em #a54b10}
+#vaultGrid [data-state=count] i{color:white;background:#392080}
+#vaultGrid [data-state=on] i{background:linear-gradient(#8ef028,#15911e)}
+#vaultGrid [data-state=on] i:after{content:"";width:.64em;height:.34em;border:solid white;border-width:0 0 .2em .2em;rotate:-45deg;margin-top:-.16em}
+#vaultGrid [data-state=owned] i{display:none}
+#vaultGrid [data-state=lock]:before{background:linear-gradient(#fff9fe,#ffebfa 70%,#ffddf0)}
+#vaultGrid [data-state=lock] i{background:linear-gradient(#394b8e,#1c215a)}
+#vaultGrid [data-state=lock] i:after{content:"";width:.78em;height:.62em;background:#ffee8e;border-radius:.16em;margin-top:.35em}
+#vaultGrid [data-state=lock] i:before{content:"";position:absolute;width:.35em;height:.48em;top:.2em;border:.14em solid #ffee8e;border-radius:1em}
+#vaultGrid .vaultEmpty{grid-column:1/-1;color:white;font:600 max(15px,4.5em) Fredoka;background:#082452a8;border-radius:.7em;padding:.6em}
+#vaultDetail{position:absolute;inset:0;display:grid;place-items:center;background:#26054bd6;z-index:5;
+ font-size:min(1cqw,.72cqh)}
+#vaultBack{position:absolute;z-index:1;top:1.5em;right:1.5em;font-size:clamp(27px,7cqw,34px);top:10px;right:10px}
+#vaultPreview{display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;align-items:center;
+ gap:1.7em;min-height:0;position:relative;isolation:isolate;padding:10em 4em 6em;gap:3em;width:86em;height:111em;border:3px solid #ffdf61;border-radius:7em;box-shadow:var(--gold-rim);background:radial-gradient(ellipse at 50% 38%,#fc87f9,#a62ce2 60%,#600899)}
+#vaultStage{width:100%;height:100%;position:relative;min-height:0;isolation:isolate;pointer-events:none}
+#vaultStage:before{content:"";position:absolute;inset:-30% 0 -10%;z-index:-1;
+ background:radial-gradient(ellipse closest-side,#fffdb5,#fff8b45c 48%,transparent),
+ repeating-conic-gradient(from 12deg,#fff4c139 0deg 8deg,transparent 9deg 22.5deg);
+ mask:radial-gradient(ellipse closest-side,black 15%,transparent)}
+#vaultStage:after{content:"";position:absolute;bottom:5%;left:50%;translate:-50% 0;width:48%;height:15%;z-index:-1;border-radius:50%;
+ background:radial-gradient(ellipse,#3066b9 8%,#21edff 62%,#f5ffff 65%,#13c0fd 71%);
+ box-shadow:0 .7em #1172c6,0 1.25em #fff185,0 1.85em #c36309,0 2.4em #511467,0 2em 3em #340d85}
+#vaultStage canvas{height:94%;width:100%;object-fit:contain;filter:drop-shadow(0 1em .85em #40116166)}
+body:not(.still) #pondVault[open] #vaultStage canvas{animation:vaultFloat 3s ease-in-out infinite}
+@keyframes vaultFloat{50%{translate:0 -4%}}
+#vaultInfo{grid-row:2;display:grid;gap:1.3em;justify-items:center;width:100%;color:white;padding-top:1.4em}
+#vaultInfo>*{text-shadow:0 .09em #3c0c78;paint-order:stroke fill;-webkit-text-stroke:.14em #360f71}
+#vaultName{font:660 6.9em/1.09 Fredoka;letter-spacing:-.018em}
+#vaultSource{font:610 max(14px,4.1em)/1.16 Fredoka;color:#fff370}
+#vaultAbout{font:510 max(14px,4.05em)/1.16 Fredoka;max-width:98%;text-wrap:balance}
+#vaultAction{font:650 max(19px,5.35em)/1 Fredoka;padding:.38em 1.4em;min-width:49%;border-radius:3em;
+ background:var(--confirm);box-shadow:var(--confirm-edge);border:2px solid #edffa2;paint-order:stroke fill;
+ -webkit-text-stroke:.11em #175124;text-shadow:0 .08em #175124}
+#vaultAction.alt{background:var(--soda);border-color:#adf9ff;-webkit-text-stroke-color:#103585;text-shadow:0 .08em #103585;
+ box-shadow:inset 0 .1em .15em #afffff,inset 0 -.12em .1em #083ca7,0 .14em #1e136b}
+#vaultAction:disabled{cursor:default;color:#b7ffec;background:#272283be;box-shadow:inset 0 .1em .15em #21054c;
+ border-color:#92f5f3;-webkit-text-stroke:0;text-shadow:none}
+@container (aspect-ratio > 1.05){
+ #vaultLayout{font-size:min(.66cqw,1.15cqh);width:min(100cqw,182em);padding:2em 3em 4em;
+  grid-template-columns:41% minmax(0,1fr);grid-template-rows:max(49px,14em) 1fr max(44px,12em);gap:2em 4em}
+ #vaultHead{grid-area:1/1;position:static}
+ #vaultClose{right:2cqw;top:2cqh}
+ #vaultRack{grid-area:2/1;height:100%;display:grid;align-content:end}
+ #inventoryHero{width:32em;height:32em;top:27%}
+ #vaultSlots{height:26em;grid-template-columns:repeat(4,1fr);padding:0;gap:2.4em}
+ #vaultSlots button:nth-child(3),#vaultSlots button:nth-child(7){grid-column:auto}
+ #inventoryViews{grid-area:3/1;padding:0;gap:2em}
+ #inventoryViews button{font-size:max(14px,4.35em)}
+ #vaultTabs{grid-area:1/2;margin-right:max(52px,13em);min-height:13em}
+ #vaultTabs canvas{width:9em;height:9em}
+ #vaultTabs button:is(:first-child,:nth-child(2)) canvas{width:10em}
+ #vaultTabs span{font-size:max(10.5px,3em)}
+ #vaultShelf{grid-area:2/2/4/3}
+ #vaultGrid.badgeGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #vaultGrid.badgeGrid [data-item]{aspect-ratio:1.08}
+ #vaultGrid.badgeGrid [data-item] canvas{height:59%}
+ #vaultGrid.badgeGrid span{font-size:max(12px,3.4em);padding-bottom:.25em}
+}
+@container (max-width:350px){
+ #vaultGrid:not(.badgeGrid){grid-template-columns:repeat(3,minmax(0,1fr))}
+ #vaultGrid span{font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) #pondVault[open] #vaultGrid [data-item] canvas{
+  animation:collectibleFloat 4.6s ease-in-out var(--offset) infinite}
+ body:not(.still) #pondVault[open] #vaultGrid :is([data-kind=pal],[data-item=friend],[data-item=bird]) canvas{
+  animation-name:palHop;animation-duration:3.4s;transform-origin:50% 85%}
+ body:not(.still) #pondVault[open] #vaultGrid :is([data-kind=wear],[data-kind=extra],[data-kind=pass]) canvas{
+  animation-name:showAccessory}
+ body:not(.still) #pondVault[open] #vaultGrid :is([data-kind=shot],[data-kind=suite]) canvas{animation:none}
+ #pondVault:has(#vaultDetail:not([hidden])) #vaultLayout canvas{animation-play-state:paused!important}
+}
+@keyframes collectibleFloat{0%,100%{translate:0 1%}50%{translate:0 -3%}}
+@keyframes palHop{0%,20%,100%{translate:0 0;rotate:0deg}8%{translate:0 -7%;rotate:4deg}15%{rotate:-2deg}}
+@keyframes showAccessory{0%,100%{rotate:-3deg}50%{rotate:3deg;translate:0 -3%}}
+@media(prefers-reduced-motion:reduce){#vaultStage canvas{animation:none!important}}

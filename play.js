@@ -333,7 +333,7 @@ function step(dt){while(dt>1e-8){let h=min(1/120,dt);advance(h);dt-=h}}
 function loop(t){
  let dt=clamp((t-last)/1000,0,.075);last=t
  if(!paused&&!film&&!document.hidden){step(dt*(slow?.5:1));board()}
- if(pondMap.active&&!document.hidden&&!modal.open&&!$("pondSpin").open&&!$("pondDaily").open&&!$("specialDrop").open&&!$('quietPond').open&&!$('pondShop').open&&!$('lotusPass').open)pondMap.animate(dt)
+ if(pondMap.active&&!document.hidden&&!modal.open&&!$("pondSpin").open&&!$("pondDaily").open&&!$("specialDrop").open&&!$('quietPond').open&&!$('pondShop').open&&!$('lotusPass').open&&!$('pondVault').open)pondMap.animate(dt)
  pondMusic.update()
  requestAnimationFrame(loop)
 }
@@ -360,6 +360,7 @@ async function start(){
  const selected=[10,20].includes(rescueLevel)
  if(selected)level=rescueLevel
  const direct=selected||['#victory','#pause','#play'].includes(location.hash)||new URLSearchParams(location.search).has('hud')
+ files.push('inventory-badges','inventory-characters','inventory-glass','inventory-treasures','inventory-wardrobe','inventory-sets')
  const loader=loadingScreen(files.length+5)
  const fonts=['625 20px Fredoka','20px Material'].map(f=>document.fonts.load(f).then(loader.advance))
  await Promise.all([...fonts,marbleBlast.prepare().then(loader.advance),...files.map(async n=>{
@@ -377,6 +378,8 @@ async function start(){
  loader.finish()
  if(!direct&&location.hash==='#shop')pondMap.shop.open()
  if(!direct&&location.hash==='#pass')pondMap.pass.open()
+ if(!direct&&['#inventory','#vault'].includes(location.hash))pondMap.vault.open()
+ if(!direct&&location.hash==='#badges')pondMap.vault.open(true)
  returnToPond()
  last=performance.now()
  requestAnimationFrame(loop)

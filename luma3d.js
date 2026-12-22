@@ -141,7 +141,7 @@ function createPondModel(D,royal=false){
    ball(world,p[0],p[1],p[2]+3,r,r,r,j?0x00d5fb:0xf50d49,2)
   }
  }
- function geometry(t,n){
+ function geometry(t,n,coat,headwear){
   const cut=u=>{u=clamp(u);return u*u*(3-2*u)}
   const rise=(a,b)=>cut((t-a)/(b-a)),pulse=(a,len)=>sin(PI*clamp((t-a)/len))
   const hit=1.04+.32*max(0,n-1),u=clamp((t-hit-.08)/.55),leap=4*u*(1-u)*(n>=2?1:0)
@@ -217,8 +217,12 @@ function createPondModel(D,royal=false){
   }
   const head=model(yaw,pitch,roll,3*gaze,y+(presenting?1.8*cos(t*3):0),10)
   const body=model(yaw*.4,0,roll*.33,0,y,0)
+  if(juggling||presenting)fitting={head,body}
   ball(body,0,46,0,48,48,42,lime)
   ball(body,0,53,10,33,37,36,cream,1,7)
+  // Material 6 is the garment. The chin, legs and hands win the same
+  // depth test as the rest of the frog, including during a wave.
+  if(coat)ball(body,0,54,9,49,40,39,coat,6)
   for(const s of [-1,1]){
    const x=(47+13*leap)*s
    ball(body,x,62,-6,24,25,23,lime)
@@ -226,6 +230,7 @@ function createPondModel(D,royal=false){
    for(let i=-1;i<=1;i++)ball(body,x+i*11,83,23-4*abs(i),7,6,12,lime,1,4)
   }
   ball(head,0,4,0,74,46,54,lime,1,0,1)
+  if(headwear)ball(head,0,-39,14,34,15,21,lime,1,8)
   for(const s of [-1,1]){
    ball(head,38*s,-24,18,32,33,34,lime,1,11)
    ball(head,38*s,-24,35,25,25,25,0xffbf17,2,0,2)
@@ -259,9 +264,14 @@ function createPondModel(D,royal=false){
    const shoulder=point(body,35*s,40,16)
    if(juggling||presenting){
     const raised=presenting&&s===1?wave:0
-    const wrist=presenting?[s*(52+32*raised+6*raised*sin(14*t)),65-72*raised+2*sin(t*3),60]:juggleWrist(t/.5,s)
+    const wrist=presenting?[s*(52+21*raised+3*raised*sin(14*t)),65-72*raised+2*sin(t*3),60]:juggleWrist(t/.5,s)
     const elbow=[s*58,61+.42*(wrist[1]-37),37]
     arm(shoulder,elbow,13,11.5);arm(elbow,wrist,11.7,9.5)
+    if(coat){
+     const seam=u=>shoulder.map((v,i)=>mix(v,elbow[i],u))
+     arm(shoulder,seam(.62),16,15,coat)
+     arm(seam(.61),seam(.71),15.4,14,0xffbf22,4)
+    }
     ball(world,...wrist,15,10,12,lime,1,5)
     for(let i=-1;i<=1;i++){
      const tip=[wrist[0]+s*(3+i*10),wrist[1]-5-4*abs(i),wrist[2]+10-2*abs(i)]
@@ -337,20 +347,79 @@ function createPondModel(D,royal=false){
   g.putImageData(frame,0,0)
  }
  const offsets=[-w*10,-w*8-6,-w*8+6,-w*4-9,-w*4+9,8,-8,w*6-6,w*6+6,w*9]
- function draw(t,n){
-  depth.fill(-1000);rgba.fill(0);geometry(t,n);shade()
+ let fitting,garment,coverage
+ const cloth={wizard:0x6812b9,captain:0x11309b,hero:0xe21638,mantle:0xb20824}
+ function jacket(id,body){
+  if(!garment){
+   const layer=document.createElement('canvas')
+   layer.width=w;layer.height=h
+   garment=layer.getContext('2d')
+   coverage=garment.createImageData(w,h)
+  }
+  // Use only the visible torso pixels. The open neck on the collectible
+  // sits under the jaw, while the insignia stays on the rounded chest.
+  for(let i=0;i<N;i++)coverage.data[i*4+3]=mat[i]===6&&depth[i]>-500?255:0
+  garment.putImageData(coverage,0,0)
+  const [x,y]=point(body,0,id==='mantle'?65:58,38)
+  garment.save()
+  garment.globalCompositeOperation='source-in'
+  garment.scale(D,D);garment.translate(112+x,119+y)
+  garment.rotate(Math.atan2(body[4],body[0]))
+  drawInventoryArt(garment,id,0,0,id==='mantle'?112:106)
+  garment.restore()
+  g.drawImage(garment.canvas,0,0)
+ }
+ function draw(t,n,outfit){
+  fitting=null
+  const coat=!royal&&outfit&&cloth[outfit.costume]
+  depth.fill(-1000);rgba.fill(0);geometry(t,n,coat,!royal&&outfit?.headwear);shade()
+  if(outfit?.wings&&fitting){
+   // Anchor both wing roots at the shoulders, behind the moving arms.
+   g.save();g.scale(D,D);g.globalCompositeOperation='destination-over'
+   for(const side of [-1,1]){
+    const [x,y]=point(fitting.body,side*39,42,-12)
+    g.save();g.translate(112+x,119+y);g.scale(side,1)
+    g.rotate(.105*sin(t*PI))
+    g.drawImage(art['lotus-pass'],872,37,377,365,-6,-58,72,70)
+    g.restore()
+   }
+   g.restore()
+  }
+  if(outfit&&fitting&&!royal){
+   function wear(id,part,y,z,size,tilt=0){
+    if(!id)return
+    const [x,v]=point(part,0,y,z)
+    g.save();g.scale(D,D);g.translate(112+x,119+v)
+    g.rotate(Math.atan2(part[4],part[0])+tilt)
+    drawInventoryArt(g,id,0,0,size)
+    g.restore()
+   }
+   if(coat)jacket(outfit.costume,fitting.body)
+   const {head,body}=fitting
+   // Follow the underside of the moving jaw, including the sideways
+   // glance on Home. Keep the clasp on the chest during each head tilt.
+   const throat=point(head,0,49,0)[1]-body[7]
+   if(outfit.neck==='bow')wear('bow',body,throat+7,48,37)
+   if(outfit.neck==='pendant')wear('pendant',body,throat+12,48,46)
+   if(outfit.neck==='scarf')wear('scarf',body,throat+11,48,54)
+   wear(outfit.eyewear,head,-24,35,outfit.eyewear==='hearts'?141:148)
+   if(outfit.headwear==='royal')wear('diadem',head,-65,28,60)
+   if(outfit.headwear==='crown')wear('crown',head,-66,28,82)
+   if(outfit.headwear==='hat')wear('hat',head,-71,28,96,.17)
+  }
   return tile
  }
  let lastPose=''
- function shooter(a,t,kick,hot,aiming,still,cape=false){
+ function shooter(a,t,kick,hot,aiming,still,cape=false,outfit){
   const b=still?0:round(3*sin(t*2.9)),cycle=still?0:t%3.7
   blink=round(6*clamp(1-abs(cycle-3.44)/.105))/6
-  const key=[a,b,kick,blink,hot,aiming,cape].join('/')
+  const key=[a,b,kick,blink,hot,aiming,cape,outfit?.costume,outfit?.eyewear,outfit?.neck,outfit?.headwear,outfit?.wings].join('/')
   if(key===lastPose)return tile
   lastPose=key
   depth.fill(-1000);rgba.fill(0)
   const turn=a+PI/2,coat=hot?0xffbf19:0x9bec17,foot=hot?0xff9822:0x74ce0d
   const chest=model(0,0,turn,0,0,0)
+  const fabric=cloth[outfit?.costume]
   const push=kick/.55
   const head=model(0,0,turn,-sin(turn)*push,cos(turn)*push,6+b)
   // Crouched haunches, three toe pads per foot and short forearms.
@@ -363,15 +432,20 @@ function createPondModel(D,royal=false){
    ball(head,s*70,-22,5,12,16,13,coat,1,7)
    for(let j=-1;j<=1;j++)ball(head,(73+j*6)*s,-27+j*10,11,6,7,7,coat,1,3)
   }
-  if(cape){
+  if(cape||fabric){
    for(const s of [-1,1]){
     const silk=model(0,0,turn-s*.21,...point(chest,s*26,48,38))
-    ball(silk,0,0,0,20,37,7,0xcd1230)
+    ball(silk,0,0,0,20,37,7,fabric||0xcd1230)
     ball(silk,0,28,4,17,8,6,0xffcc32,4)
    }
   }
-  ball(chest,0,25,10,49+b,52,33,foot,1,5)
-  ball(chest,0,19,19,46,42,29,coat,1,6)
+  ball(chest,0,25,10,49+b,52,33,fabric||foot,1,5)
+  ball(chest,0,19,19,46,42,29,fabric||coat,1,6)
+  if(fabric)for(const side of [-1,1]){
+   const trim=model(0,0,turn+side*.25,...point(chest,side*38,42,44))
+   ball(trim,0,0,0,3,22,3,0xffbc22,4)
+   ball(trim,0,-16,2,6,6,5,0xffc327,4)
+  }
   ball(head,0,-16,9,63,43,37,cream)
   ball(head,0,-12,17,62,43,41,coat,1,3,4)
   if(kick>.05){
@@ -384,6 +458,29 @@ function createPondModel(D,royal=false){
    ball(head,s*35,-28-(aiming?2:0),47,21,21,20,coat,2,0,3)
   }
   shade()
+  if(outfit){
+   // Top view. Keep the front and rear ammo sockets clear and rotate
+   // everything in the same coordinate space as the head and shoulders.
+   g.save();g.scale(D,D);g.translate(112,119);g.rotate(turn)
+   if(outfit.wings)for(const side of [-1,1]){
+    g.save();g.globalCompositeOperation='destination-over';g.scale(side,1)
+    g.drawImage(art['lotus-pass'],872,37,377,365,51,-7,48,47);g.restore()
+   }
+   // From above, the collar fastens to one side of the spare marble.
+   // The crown points back, towards the shoulders, opposite the muzzle.
+   g.save();g.translate(30,20);g.rotate(PI-.38)
+   if(outfit.neck)drawInventoryArt(g,outfit.neck,0,0,outfit.neck==='bow'?33:38)
+   g.restore()
+   if(outfit.headwear){
+    const id=outfit.headwear==='royal'?'diadem':outfit.headwear
+    g.save();g.translate(0,5+push*.45);g.rotate(PI)
+    drawInventoryArt(g,id,0,0,id==='hat'?46:40)
+    g.restore()
+   }
+   g.translate(0,push)
+   if(outfit.eyewear)drawInventoryArt(g,outfit.eyewear,0,aiming?-30:-28,131)
+   g.restore()
+  }
   return tile
  }
  // A small Luma peers over the three Fever pearls. Render once per
@@ -472,6 +569,6 @@ function juggleWrist(beat,side){
  const q=min(1,t/dwell),s=clamp((t-dwell)/(1-dwell))
  const lift=side<0?.5-.5*cos(PI*q)+(.5*cos(PI*s)-.5):.5+.5*cos(PI*q)+(.5-.5*cos(PI*s))
  // The return pass crosses the belly while the high throw clears the eyes.
- const x=63+32*lift
+ const x=63+28*lift
  return [side*x,76-45*lift+8*sin(PI*q)-3*sin(PI*s),59]
 }

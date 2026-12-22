@@ -29,14 +29,14 @@ const lotusSeason=(()=>{
   return gain
  }
  const cosmetics={
-  1:['crown','Lotus crown','A heart-shaped jewel for Luma to wear on Home.'],
+  1:['crown','Lotus crown','A heart-shaped jewel for Home and play.'],
   10:['jewel','Lotus pearl','Add a violet lotus marble to Luma’s juggling act.'],
   15:['stars','Star cheers','Little golden stars dance around Luma on Home.'],
   20:['bird','Sunny','A baby phoenix flies beside Luma on Home.'],
   25:['trail','Star trail','Leave a golden sparkle behind regular shots.'],
   30:['garden','Petal pond','Two lotus flowers bloom on Luma’s lily pad.'],
   40:['set','Pearl set','Give all five of Luma’s juggling marbles a lotus finish.'],
-  50:['wings','Lotus wings','Spread golden wings behind Luma on Home.']
+  50:['wings','Lotus wings','Spread golden wings behind Luma on Home and in play.']
  }
  const free={1:['coins',100],2:['gems',1],3:['echo',1],4:['coins',75],5:['surge',1],10:['gems',2],15:['echo',1],20:['coins',200],25:['gems',3],30:['storm',1],40:['gems',5],50:['chest',1]}
  const regular=[['coins',75],['gems',1],['coins',50],['surge',1],['echo',1],['coins',100],['storm',1],['gems',2]]
@@ -61,7 +61,10 @@ const lotusSeason=(()=>{
   const p=s.lotusPass
   if(!p||!ready(p,r))return false
   p.claimed.push(r.id)
-  if(r.cosmetic)p.active.push(r.kind)
+  if(r.cosmetic){
+   if(r.kind==='set'||r.kind==='jewel')s.marbleSet=null
+   p.active.push(r.kind)
+  }
   else if(r.kind==='chest'){
    s.coins+=500;s.gems+=10
    const d=s.daily??=defaults()
@@ -94,18 +97,8 @@ function createAdventurePass(wallet,daily,coin,gem){
   const region=atlas[key],height=width*region[3]/region[2]
   c.drawImage(art['lotus-pass'],...region,x-width/2,y-height/2,width,height)
  }
- function wings(t){
-  if(!wearing('wings'))return
-  for(const side of [-1,1]){
-   c.save();c.translate(97+side*42,153);c.scale(side,1)
-   c.rotate(.1*sin(t*3))
-   c.drawImage(art['lotus-pass'],872,37,377,365,-8,-43,60,58)
-   c.restore()
-  }
- }
  function decorate(t){
   const bob=2.37*sin(t*PI/2)
-  if(wearing('crown'))sprite('crown',97,89+bob,40)
   if(wearing('bird')){
    c.save();c.translate(167+3*cos(t*3),142+4*sin(t*4));c.rotate(.07*sin(t*3));sprite('bird',0,0,47);c.restore()
   }
@@ -178,20 +171,22 @@ function createAdventurePass(wallet,daily,coin,gem){
   marbleObserver.unobserve(el)
   visibleMarbles.delete(el)
  }
- function icon(r){
+ function icon(r,observe=true){
   const canvas=document.createElement('canvas')
   const wide=r.kind==='wings'
-  canvas.width=wide?504:160;canvas.height=wide?220:160
+  const resolution=observe?1:2
+  canvas.width=(wide?504:160)*resolution;canvas.height=(wide?220:160)*resolution
   canvas.setAttribute('aria-hidden','true')
   if(wide)canvas.className='goldArt'
   const saved=c
   try{
-   c=canvas.getContext('2d');c.setTransform(wide?6.3:2,0,0,wide?6.3:2,canvas.width/2,canvas.height/2)
+   const scale=(wide?6.3:2)*resolution
+   c=canvas.getContext('2d');c.setTransform(scale,0,0,scale,canvas.width/2,canvas.height/2)
    c.lineCap=c.lineJoin='round'
    if(model.powers.includes(r.kind)||r.kind==='jewel'||r.kind==='set'){
     canvas.dataset.marble=r.kind
     paintMarble(canvas,reduced?0:performance.now()/1000)
-    marbleObserver.observe(canvas)
+    if(observe)marbleObserver.observe(canvas)
    }else if(atlas[r.kind])sprite(r.kind,0,0,79)
    else if(r.kind==='coins'||r.kind==='gems'){
     const draw=r.kind==='coins'?coin:gem
@@ -355,6 +350,7 @@ function createAdventurePass(wallet,daily,coin,gem){
   if(view)returnToTrack()
   else refresh()
   if(!granted.length)return
+  if(granted.some(r=>r.kind==='crown'))pondMap.special.removeLook()
   revealRows(new Set(granted.map(r=>r.id)))
   celebrate(granted)
   bell(2)
@@ -472,9 +468,13 @@ function createAdventurePass(wallet,daily,coin,gem){
      const current=s.lotusPass
      if(!current.claimed.includes(r.id))return false
      if(current.active.includes(r.kind))current.active=current.active.filter(k=>k!==r.kind)
-     else current.active.push(r.kind)
+     else{
+      if(r.kind==='set'||r.kind==='jewel')s.marbleSet=null
+      current.active.push(r.kind)
+     }
      return true
     })
+    if(r.kind==='crown'&&wearing('crown'))pondMap.special.removeLook()
     returnToTrack();toast(r.label+(wearing(r.kind)?' equipped':' put away'))
    })
    else paragraph('Already collected')
@@ -495,7 +495,7 @@ function createAdventurePass(wallet,daily,coin,gem){
   const r=$('pondHome').getBoundingClientRect()
   Object.assign(dialog.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})
  }
- function open(){
+ function open(tier){
   if(dialog.open)return
   wallet.updateDaily(s=>{
    if(s.lotusPass)return false
@@ -504,7 +504,7 @@ function createAdventurePass(wallet,daily,coin,gem){
   view=null;panel.hidden=true;$('passLayout').inert=false
   notice.textContent='';fit();dialog.showModal();refresh();$('passClose').focus()
   const p=read()
-  jump(model.pending(p)[0]?.n??Math.min(model.limit,model.tier(p)+1))
+  jump(tier??model.pending(p)[0]?.n??Math.min(model.limit,model.tier(p)+1))
   syncClock();revealRows()
  }
  function close(){
@@ -512,7 +512,7 @@ function createAdventurePass(wallet,daily,coin,gem){
   cancelAnimationFrame(animation)
   for(const a of dialog.getAnimations({subtree:true}))if(!a.animationName)a.cancel()
   for(const el of dialog.querySelectorAll('.vaultPrize')){retireMarble(el);el.remove()}
-  dialog.close();pondMap.animate(0,true)
+  dialog.close();pondMap.drawTrim();pondMap.animate(0,true)
  }
  $('passTasks').onclick=()=>openPanel('missions',$('passTasks'))
 
@@ -545,5 +545,5 @@ function createAdventurePass(wallet,daily,coin,gem){
   if(dialog.open)syncClock()
  })
  update()
- return {open,clear,wearing,wings,decorate,marble,resetRound(){earned=0},get earned(){return earned}}
+ return {open,clear,wearing,decorate,marble,icon,paintMarble,resetRound(){earned=0},get earned(){return earned}}
 }

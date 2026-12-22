@@ -61,6 +61,10 @@ function marble(i,x,y,r=R,pose=sphere.identity){
  if(r<=0)return
  if(c===ctx&&pondMap.special.equipped)return pondMap.special.jewel(i,x,y,r,reduced?sphere.identity:pose)
  circle(x,y+2.5,r+.6,'#03181777');circle(x,y+.6,r+.5,'#132a2d')
+ if(c===ctx&&pondMap.vault.set){
+  const turn=reduced||!rollingGlass?0:pose[2]+pose[5]*.65
+  return drawSetMarble(c,pondMap.vault.set.i,i,x,y,r,turn)
+ }
  if(rollingGlass)sphere.draw(i,x,y,r,reduced?sphere.identity:pose)
  else c.drawImage(glass[i],x-r,y-r,r*2,r*2)
 }
@@ -146,7 +150,9 @@ function board(){
  const load=reduced?1:clamp((.15-recoil)/.115)
  const seated=load*load*(3-2*load)
  const muzzle=origin(angle,37-kick-7*(1-seated))
- const pose=shooter3d.shooter(angle,t,kick,fever>0||pondMap.special.equipped,!!aim,reduced,pondMap.special.equipped&&!fever)
+ const specialLook=fever>0||pondMap.special.equipped
+ const pose=shooter3d.shooter(angle,t,kick,specialLook,!!aim,reduced,pondMap.special.equipped&&!fever,
+  specialLook?null:pondMap.vault.outfit)
  c.save()
  c.shadowColor='#002029b0';c.shadowOffsetY=7;c.shadowBlur=9
  c.drawImage(pose,x-112*.55,y-119*.55,224*.55,224*.55)
