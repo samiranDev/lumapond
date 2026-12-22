@@ -75,6 +75,7 @@ function setup(n){
  loaded=level===2?1:2;next=level===2?2:0
  hunt=0;stage=1;remaining=level===20?0:level===1?4:level<5?6:level>=10?10:8
  total=remaining+balls.length;rescue.reset();beginFeed();buildBase();controls();sync()
+ firstSteps.reset()
 }
 function target(a){
  let best=Infinity,b=null,side=1
@@ -112,6 +113,7 @@ function effect(kind,p,c=1,life=.52,text='',src=null){
 function powerCount(i){return stock[i]+pondMap.daily.reserve(i)}
 function fire(a){
  if(ended||paused||plunge||rescue.failing||shot||join||wait>0||entry>0||swapAnim)return
+ firstSteps.dismissTip()
  if(arm!==-1&&!fever&&!stock[arm]&&!pondMap.daily.spend(arm))return
  if(mode==='Rescue')rescue.launch()
  started=true;combo=0;angle=a;const hit=target(a)
@@ -228,6 +230,7 @@ function finish(win){
   return
  }
  ended=true
+ firstSteps.done()
  if(win)pondMap.pass.clear(level,victory.stars())
  audio(win?'win':'lose');result(win)
 }
@@ -291,6 +294,9 @@ function advance(dt){
   return
  }
  if(!balls.length)return
+ // During the guided decisions only, give the player unlimited time.
+ // Entry, flight, contact, cascades and both wave transitions run above.
+ if(firstSteps.active)return
  if(mode==='Rescue'){
   // No deadline before the first shot, during a flight, a join or a wave change.
   if(!rescue.running)return

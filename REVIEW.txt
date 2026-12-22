@@ -9,6 +9,26 @@ It samples Home, the Level 6 combo demo and a staged three-star Level 10 win.
 It uses the game animation clock. It does not measure phone performance.
 Older clips and screenshots without the Rainbow prefix show earlier colors.
 
+First game
+On a fresh profile, tap Play. A translucent hand shows each gesture twice
+and then waits. Tap the red pair. Drag from the frog toward the green pair
+and release. In wave two, tap the frog to swap, tap the green pair and drag
+to the yellow pair for the free Fever shot. The chain waits for each choice.
+Wrong gestures spend nothing. The practice wave starts with green marbles
+on both ends so they meet after the red match. Skip keeps the current board
+and releases the controls. Ordinary Level 1 starts retain their blue end.
+
+Skipping or finishing is remembered locally, separately from the wallet.
+For another child, open Level 1, tap the wave counter and choose Restart
+with guide. The guide replaces the current round. Reduced motion uses a
+still hand. The silent Learn-Level-1.mp4 uses scripted pointer input at
+24 frames per second and shows the guide from Home through victory.
+
+Regular levels start directly. Marble Hunt, Frenzy, fireflies, ice, Crystal
+Drop and Floodgate Escape each show a short tip the first time they appear.
+Keep playing or tap Got it to dismiss. The wave or goal counter still opens
+help on demand. Without browser storage the reminders reset on reload.
+
 The level map keeps the water reflections and butterflies without fish.
 The small fish during gameplay are unchanged.
 
@@ -271,8 +291,8 @@ Older River and Calm videos show previous versions.
 The Android game, purchases, advertising, signing and saves remain unchanged.
 
 THE CURRENT VERSION
-The lesson waits for Play. Tap the wave counter to reopen it during a
-level. Resume keeps the current shot, score, powers and chain in place.
+Tap the wave counter during a level to open the optional lesson.
+Resume keeps the current shot, score, powers and chain in place.
 Level 5 uses the no-loss Frenzy rule. Blue
 Marble Hunt on levels 3 and 11 stays optional. The lesson, Pause and
 Victory use one curved title renderer and the same illustrated frame.

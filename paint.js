@@ -86,6 +86,7 @@ function ripple(x,y,r,a){
  c.restore()
 }
 function board(){
+ firstSteps.orient()
  const t=animTime
  if(pondBed){
   c.drawImage(pondBed,0,0,W,H)
@@ -178,6 +179,7 @@ function board(){
    marble(i?next:loaded,mix(muzzle.x,p.x,u)+sin(angle)*bend,mix(muzzle.y,p.y,u)-cos(angle)*bend,mix(R,10.5,u))
   }
  }
+ firstSteps.draw()
 }
 function attraction(){
  const {l,r,delay,gap}=join

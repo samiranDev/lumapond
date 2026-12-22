@@ -473,6 +473,7 @@ function powerDock(){
  feverGauge()
 }
 function hudMessage(){
+ if(firstSteps.visible&&!wait&&!entry)return ''
  if(ended)return ''
  if(plunge)return 'Into the whirlpool!'
  if(rescue.failing)return 'The brake slipped!'

@@ -1,0 +1,30 @@
+/* The fingertip never receives pointer events. Only Skip sits above play. */
+#playHand{position:absolute;width:31%;left:74%;top:25%;pointer-events:none;opacity:.83;rotate:-24deg;transform-origin:23% 12%}
+body:not(.still) #playHand{animation:playTap 1.28s ease-in-out .35s 2}
+@keyframes playTap{
+ 0%,100%{transform:translateY(0)}
+ 45%{transform:translateY(-13%)}
+ 64%{transform:scale(.87)}
+}
+body:not(.mapping) #playHand,body:has(dialog[open]) #playHand,#playHand[hidden],
+#guideStrip[hidden],body.mapping #guideStrip,body:has(#modal[open]) #guideStrip{display:none}
+#guideStrip{
+ position:absolute;left:50%;translate:-50% -50%;width:min(94%,376px);
+ display:flex;align-items:center;gap:8px;pointer-events:none;user-select:none;
+ font:615 clamp(15px,4.7vw,19px)/1.13 Fredoka;color:#fffdf4;text-align:center;
+}
+#guideCue,#guideSkip{
+ border:2px solid #ffdd50;border-radius:28px;
+ box-shadow:inset 0 2px 1px #ffffff70,0 3px #914614,0 5px 7px #1b065560;
+ text-shadow:0 2px 1px #321458;
+}
+#guideCue{flex:1;display:grid;place-items:center;padding:8px 12px;min-height:46px;
+ background:linear-gradient(#8228c8,#531088);text-wrap:balance}
+#guideSkip{background:var(--soda);border-color:#fffada;pointer-events:auto;min-width:68px;
+ padding:0 14px;box-shadow:inset 0 2px 2px #fffc,0 3px #1052b2,0 5px 6px #0a164d73}
+#guideStrip[data-ready] #guideCue{background:linear-gradient(#48c71d,#057040);text-shadow:0 2px #11482f}
+#guideStrip[data-small]{font-size:14px;gap:4px}
+#guideStrip[data-small] #guideCue{padding:5px 6px}
+#guideStrip[data-small] #guideSkip{min-width:48px;padding:0 6px}
+#modal .goal-text .guideReplay{display:block;margin:5px auto 0;color:#6a1479;text-decoration:underline;
+ text-underline-offset:3px;font:605 20px Fredoka;min-height:var(--tap);padding:0 12px}

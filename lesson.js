@@ -75,7 +75,7 @@ const lesson=(()=>{
   modal.style.removeProperty('width')
   modal.style.removeProperty('height')
  }
- function open(first){
+ function open(){
   const free=mode==='Frenzy'
   const saving=mode==='Rescue'
   const title=saving?'Save the explorer!':free?'Marble Frenzy':'Clear all marbles'
@@ -84,15 +84,16 @@ const lesson=(()=>{
    level===3||level===11?'Bonus · Clear 3 blue for +500':
    level===8||level===14?'Match frozen marbles twice.':
    ''
-  const info=first?'Level '+level:level===20?'Keys '+rescue.keys+' of 3':'Wave '+stage+' of 2'
+  const info=level===20?'Keys '+rescue.keys+' of 3':'Wave '+stage+' of 2'
+  const replay=level===1&&!firstSteps.active
   const instructions=saving?'<b>'+names[level-1]+' · '+rescue.seconds+'s</b><div>'+(level===10?'Matches lift the crystal!':'Beat the rising water!')+'</div>':'<b>Match 3 of the same color.</b><div>Drag to aim. Release to shoot.</div>'
   show('<div class="stage nap"><canvas width="640" height="328" aria-hidden="true"></canvas>'+
    '<section class="pauseFrame">'+frameTitle(info)+
    '<div class="task-name" id="goal-title">'+title+'</div>'+
    '<canvas class="example" width="600" height="232" aria-hidden="true"></canvas>'+
-   '<div class="goal-text" id="goal-text">'+instructions+'<div>'+goal+'</div>'+
-   (tip?'<strong>'+tip+'</strong>':'')+'</div>'+
-   '<div class="wins">'+btn('back','<span class="icon" aria-hidden="true">&#xf00a0;</span>'+(first?'Play':'Resume'),'advance')+'</div></section></div>',false)
+   '<div class="goal-text" id="goal-text">'+instructions+(replay?'':'<div>'+goal+'</div>')+
+   (replay?btn('replayGuide','Restart with guide','guideReplay'):tip?'<strong>'+tip+'</strong>':'')+'</div>'+
+   '<div class="wins">'+btn('back','<span class="icon" aria-hidden="true">&#xf00a0;</span>Resume','advance')+'</div></section></div>',false)
   if(saving)modal.querySelector('.nap').classList.add('saving')
   modal.classList.add('celebrate','resting','lesson')
   modal.setAttribute('aria-labelledby','restTitle goal-title')
@@ -102,7 +103,7 @@ const lesson=(()=>{
   g.scale(2,2);hero.scale(2,2)
   const frog=document.createElement('canvas')
   frog.width=frog.height=256
-  active={g,hero,pose:frog.getContext('2d'),first,start:performance.now(),wrap:modal.querySelector('.stage')}
+  active={g,hero,pose:frog.getContext('2d'),start:performance.now(),wrap:modal.querySelector('.stage')}
   resize()
   modal.focus({preventScroll:true})
   modal.scrollTop=0
@@ -119,5 +120,5 @@ const lesson=(()=>{
   active.tick=-1
   draw(performance.now())
  }
- return {open,close,resize,illustrate,get beforePlay(){return !!active?.first}}
+ return {open,close,resize,illustrate}
 })()

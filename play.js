@@ -105,10 +105,13 @@ function applyPondPalette(){
 const available=()=>!paused&&!ended&&!plunge&&!rescue.failing&&!join&&!shot&&!swapAnim&&!wait&&!trick&&entry<=0
 function swap(){
  if(!available()||arm>=0)return
+ if(firstSteps.active&&!firstSteps.swapping)return firstSteps.retry()
+ firstSteps.dismissTip()
  ;[loaded,next]=[next,loaded];if(!reduced)swapAnim={age:0};audio('swap')
 }
 function power(i){
- if(!available())return
+ if(!available()||firstSteps.active)return
+ firstSteps.dismissTip()
  if(!powerCount(i)&&!fever){panel('empty',i);return}
  arm=arm===i&&!fever?-1:i;audio('swap');sync()
 }
@@ -176,7 +179,10 @@ function action(a){
   }
  }
  unlock()
- if(a==='goal'){if(!ended&&!plunge)lesson.open(false);return}
+ if(a==='replayGuide'){
+  dismiss();setup(1);firstSteps.reset(true);board();canvas.focus({preventScroll:true});return
+ }
+ if(a==='goal'){if(!ended&&!plunge)lesson.open();return}
  if(a.startsWith('celebrate'))return victory.sample(+a.slice(-1))
  if(a==='delivery'){support.open('delivery');audio('bloom');return}
  if(['pause','levels','settings','help','feverInfo'].includes(a)){panel(a);return}
@@ -205,7 +211,7 @@ function action(a){
  if(a==='demo'){setup(6);trick=.72;sync();return}
  else if(a.startsWith('go'))setup(+a.slice(2))
  else {setup(level+(a==='prev'?-1:a==='reset'?0:1));if(a==='gift'){stock[2]++;sync()}}
- board();lesson.open(true)
+ board()
 }
 document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if(b&&ready)action(b.dataset.action)})
 modal.addEventListener('input',e=>{
@@ -244,8 +250,10 @@ canvas.onpointerdown=e=>{
  const p=pointer(e)
  if(!wide&&(p.y<83||p.y>H-104))return
  if(wide&&(p.x<80||p.x>W-80))return
+ const onFrog=hypot(p.x-anchor.x,p.y-anchor.y)<50
+ if(!firstSteps.start(p,onFrog))return
  canvas.setPointerCapture(e.pointerId)
- drag={...p,id:e.pointerId,onFrog:hypot(p.x-anchor.x,p.y-anchor.y)<50,old:angle}
+ drag={...p,id:e.pointerId,onFrog,old:angle}
  if(!drag.onFrog){aim=p;angle=dir(p)}
 }
 function move(e){
@@ -256,17 +264,18 @@ function move(e){
 canvas.onpointermove=move
 canvas.onpointerup=e=>{
  if(e.pointerId!==drag?.id)return
- move(e);drag=null
+ move(e);const gesture=drag;drag=null
+ if(firstSteps.active)return firstSteps.release(pointer(e),gesture)
  if(aim){aim=null;fire(angle)}else swap()
 }
-canvas.onpointercancel=()=>{if(drag)angle=drag.old;drag=null;aim=null}
+canvas.onpointercancel=()=>{if(drag)angle=drag.old;drag=null;aim=null;if(firstSteps.active)firstSteps.retry()}
 window.onkeydown=e=>{
  if(!ready||paused||e.target.tagName==='BUTTON'&&e.code==='Space')return
  if(e.key==='Escape'){e.preventDefault();panel('pause');return}
  if(e.code==='Space'&&entry){e.preventDefault();unlock();finishFeed();return}
  if(!available())return
  unlock()
- if(e.code==='Space'){e.preventDefault();fire(angle)}
+ if(e.code==='Space'){e.preventDefault();firstSteps.keyboard()}
  if(e.key==='s')swap()
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();angle+=e.key==='ArrowLeft'?-.035:.035;aim=true}
 }
@@ -298,7 +307,7 @@ function fitPaused(){
  $('frame').style.width=view.W*view.scale+'px'
  $('pondHome').style.bottom=slot+'px'
  $('slot').hidden=!slot;$('slot').style.height=slot+'px'
- controls(false);sync()
+ controls(false);sync();firstSteps.position()
  if(modal.open)placeDialog()
 }
 window.onresize=()=>{
@@ -311,16 +320,12 @@ window.onresize=()=>{
  }
  if(!ready)return
  if(modal.open){
-  if(lesson.beforePlay){
-   const inventory=stock.slice()
-   fit();stock=inventory;sync();board();lesson.resize();return
-  }
   fitPaused();placeDialog();restPanel.resize();lesson.resize()
   if(victory.resize()||rescue.visible)refitAfterResult=true
   board();return
  }
  if(refitAfterResult){refitAfterResult=true;return}
- if(mode==='Rescue'&&!ended){fitPaused();board();return}
+ if((mode==='Rescue'||firstSteps.active)&&!ended){fitPaused();board();return}
  fit();board()
 }
 window.addEventListener('scroll',()=>{if(modal.open)placeDialog()},{passive:true})
@@ -366,10 +371,8 @@ async function start(){
  prepare();loader.advance();await loader.paint()
  fit();ready=true;board()
  if(!direct)pondMap.open(true)
- else if(selected)lesson.open(true)
  else if(location.hash==='#victory')victory.preview()
  else if(location.hash==='#pause'){finishFeed();board();panel('pause')}
- else lesson.open(true)
  loader.advance()
  loader.finish()
  if(!direct&&location.hash==='#shop')pondMap.shop.open()

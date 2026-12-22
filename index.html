@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="shop.css">
 <link rel="stylesheet" href="pass.css">
 <link rel="stylesheet" href="popups.css">
+<link rel="stylesheet" href="guide.css">
 <body class="mapping">
 <section id="mapLoading" aria-label="Loading Luma Pond">
  <!-- Reserved for the publisher logo. -->
@@ -37,6 +38,10 @@
  <div id="frame">
   <canvas id="pond" width="780" height="1688" aria-label="Marble shooter. Aim with the pointer and release to shoot. Tap the frog to swap. Use arrow keys to aim, Space to shoot, S to swap." tabindex="0"></canvas>
   <div id="inputs"></div>
+  <div id="guideStrip" hidden>
+   <span id="guideCue" role="status" aria-live="polite"></span>
+   <button id="guideSkip" aria-label="Skip introduction">Skip</button>
+  </div>
 <section id="pondHome" aria-label="Luma Pond home and level map">
  <canvas id="mapBed" aria-hidden="true"></canvas>
  <canvas id="pondHighlights" aria-hidden="true"></canvas>
@@ -302,6 +307,7 @@
 <script src="crystal.js"></script>
 <script src="rescue.js"></script>
 <script src="lesson.js"></script>
+<script src="guide.js"></script>
 <script src="shop.js"></script>
 <script src="pass.js"></script>
 <script src="islands.js"></script>

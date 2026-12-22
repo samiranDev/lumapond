@@ -842,6 +842,7 @@ const pondMap=(()=>{
   $('starCount').setAttribute('aria-label',sum+' stars earned')
   play.firstElementChild.textContent=resume?'Resume':'Play'
   play.lastElementChild.textContent='Level '+current
+  firstSteps.home(current,resume)
   paintWorldName(retreat.querySelector('.homeTitle'),worlds[floor((current-1)/4)])
   syncSidebar(current)
   play.setAttribute('aria-label',(resume?'Resume':'Play')+' level '+current)
@@ -892,7 +893,6 @@ const pondMap=(()=>{
   }else{
    level=n;fit();board()
    if(action==='demo'){trick=.72;sync()}
-   else lesson.open(true)
   }
   if(!modal.open)canvas.focus({preventScroll:true})
  }
