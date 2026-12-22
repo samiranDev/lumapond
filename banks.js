@@ -1,11 +1,11 @@
 // Terrain follows the distance samples used for collision. These five palettes
 // and twelve small scenery sprites are shared across all route seeds.
 const banks=[
- ['#063536','#135542','#4a997a','#87d5a3','#eaffbd',[8,8,4,3]],
- ['#072f32','#39483e','#948869','#cfbe92','#fff7cb',[0,2,1,3]],
- ['#121545','#213377','#4967b1','#6ebdf8','#e1fcff',[9,5,9,5]],
- ['#321c46','#6b405f','#b66f8b','#eaa9b8','#fff2ce',[10,6,10,6]],
- ['#382714','#7b461c','#be7927','#efb54f','#fff19c',[11,7,11,1]]
+ ['#472164','#7143ae','#a788f3','#dfbeff','#fffaff',[8,8,4,3]],
+ ['#015870','#138d96','#4cd7bb','#99ffda','#fffed6',[0,2,1,3]],
+ ['#232265','#364eb0','#55abff','#a6ecff','#efffff',[9,5,9,5]],
+ ['#821356','#bd3281','#f38cc1','#ffd1e6','#fff5f9',[10,6,10,6]],
+ ['#843315','#b65c14','#fcb428','#ffe37f','#fffbd6',[11,7,11,1]]
 ]
 let mouthAngle=0,fall=null
 // The four original props share one square atlas. Uniform destination sizes
@@ -45,8 +45,8 @@ function sculptBanks(){
  const [deep,dark,mid,pale,gloss]=banks[world],rng=randomStream(level+229)
  const rail=section(0,lengthPx,0)
  c.save();c.lineCap=c.lineJoin='round'
- c.shadowColor='#00192f99';c.shadowBlur=14
- pathStroke(rail,'#00121fc4',D+24,6)
+ c.shadowColor='#26136c66';c.shadowBlur=14
+ pathStroke(rail,'#27136692',D+24,6)
  c.shadowBlur=0
  pathStroke(rail,deep,D+23,4)
  pathStroke(rail,dark,D+21,2)
@@ -64,10 +64,10 @@ function sculptBanks(){
    ;[dark,sun?pale:gloss,pale,sun?pale:mid,sun?mid:dark].forEach((v,j)=>g.addColorStop([0,.14,.31,.74,1][j],v))
    const slab=ledge(a,b+.55,seam-.35,outer,side)
    c.save();c.fillStyle=g;c.fill(slab);c.clip(slab)
-   c.fillStyle=rng()>.45?'#43313320':'#ffefab1d';c.fill(slab)
+   c.fillStyle=rng()>.45?'#30169908':'#fffbea10';c.fill(slab)
    const o=edge(a,side*seam),e=edge(a+2+rng()*3,side*(outer+2))
-   line(o.x,o.y,e.x,e.y,1.1,'#19263533')
-   line(o.x+1,o.y+.4,e.x+1,e.y+.4,.8,'#ffffc040')
+   line(o.x,o.y,e.x,e.y,1.1,'#3211660c')
+   line(o.x+1,o.y+.4,e.x+1,e.y+.4,.8,'#ffffff1b')
    if(world===2){
     c.beginPath();c.moveTo(o.x,o.y);c.lineTo(q.x,q.y);const v=edge(b,seam*side)
     c.lineTo(v.x,v.y);c.fillStyle='#4afaff57';c.fill()
@@ -83,7 +83,7 @@ function dressBanks(){
  const rng=randomStream(1369+level),types=banks[world][5]
  fall=world===1?findFall():null
  for(const side of [-1,1]){
-  if(world<=1){
+  if(world===1){
    // Irregular moss grows on the cap, leaving the water-facing bevel intact.
    for(let s=2;s<lengthPx-10;s+=2.5){
     const cover=.55*sin(s*.084+side)+.3*cos(.137*s+level)+.21*sin(s*.235)

@@ -47,7 +47,7 @@ const pondMap=(()=>{
   if(index===2)spin.open()
  })
  // Anchor each halo to the actual reward, including the landscape layout.
- for(const id of ['dailyPanel','prizeWheel']){
+ for(const id of ['dailyPanel','prizeWheel','quietHero']){
   const sun=document.createElement('div')
   sun.className='giftSun';sun.setAttribute('aria-hidden','true')
   for(const side of [-1,1]){
@@ -85,7 +85,7 @@ const pondMap=(()=>{
    for(const [x,w] of [[69,109],[185,68],[260,68]]){
     box(x,21,w,37,18,'#003f47a3')
     box(x,19,w,37,18,gradient(19,37,pondColors.trim))
-    box(x+1.6,20.6,w-3.2,33.8,17,gradient(20,35,[pondColors.ink,pondColors.middle,'#087668']))
+    box(x+1.6,20.6,w-3.2,33.8,17,gradient(20,35,['#cb64ff','#8624d3','#591298','#7f16ca']))
    }
    portrait()
    c.save();c.translate(199,38);c.scale(.9,.9);coin(0,0);c.restore()
@@ -161,7 +161,7 @@ const pondMap=(()=>{
    box(-13,-22,26,6,2,'#da1444');oval(0,-17,22,3,'#b94c02');oval(0,-19,22,3,'#ffe35c')
   }
   box(-24,18,48,22,11,'#663211');box(-24,17,48,21,11,gradient(17,20,champagne))
-  box(-22,19,44,17,9,gradient(19,17,['#138568','#003937']))
+  box(-22,19,44,17,9,gradient(19,17,['#c038f2','#540988']))
   c.drawImage(medal,-24,16,22,22);c.restore()
  }
  function heart(){
@@ -350,10 +350,7 @@ const pondMap=(()=>{
    }
   }
  }
- noAds.onclick=()=>{
-  badgeAge=0
-  $('live').textContent='No Ads animation preview'
- }
+ noAds.onclick=createQuietPond(coin)
  function flap(age){
   const f=pulse(0,1.38,age),lift=f*(.57+.43*sin(13*age))
   const saved=c
@@ -621,28 +618,29 @@ const pondMap=(()=>{
   scrollY:0,time:0,frame:-1,dirty:true}
 ﻿ // The horizon, waterfall and its moving highlights use the same uniform crop.
  function drawGarden(g,v,area){
-  const img=art['sunlit-garden']
-  const w=max(v.w,v.h*.642),h=w*img.height/img.width
-  const x=(v.w-w)*.5,y=min(0,v.h*.303-h*.321)
+  const img=art['rainbow-garden']
+  const w=max(v.w,v.h*.674),h=w*img.height/img.width
+  const x=(v.w-w)*.5,y=min(v.h*.066,v.h*.366-h*.321)
   v.garden={x,y,w,h,area}
   const wash=g.createLinearGradient(0,0,0,v.h)
-  wash.addColorStop(0,'#53dce0');wash.addColorStop(.67,'#008f9e');wash.addColorStop(1,'#005764')
+  wash.addColorStop(0,'#1195ff');wash.addColorStop(.62,'#00ccff');wash.addColorStop(1,'#008adf')
   g.fillStyle=wash;g.fillRect(0,0,v.w,v.h)
   g.save()
+  if(y>0)g.drawImage(img,0,0,img.width,1,x,0,w,y+1)
   g.drawImage(img,x,y,w,h)
   g.restore()
   g.save();g.translate(x,y);g.scale(w/1043,w/1043);g.clip(openWater,'evenodd')
   g.scale(1043/w,1043/w);g.translate(-x,-y)
-  pondLight.depth(g,v.w,v.h,.24)
+  pondLight.depth(g,v.w,v.h,.08)
   g.restore()
   const shade=g.createLinearGradient(0,0,0,v.h)
-  for(const [u,opacity] of [[0,.34],[.14,0],[.34,.03],[.6,.17],[.86,.34],[1,.56]]){
-   shade.addColorStop(u,'rgba(0,41,53,'+opacity+')')
+  for(const [u,opacity] of [[0,.13],[.14,0],[.34,0],[.6,.02],[.86,.08],[1,.18]]){
+   shade.addColorStop(u,'rgba(40,29,140,'+opacity+')')
   }
   g.fillStyle=shade;g.fillRect(0,0,v.w,v.h)
   if(y+h<v.h){
    const fade=g.createLinearGradient(0,y+h-90,0,y+h)
-   fade.addColorStop(0,'#01667500');fade.addColorStop(1,'#016675')
+   fade.addColorStop(0,'#008adf00');fade.addColorStop(1,'#008adf')
    g.fillStyle=fade;g.fillRect(0,y+h-90,v.w,v.h)
   }
  }
@@ -1012,7 +1010,7 @@ const pondMap=(()=>{
   $('starCount').setAttribute('aria-label',sum+' stars earned')
   play.firstElementChild.textContent=resume?'Resume':'Play'
   play.lastElementChild.textContent='Level '+current
-  retreat.querySelector('.homeTitle').textContent=worlds[floor((current-1)/4)]
+  paintWorldName(retreat.querySelector('.homeTitle'),worlds[floor((current-1)/4)])
   syncSidebar(current)
   play.setAttribute('aria-label',(resume?'Resume':'Play')+' level '+current)
  }
@@ -1198,7 +1196,7 @@ function createPondSpin(coin,gem){
    for(let i=0;i<prizes.length;i++){
     c.save();c.rotate(i*sector)
     const wedge=new Path2D();wedge.moveTo(0,0);wedge.arc(0,0,155,-PI/2-sector/2,-PI/2+sector/2);wedge.closePath()
-    c.fillStyle=ivory;c.fill(wedge);c.clip(wedge)
+    c.fillStyle=['#fff3ba','#ffe1f3','#d7faff','#e9dcff','#fff6c9','#dbffe2','#ffe3d2',ivory][i%8];c.fill(wedge);c.clip(wedge)
     trim(wedge,'#d485281e',16);trim(wedge,'#a8521728',10)
     trim(wedge,'#b05a16',5);trim(wedge,'#ffbc1a',3.7);trim(wedge,'#fff893',1.6)
     const gloss=new Path2D('M-49 -132Q0 -158 49 -132Q26 -104 -48 -111Z')
@@ -1219,7 +1217,7 @@ function createPondSpin(coin,gem){
    // Cherry lacquer on a turned wood base. The centre of the bevel keeps
    // the requested pigment while the lips reflect gold and warm sky light.
    ring(161,32,['#fff9a9','#e78c0e','#83380b'])
-   ring(161,29,['#fc9d2f','#6c1504','#4f1006'])
+   ring(161,29,['#ff91db','#a520b3','#5b0d75'])
    circle(0,0,161,cherry,26)
    for(let j=0;j<22;j++){
     const grain=new Path2D()
@@ -1227,9 +1225,9 @@ function createPondSpin(coin,gem){
      const a=k*tau/256,r=149+j*1.13+.7*sin(8*a+j*.23)+.42*sin(19*a+j*.4)
      grain.lineTo(r*cos(a),r*sin(a))
     }
-    trim(grain,j%3?'#ff99502d':'#40070840',.75)
+    trim(grain,j%3?'#ffd2ed21':'#7a006423',.75)
    }
-   ring(173,2,['#ffbe72','#d25215','#f1742b'])
+   ring(173,2,['#ffeaf4','#ff509e','#ff93cf'])
    ring(149,4,['#772005','#611104','#fd7329'])
    ring(146,3,gold)
    ring(175,1.3,['#fff9d6','#ffb626','#ffe16d'])
@@ -2195,9 +2193,9 @@ function createDailyTreasure(coin,gem,wallet,dragon){
    for(let j=0;j<21;j++){
     const u=j*b/21,p=new Path2D()
     p.roundRect(x+u,top+u,span-u*2,h-u*2,31-u*.74)
-    trim(p,j%3?'#ff99502d':'#40070840',.74)
+    trim(p,j%3?'#ffd2ed21':'#7a006423',.74)
    }
-   trim(rim,gradient(top,h,['#ffb274','#fa5223','#450704']),4)
+   trim(rim,gradient(top,h,['#ffe4fb','#ff59ce','#930776']),4)
    c.restore()
    const inset=new Path2D();inset.roundRect(x+b,top+b,span-2*b,h-2*b,15)
    trim(inset,'#5c1004',7);trim(inset,gradient(top,h,brass),5)
@@ -2482,12 +2480,68 @@ function createDailyTreasure(coin,gem,wallet,dragon){
 
 
 
+// This is an offer preview. Plan selection never touches the wallet or saved game.
+function createQuietPond(coin){
+ const sheet=$('quietPond'),home=$('pondHome')
+ const plans=[...$('quietPlans').children],note=$('quietNote').querySelector('span')
+ const gifts=[...$('quietGift').querySelectorAll('canvas')].map(el=>el.getContext('2d'))
+ let frame,last
+ function fit(){
+  const r=home.getBoundingClientRect()
+  Object.assign(sheet.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})
+ }
+ function choose(index){
+  plans.forEach((button,i)=>button.setAttribute('aria-pressed',i===index))
+  note.textContent=index===0?'$1.99 per month. Renews until canceled.':
+   index===1?'$12.99 once. Yours forever.':'Monthly plans renew until canceled.'
+ }
+ function paintGifts(now){
+  if(!sheet.open||document.hidden)return
+  if(now-last>=48){
+   last=now
+   for(let k=0;k<3;k++){
+    const g=gifts[k+1]
+    g.clearRect(0,0,192,144)
+    energy.draw(g,k,96,72,61,now/1000+k*.72)
+   }
+  }
+  if(!reduced)frame=requestAnimationFrame(paintGifts)
+ }
+ function start(){
+  cancelAnimationFrame(frame)
+  last=-Infinity
+  paintGifts(performance.now())
+ }
+ function open(){
+  if(sheet.open)return
+  fit();choose(-1);sheet.showModal();sheet.scrollTop=0
+  const saved=c
+  try{
+   c=gifts[0];c.clearRect(0,0,192,144)
+   c.save();c.translate(96,74);c.scale(2.66,2.66)
+   coin(-14,6);coin(14,6);coin(0,-7);c.restore()
+  }finally{c=saved}
+  start()
+ }
+ plans.forEach((button,i)=>button.onclick=()=>choose(i))
+ $('quietClose').onclick=$('quietLater').onclick=()=>sheet.close()
+ sheet.onclose=()=>{
+  if(sheet.open)return
+  cancelAnimationFrame(frame)
+  pondMap.animate(0,true)
+ }
+ new ResizeObserver(()=>{if(sheet.open)fit()}).observe(home)
+ window.addEventListener('resize',()=>{if(sheet.open)fit()})
+ document.addEventListener('visibilitychange',()=>{if(sheet.open)start()})
+ return open
+}
+
 // A cosmetic fitting room. The offer has no billing or wallet write path.
 function createAirdrop(coin,gem,heart){
  const sheet=$('specialDrop'),scene=$('specialScene'),context=scene.getContext('2d')
  const preview=$('specialPreview'),tryOn=$('specialTry'),note=$('specialNote')
  const gold=['#fffbcf','#ffeb4d','#ffae09','#e27409','#ffb217','#fff59f']
- const red=['#ff8747','#d93b0c',pondColors.cherry,'#7b1407','#b8290c','#f45115']
+ const red=['#ff99de','#ed2b91',pondColors.cherry,'#8f104e','#c81054','#ff5584']
  let mode,actor,start,last,raf,equipped=false,hiddenAt,played
  const smooth=u=>{u=clamp(u);return u*u*(3-2*u)}
  const pack='Premium Golden Luma costume and five gold-rimmed marble styles, 2,000 coins, 20 gems, one health refill and three each of Surge, Echo and Storm.'
@@ -2971,4 +3025,42 @@ function createAirdrop(coin,gem,heart){
   }
  })
  return {open,jewel,get actor(){return actor??=createPondModel(1.5,true)},get equipped(){return equipped}}
+}
+
+// One transparent wordmark per world. The name stays readable to assistive
+// technology and the entire wordmark is scaled uniformly by its container.
+function paintWorldName(parent,name){
+ if(parent.getAttribute('aria-label')===name)return
+ const logo=document.createElement('canvas')
+ logo.width=1014;logo.height=168
+ logo.setAttribute('aria-hidden','true')
+ const g=logo.getContext('2d')
+ g.setTransform(3,0,0,3,507,0)
+ g.lineJoin='round';g.font='670 44px Fredoka'
+ const ink=[
+  ['#ff9487','#ff292b','#d10010'],['#ffce58','#ff8211','#df4606'],
+  ['#ffff95','#ffdf00','#ea8a00'],['#caff46','#50eb07','#249900'],
+  ['#72fffc','#04c4f5','#036db6'],['#49caff','#1482ff','#1943bd'],
+  ['#d084ff','#9224ed','#6813ac'],['#ff93df','#f21acd','#971097']
+ ]
+ const letters=[...name].map(ch=>({ch,w:g.measureText(ch).width}))
+ const width=letters.reduce((a,l)=>a+l.w,0),k=Math.min(1,315/width)
+ g.translate(0,26);g.scale(k,k)
+ let x=-width/2
+ for(const l of letters){l.x=x;l.y=10+5*((x+l.w/2)/width*2)**2;x+=l.w}
+ // Draw all outlines behind every face so adjacent glyphs cannot cover each other.
+ for(const [dy,weight,color] of [[4.9,11.2,'#510987'],[3,10,'#a833fc'],[0,9,'#fff'],[0,2,'#fff3ff']]){
+  g.lineWidth=weight;g.strokeStyle=color
+  for(const l of letters)g.strokeText(l.ch,l.x,l.y+dy)
+ }
+ const symbols=letters.filter(l=>l.ch!==' ')
+ symbols.forEach(({ch,x,y},i)=>{
+  const ramp=ink[Math.round(i*(ink.length-1)/(symbols.length-1))]
+  const face=g.createLinearGradient(0,y-30,0,y)
+  face.addColorStop(0,ramp[0]);face.addColorStop(.42,ramp[1]);face.addColorStop(1,ramp[2])
+  g.strokeStyle=ramp[2];g.lineWidth=1.55;g.strokeText(ch,x,y+.5)
+  g.fillStyle=face;g.fillText(ch,x,y)
+ })
+ parent.setAttribute('role','img');parent.setAttribute('aria-label',name)
+ parent.replaceChildren(logo)
 }

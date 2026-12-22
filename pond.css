@@ -3,7 +3,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;color:#fff9df;background:#01373a;font:500 17px/1.25 Fredoka,sans-serif}
 body:before,body:after{position:fixed;inset:0;content:'';z-index:-1}
-body:before{background:url(art/sunlit-garden.png) center 48%/cover;filter:blur(6px);transform:scale(1.04)}
+body:before{background:url(art/rainbow-garden.png) center 48%/cover;filter:blur(6px);transform:scale(1.04)}
 body:after{background:radial-gradient(ellipse at 65% 35%,#00353b40,#002e32c9 62%,#001c26e8)}
 main{min-height:100dvh;display:flex;align-items:center;justify-content:center;gap:clamp(24px,6vw,110px);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button,select{cursor:pointer;font:inherit;color:inherit;background:none;border:0;padding:0;touch-action:manipulation}
@@ -154,7 +154,7 @@ dialog:has(.mix) p{font-size:15px;margin:8px 0 0}
 dialog.resting[open]{animation:appear .22s ease-out}
 dialog.resting::backdrop{background:radial-gradient(ellipse,#052f3357,#001d26cb);backdrop-filter:blur(1.6px)}
 .nap canvas{width:320px;left:48px;top:7px;filter:drop-shadow(0 5px 6px #002d2c66)}
-.pauseFrame{position:absolute;width:400px;height:502px;left:8px;top:141px;background:url(art/victory-frame.png) center top/100% auto no-repeat;color:#75360e;filter:drop-shadow(0 7px 7px #0020296b)}
+.pauseFrame{position:absolute;width:400px;height:502px;left:8px;top:141px;background:url(art/rainbow-frame.png) center top/100% auto no-repeat;color:#75360e;filter:drop-shadow(0 7px 7px #0020296b)}
 .pauseFrame h2{position:absolute;inset:0 0 auto;height:112px;pointer-events:none}
 .nap .pauseFrame h2 canvas{inset:0;width:400px;height:112px;filter:none}
 .restBadge{position:absolute;left:122px;top:104px;width:156px;padding:4px 0;font-size:23px;font-weight:620;color:#ffffef;border-radius:30px;text-shadow:0 2px 1px var(--pond-ink);background:var(--pond-glass);box-shadow:inset 0 1px #fffabc,0 2px var(--pond-ink),0 4px #fff8d1}
@@ -245,7 +245,7 @@ body:not(.mapping) #pondHome{display:none}
 #frame{width:min(100vw,46dvh)}
 #desktopHero{margin-bottom:-.5dvh;height:min(30dvh,246px)}
 #pondHome{position:absolute;inset:0;container-type:size;isolation:isolate;overflow:hidden;
- background:linear-gradient(#002a2a44,#00272ca1),url(art/sunlit-garden.png) center/cover;
+ background:linear-gradient(#002a2a44,#00272ca1),url(art/rainbow-garden.png) center/cover;
  user-select:none;-webkit-user-select:none}
 #mapStage{position:relative;margin:auto;isolation:isolate;overflow:hidden;height:100%;width:min(100%,max(320px,82cqh));
  container-type:inline-size}
@@ -433,9 +433,9 @@ body.mapping:has(dialog[open]) #mapPlay:after{animation-play-state:paused}
 #loadMeter div{height:100%;width:0;border-radius:inherit;background:var(--rim-gold)}
 
 /* Only the game surface recedes. The desktop controls stay in place. */
-body:has(:is(#pondSpin,#pondDaily,#specialDrop)[open]) #pondHome{filter:blur(3px);opacity:.78}
-body:has(:is(#pondSpin,#pondDaily,#specialDrop)[open]) #mapStage{visibility:hidden}
-body:has(:is(#pondSpin,#pondDaily,#specialDrop)[open]) #frame{background:linear-gradient(#005d74,#0097a4 56%,#004c60)}
+body:has(:is(#pondSpin,#pondDaily,#specialDrop,#quietPond)[open]) #pondHome{filter:blur(3px);opacity:.78}
+body:has(:is(#pondSpin,#pondDaily,#specialDrop,#quietPond)[open]) #mapStage{visibility:hidden}
+body:has(:is(#pondSpin,#pondDaily,#specialDrop,#quietPond)[open]) #frame{background:linear-gradient(#005d74,#0097a4 56%,#004c60)}
 #pondSpin{position:fixed;inset:auto;margin:0;max-width:none;max-height:none;border:none;padding:0;border-radius:0;
  color:#fff9dd;overflow:hidden;box-shadow:none;container-type:size;
  background:transparent}
@@ -715,9 +715,9 @@ body:not(.still) dialog[open] .giftSun i{animation:pondShimmer 3.5s ease-in-out 
 /* Only the illumination moves. The reward controls and labels stay sharp. */
 #spinHeading,#spinFooter{position:relative;z-index:1}
 #dailyTitle span{position:relative;z-index:1}
-body:not(.still) :is(#pondSpin,#pondDaily)[open] .giftSun{animation:sunBreath 5.6s ease-in-out infinite}
-body:not(.still) :is(#pondSpin,#pondDaily)[open] .giftSun:before{animation:sunSweep 28s linear infinite}
-body:not(.still) :is(#pondSpin,#pondDaily)[open] .giftSun:after{animation:sunDrift 7s ease-in-out infinite alternate}
+body:not(.still) :is(#pondSpin,#pondDaily,#quietPond)[open] .giftSun{animation:sunBreath 5.6s ease-in-out infinite}
+body:not(.still) :is(#pondSpin,#pondDaily,#quietPond)[open] .giftSun:before{animation:sunSweep 28s linear infinite}
+body:not(.still) :is(#pondSpin,#pondDaily,#quietPond)[open] .giftSun:after{animation:sunDrift 7s ease-in-out infinite alternate}
 #dailyPanel .giftSun{--morning:.53;--noon:.76}
 @keyframes sunBreath{
  0%,100%{opacity:var(--morning,.65);scale:.965}
@@ -730,7 +730,7 @@ body:not(.still) :is(#pondSpin,#pondDaily)[open] .giftSun:after{animation:sunDri
 }
 
 /* Keep navigation, confirm and secondary actions stable across worlds. */
-#modal .close,#modal .restClose,#spinClose,#dailyClose,#specialClose{
+#modal .close,#modal .restClose,#spinClose,#dailyClose,#specialClose,#quietClose{
  background:var(--pond-play);border:2px solid var(--rim-light);color:white;
  box-shadow:inset 0 3px 2px #fffd,inset 0 -3px 3px #00681b6e,0 2px var(--rim-gold),0 4px #884109;
  text-shadow:0 2px 1px #006126}
@@ -762,10 +762,89 @@ body.mapping #pond{aspect-ratio:var(--menu-ratio,auto)}
 /* Match the fine edge to each material so small type survives moving light. */
 :root{--leaf-ink:#004c1d;--pool-ink:#003c52}
 :is(#mapPlay,#mapPlay strong,#modal .advance,#modal .leaf,#spinAction,#treasureAction,#dailyClaim,#dailyContinue,#specialPreview,
- #spinClose,#dailyClose,#specialClose,#modal .close,#modal .restClose,#modal .wins button,#modal .menu button,#specialTry,.pondChoice .icon,#stops .jewel){
+ #spinClose,#dailyClose,#specialClose,#quietClose,#modal .close,#modal .restClose,#modal .wins button,#modal .menu button,#specialTry,.pondChoice .icon,#stops .jewel){
  paint-order:stroke fill;-webkit-text-stroke:.105em var(--edge,var(--leaf-ink));text-shadow:0 .075em .02em var(--edge,var(--leaf-ink))}
 :is(#modal .wins .retry,#modal .wins .map,#specialActions #specialTry,#modal .menu button,#modal button.leaf[data-action="demo"],#modal button.leaf[data-action="help"],.pondChoice .icon,#spinAction:disabled){--edge:var(--pool-ink)}
 #stops .jewel{--edge:#003d3a}
 #stops .passed .jewel{--edge:#7a2d02}
 #stops .here .jewel{--edge:var(--leaf-ink)}
 button:focus-visible{outline:3px solid #fff8a3;outline-offset:2px;filter:drop-shadow(0 0 2px #002e36)}
+
+/* No Ads is anchored to the playable pond, including a reserved banner. */
+#quietPond{position:fixed;inset:auto;max-width:none;max-height:none;margin:0;border:0;padding:0;
+ border-radius:0;box-shadow:none;container:offer / size;overflow:hidden auto;color:var(--pond-cream);
+ background:linear-gradient(#00283a88,#00383f60 29%,#002535c9 75%,#001f2beb)}
+#quietPond::backdrop{background:transparent;backdrop-filter:none}
+#quietPond[open]{display:grid;place-items:safe center;animation:none}
+#quietLayout{width:min(100cqw,56cqh);display:grid;grid-template-columns:100%;position:relative;align-items:center}
+#quietLead,#quietOffer{container-type:inline-size;display:grid;justify-items:center;grid-template-columns:100%;width:100%}
+#quietClose{position:absolute;right:2.5%;top:0;z-index:3;aspect-ratio:1;width:clamp(48px,11cqw,56px);border-radius:50%;font-size:clamp(28px,7cqw,36px)}
+#quietTitle,#quietPerks,#quietLater,#quietNote{font:600 5.1cqw/1.2 Fredoka;color:var(--pond-cream);
+ paint-order:stroke fill;-webkit-text-stroke:.17em #002e33;text-shadow:0 .11em .02em #002e33}
+#quietTitle{font-size:10.55cqw;letter-spacing:-.025em;line-height:1.32;position:relative;z-index:1;
+ margin:0;padding:0;background:none;border:0;box-shadow:none;width:auto}
+#quietTitle span{color:#ffe542}
+#quietHero{position:relative;isolation:isolate;width:85%;margin:3cqw auto 8.5cqw;pointer-events:none}
+#quietHero img{width:100%;height:auto;display:block;filter:drop-shadow(0 1.7cqw 1.4cqw #001f2999)}
+#quietHero .giftSun{width:156%;top:53%;--morning:.48;--noon:.66;border-radius:50%;overflow:clip;
+ background:radial-gradient(closest-side,#fffbc3 9%,#ffe34288 46%,#ffc62500 86%)}
+#quietGift{width:91%;position:relative;background:var(--lacquer);padding:1.7cqw;border-radius:6cqw;
+ box-shadow:0 0 0 .55cqw #ffee94,0 0 0 1cqw #c77606,0 1.15cqw 0 1cqw #642604,0 2.5cqw 3cqw #00172299}
+#quietBonus{position:absolute;top:0;left:50%;translate:-50% -51%;margin:0;white-space:nowrap;
+ font:610 5.15cqw/1.4 Fredoka;color:#fffbe4;text-shadow:0 .09em #00363c;
+ background:var(--glass-jade);border:.55cqw solid #ffdf65;box-shadow:inset 0 1px 2px #fcffd5,0 .65cqw .4cqw #863200;
+ border-radius:5cqw;padding:0 5cqw .4cqw;z-index:1}
+#quietGift ul{margin:0;display:grid;grid-template-columns:1.14fr repeat(3,1fr);padding:5cqw .4cqw 2.6cqw;
+ border-radius:4.6cqw;background:linear-gradient(#fff1bf,#fffdf2 28%,#fff6db 80%,#ffdf91);
+ list-style:none;color:var(--text-wood);box-shadow:inset 0 0 0 .48cqw #ffca43,inset 0 .6cqw .9cqw #99200069}
+#quietGift li{font:610 max(11px,4.2cqw)/1.2 Fredoka;letter-spacing:-.025em;white-space:nowrap}
+#quietGift li+li{border-left:1px solid #d489384f}
+#quietGift canvas{display:block;width:19cqw;margin:auto;height:auto;filter:drop-shadow(0 .5cqw .3cqw #7c290544)}
+#quietPerks{display:grid;gap:1.1cqw;margin:6.6cqw auto 4.6cqw;padding:0;list-style:none;text-align:left}
+#quietPerks li{display:flex;align-items:center;gap:3.2cqw}
+#quietPerks li:before{content:"";width:4.5cqw;height:2.15cqw;border:solid #adff30;border-width:0 0 1.36cqw 1.36cqw;
+ rotate:-45deg;translate:0 -.6cqw;filter:drop-shadow(-.35cqw .4cqw .22cqw #002c1d)}
+#quietPlans{display:grid;width:92%;grid-template-columns:42fr 54fr;gap:3cqw}
+#quietPlans button{position:relative;border-radius:10cqw;color:white;border:.63cqw solid var(--rim-light);
+ background:var(--pond-play);font:570 4.6cqw/1.05 Fredoka;height:17.8cqw;min-height:52px;
+ box-shadow:inset 0 .7cqw .5cqw #fffe,inset 0 -.9cqw .6cqw #00471e77,0 .65cqw 0 .24cqw #ffbe33,0 1.35cqw 0 .32cqw #873907,0 1.9cqw 2cqw #001d2d99;
+ paint-order:stroke fill;-webkit-text-stroke:.105em var(--leaf-ink);text-shadow:0 .085em .02em var(--leaf-ink)}
+#quietPlans button:first-child{background:var(--pool);--leaf-ink:var(--pool-ink)}
+#quietPlans strong{display:block;font:640 7.4cqw/1.06 Fredoka}
+#quietPlans [aria-pressed=true]{border-color:#fff389;outline:.6cqw solid #ffdc23;outline-offset:.75cqw}
+#quietPlans:has([aria-pressed=true]) [aria-pressed=false]{filter:saturate(.56) brightness(.84)}
+#quietNote{margin-top:5.3cqw;font-size:max(13px,4.1cqw);font-weight:530;line-height:1.32;color:#eefefa}
+#quietNote span{display:block;color:#fff4ae;font-weight:590}
+#quietLater{text-decoration:underline;text-underline-offset:.22em;padding:0 6cqw;font-size:5.4cqw;margin-top:1cqw}
+body:not(.still) #quietPond[open] #quietLayout{animation:wheelEnter .32s cubic-bezier(.21,.93,.32,1.15)}
+body:not(.still) #quietPond[open] #quietHero img{animation:quietFloat 4.8s ease-in-out infinite}
+@keyframes quietFloat{50%{translate:0 -1.45cqw}}
+@container offer (aspect-ratio > .51) and (aspect-ratio <= .95){
+ #quietLayout{width:min(100cqw,53.5cqh)}
+ #quietHero{width:74%;margin:1.8cqw auto 7.4cqw}
+}
+@container offer (aspect-ratio > .95){
+ #quietLayout{grid-template-columns:48% 52%;width:min(98cqw,161cqh)}
+ #quietHero .giftSun{width:122%}
+ #quietClose{top:0;right:auto;left:0}
+}
+@container offer (aspect-ratio > .95) and (height < 350px){
+ #quietLayout{width:min(98cqw,max(485px,154cqh));padding-block:15px 0}
+ #quietClose{width:48px;top:8px}
+ #quietNote{font-size:12px}
+}
+@container offer (aspect-ratio <= .95) and (height < 520px){
+ #quietTitle{font-size:9.1cqw;line-height:1.5;translate:-3cqw 0}
+ #quietHero{width:54%}
+ #quietClose{right:0}
+ #quietNote{font-size:12px}
+}
+/* Allow scrolling when tall test banners leave too little room for two columns. */
+@container offer (height < 295px) or (width < 250px){
+ #quietLayout{width:100%;grid-template-columns:100%;padding-block:12px}
+ #quietOffer,#quietLead{max-width:300px;justify-self:center}
+ #quietClose{left:auto;right:2%;width:48px;top:6px}
+ #quietTitle{font-size:8.6cqw;line-height:1.8;translate:-3cqw 0}
+ #quietHero{width:56%}
+ #quietGift{width:94%}
+}

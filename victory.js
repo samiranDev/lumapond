@@ -55,7 +55,7 @@ const victory=(()=>{
    if(age<0||age>2.2||n<2)continue
    const side=i%2?1:-1,x=side*(95+(i*31%74)+((i*51)%30)*age+17*sin(5*age+i)),y=-14-(i*67%166)*age+189*age*age+i%9*4
    c.save();c.translate(x,y);c.rotate(i+age*6);c.globalAlpha*=1-rise(age,1.39,2)
-   box(-3,-6,6,12,1.4,['#ff5377','#ffe841','#50ffce','#7ddafa','#ff9935'][i%5])
+   box(-3,-6,6,12,1.4,['#ff308f','#ffed37','#5aff9d','#46daff','#ff9333'][i%5])
    c.restore()
   }
  }
@@ -110,7 +110,7 @@ const victory=(()=>{
   const y=flat?265:gift?258:270
   c.save();c.globalAlpha*=rise(t,lastHit(n)-.04,lastHit(n)+.14)
   label(round(points*ratio).toLocaleString('en-US')+' points',0,y,31,pondColors.wood,'#fff8db',3)
-  label(count===totalCount?'All marbles cleared!':count+' / '+totalCount+' cleared',0,y+30,20,'#92501f','#fff8db',2)
+  label(count===totalCount?'All marbles cleared!':count+' / '+totalCount+' cleared',0,y+30,20,'#8a3156','#fff8db',2)
   c.restore()
   if(gift){
    const a=t-lastHit(n)-.06
@@ -156,6 +156,16 @@ const victory=(()=>{
   }
   c.globalAlpha=fade
   c.translate(ax,ay+slide)
+  // A painted arch behind the actor follows the existing stage transform.
+  c.save()
+  c.globalAlpha*=.86
+  const colors=['#ff539a','#ff932d','#ffe638','#65ed60','#2fe3ff','#956aff']
+  c.lineWidth=7.6
+  colors.forEach((color,i)=>{
+   c.beginPath();c.arc(0,s.flat?50:64,(s.flat?151:173)-i*7,PI*1.06,PI*1.94)
+   c.strokeStyle=color;c.stroke()
+  })
+  c.restore()
   rays(t)
   if(s.flat){
    oval(0,89,112,29,'#21611a')
@@ -166,8 +176,8 @@ const victory=(()=>{
   actor(s,t)
   c.restore()
   c.save();c.translate(panelX-ax,panelY-ay)
-  c.save();c.shadowColor='#03181ce0';c.shadowBlur=19;c.shadowOffsetY=11
-  c.drawImage(art['victory-frame'],-200,0,400,400*art['victory-frame'].height/art['victory-frame'].width)
+  c.save();c.shadowColor='#2c0c73ac';c.shadowBlur=19;c.shadowOffsetY=11
+  c.drawImage(art['rainbow-frame'],-200,0,400,400*art['rainbow-frame'].height/art['rainbow-frame'].width)
   c.restore()
   info(s,t);c.restore()
   sparks(t,s.n)

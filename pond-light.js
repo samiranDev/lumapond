@@ -18,11 +18,16 @@ function createPondLight(){
  }
  // One water tint for Home, Map and each course, independent of motion.
  // Fade at the shore so crystals, blossom and stone retain their material.
- function depth(g,w,h,strength=1){
+ function depth(g,w,h,strength=1,area=0){
+  const water=[
+   ['#01b5f3','#00bdf8','#079ce5'],['#07c9de','#0bd3e1','#059cbf'],
+   ['#178fec','#27acf8','#2464c9'],['#58b9fb','#59bdfa','#767be2'],
+   ['#03badd','#00c6e6','#0397c0']
+  ][area]
   g.save();g.translate(w/2,h/2);g.scale(w*.585,h*.515)
   const sky=g.createRadialGradient(0,0,0,0,0,1)
-  sky.addColorStop(0,'#008995f0');sky.addColorStop(.49,'#0097a4ed')
-  sky.addColorStop(.69,'#008697df');sky.addColorStop(.84,'#005d7440');sky.addColorStop(1,'#004c6000')
+  sky.addColorStop(0,water[0]+'f6');sky.addColorStop(.49,water[1]+'f1')
+  sky.addColorStop(.69,water[2]+'dd');sky.addColorStop(.87,water[2]+'52');sky.addColorStop(1,water[2]+'00')
   g.globalAlpha=strength;g.fillStyle=sky
   g.fillRect(-1,-1,2,2);g.restore()
  }

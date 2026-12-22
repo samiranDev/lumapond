@@ -1,19 +1,86 @@
-<!doctype html><html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Luma Pond · Sunlit review</title>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luma Pond · Rainbow gallery</title>
 <style>
 @font-face{font-family:Fredoka;src:url(art/Fredoka.ttf)}
-body{background:linear-gradient(#00645f,#002f3a 63vh) fixed;color:#fff9d9;font:500 18px/1.3 Fredoka,sans-serif;margin:0}
-main{max-width:1390px;margin:auto;padding:30px 4vw 60px}
-header,nav{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:space-between}
-h1,h2{margin:.45em 0;color:#fff9d9;letter-spacing:-.02em}
-h2{margin:1.5em 0 .65em;border-bottom:1px solid #ace0db66;padding-bottom:.35em}
-a{color:#fff9d9;text-decoration:none}
-nav a{border:2px solid #ffe797;border-radius:36px;background:#00635e;padding:.56em 1.15em;box-shadow:0 3px #402003}
-nav a:first-child{background:linear-gradient(#8ae42a,#007a24 19%,#005b20);text-shadow:0 2px #005520}
-section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:24px 16px}
-section>a{text-align:center;display:flex;flex-direction:column;gap:9px}
-img{width:100%;border-radius:16px;box-shadow:0 0 0 2px #f6c16d,0 8px 16px #00171977}
-section:last-child{grid-template-columns:1fr 3.85fr}
-@media(max-width:650px){section{grid-template-columns:1fr 1fr}section:last-child{display:flex;flex-direction:column}section:last-child a:first-child{width:50%;margin:auto}}
-</style><main><header><h1>Luma Pond</h1><nav><a href="index.html">Play preview</a><a href="Sunlit-Contrast-20261221.mp4">Watch motion</a><a href="Pond-Soft-Burst.mp3">Hear the blast</a><a href="Pond-Tong-Preview.mp3">Hear the shots</a></nav></header>
-<p>Open any screen for a closer look. Golden Luma is a costume demo. There are no real purchases.</p><h2>Pond and rewards</h2><section><a href="Sunlit-Contrast-Home-20261221.png"><img src="Sunlit-Contrast-Home-20261221.png" alt="Home preview">Home</a><a href="Sunlit-Contrast-Map-20261221.png"><img src="Sunlit-Contrast-Map-20261221.png" alt="Map preview">Map</a><a href="Sunlit-Contrast-Daily-20261221.png"><img src="Sunlit-Contrast-Daily-20261221.png" alt="Daily Rewards preview">Daily Rewards</a><a href="Sunlit-Contrast-Spin-20261221.png"><img src="Sunlit-Contrast-Spin-20261221.png" alt="Spin & Earn preview">Spin & Earn</a></section><h2>Collection and offers</h2><section><a href="Sunlit-Contrast-Collection-20261221.png"><img src="Sunlit-Contrast-Collection-20261221.png" alt="Collection preview">Collection</a><a href="Sunlit-Contrast-Airdrop-20261221.png"><img src="Sunlit-Contrast-Airdrop-20261221.png" alt="Special Airdrop preview">Special Airdrop</a><a href="Sunlit-Contrast-Premium-20261221.png"><img src="Sunlit-Contrast-Premium-20261221.png" alt="Premium costume preview">Premium costume</a><a href="Sunlit-Contrast-Settings-20261221.png"><img src="Sunlit-Contrast-Settings-20261221.png" alt="Settings preview">Settings</a></section><h2>Playing a level</h2><section><a href="Sunlit-Contrast-Lesson-20261221.png"><img src="Sunlit-Contrast-Lesson-20261221.png" alt="Level introduction preview">Level introduction</a><a href="Sunlit-Contrast-Game-20261221.png"><img src="Sunlit-Contrast-Game-20261221.png" alt="Jade Lagoon preview">Jade Lagoon</a><a href="Sunlit-Contrast-Pause-20261221.png"><img src="Sunlit-Contrast-Pause-20261221.png" alt="Pause preview">Pause</a><a href="Sunlit-Contrast-Help-20261221.png"><img src="Sunlit-Contrast-Help-20261221.png" alt="How to play preview">How to play</a></section><h2>Results</h2><section><a href="Sunlit-Contrast-Victory-20261221.png"><img src="Sunlit-Contrast-Victory-20261221.png" alt="Victory preview">Victory</a><a href="Sunlit-Contrast-Loss-20261221.png"><img src="Sunlit-Contrast-Loss-20261221.png" alt="Whirlpool preview">Whirlpool</a></section><h2>Five worlds</h2><section><a href="Sunlit-Contrast-Game-20261221.png"><img src="Sunlit-Contrast-Game-20261221.png" alt="Jade Lagoon preview">Jade Lagoon</a><a href="Sunlit-Contrast-Pond-5-20261221.png"><img src="Sunlit-Contrast-Pond-5-20261221.png" alt="Floating Garden preview">Floating Garden</a><a href="Sunlit-Contrast-Pond-9-20261221.png"><img src="Sunlit-Contrast-Pond-9-20261221.png" alt="Crystal River preview">Crystal River</a><a href="Sunlit-Contrast-Pond-13-20261221.png"><img src="Sunlit-Contrast-Pond-13-20261221.png" alt="Sakura Garden preview">Sakura Garden</a><a href="Sunlit-Contrast-Pond-17-20261221.png"><img src="Sunlit-Contrast-Pond-17-20261221.png" alt="Golden Temple preview">Golden Temple</a></section><h2>Phone layouts</h2><section><a href="Sunlit-Contrast-Small-20261221.png"><img src="Sunlit-Contrast-Small-20261221.png" alt="Short phone preview">Short phone</a><a href="Sunlit-Contrast-Wide-20261221.png"><img src="Sunlit-Contrast-Wide-20261221.png" alt="Landscape preview">Landscape</a></section></main></html>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(110deg,#f3faff,#fcf4fd);color:#371458;font:490 17px Fredoka,sans-serif}
+body:before{content:'';height:8px;display:block;background:linear-gradient(100deg,#ff2347,#ff8815,#ffde00,#6ee337,#0dceff,#8a26fa,#ff0bc7)}
+main{max-width:1370px;padding:clamp(15px,3vw,44px);margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+h1{margin:.08em 0;font-size:clamp(40px,5vw,72px);line-height:1;color:#640dc3;letter-spacing:-.035em;text-shadow:0 3px white,0 5px #ddb8ff}
+p{margin:.65em 0 0}small{font-size:15px;letter-spacing:.14em;color:#883293}
+nav{display:flex;flex-wrap:wrap;gap:13px}
+a{text-decoration:none;color:inherit}
+nav a{font-weight:610;color:white;text-shadow:0 2px #28025588;padding:13px 20px;border-radius:28px;background:linear-gradient(#bb43f1,#6614bb);box-shadow:0 4px #440592,inset 0 2px 4px #ffffffab,0 9px 15px #6434b629}
+nav a:first-child{background:linear-gradient(#ff526d,#ec052a);box-shadow:0 4px #b20343,inset 0 2px 4px #ffffffab,0 9px 15px #73295536}
+a:focus-visible{outline:4px solid #1675fd;outline-offset:4px}
+h2{font-weight:615;font-size:clamp(24px,3.5vw,32px);margin:1.2em 0 .5em}
+section{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(12px,1.65vw,26px)}
+section.six{grid-template-columns:repeat(6,1fr)}
+section.wide{grid-template-columns:repeat(2,1fr)}
+section a{text-align:center;font-weight:555}
+img{display:block;width:100%;height:auto;border-radius:17px;box-shadow:0 0 0 3px white,0 6px 16px #41137a33;margin-bottom:11px}
+a:hover img{box-shadow:0 0 0 3px #cb42ed,0 6px 16px #41137a33}
+footer{padding:24px 0;max-width:70ch;line-height:1.5}
+@media(max-width:960px){section,section.six{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){section,section.six{grid-template-columns:repeat(2,1fr)}section.wide{grid-template-columns:1fr}nav a{padding:11px 13px}body{font-size:16px}}
+</style><main>
+<header><div><small>LUMA POND</small><h1>Rainbow Adventure</h1><p>Five worlds · 20 levels · Offline browser preview</p></div>
+<nav><a href="index.html">Play now</a><a href="Rainbow-Pond-20261222.mp4">Watch 13s</a><a href="#support">Support popups</a><a href="HUD.html">Compare controls</a></nav></header>
+<h2>The adventure</h2><section class="normal">
+<a href="Rainbow-Home.png"><img src="Rainbow-Home.png" alt="" loading="lazy">Home</a>
+<a href="Rainbow-Map.png"><img src="Rainbow-Map.png" alt="" loading="lazy">Level map</a>
+<a href="Rainbow-Lesson.png"><img src="Rainbow-Lesson.png" alt="" loading="lazy">Learn with Luma</a>
+<a href="Rainbow-Pause.png"><img src="Rainbow-Pause.png" alt="" loading="lazy">Pause</a>
+<a href="Rainbow-Victory.png"><img src="Rainbow-Victory.png" alt="" loading="lazy">Three stars</a>
+</section>
+<h2>Five worlds</h2><section class="normal">
+<a href="Rainbow-Game.png"><img src="Rainbow-Game.png" alt="" loading="lazy">Jade Lagoon</a>
+<a href="Rainbow-Pond-5.png"><img src="Rainbow-Pond-5.png" alt="" loading="lazy">Floating Garden</a>
+<a href="Rainbow-Pond-9.png"><img src="Rainbow-Pond-9.png" alt="" loading="lazy">Crystal River</a>
+<a href="Rainbow-Pond-13.png"><img src="Rainbow-Pond-13.png" alt="" loading="lazy">Sakura Garden</a>
+<a href="Rainbow-Pond-17.png"><img src="Rainbow-Pond-17.png" alt="" loading="lazy">Golden Temple</a>
+</section>
+<h2>Rewards and offers</h2><section class="six">
+<a href="Rainbow-Daily.png"><img src="Rainbow-Daily.png" alt="" loading="lazy">Daily rewards</a>
+<a href="Rainbow-Collection.png"><img src="Rainbow-Collection.png" alt="" loading="lazy">Collection</a>
+<a href="Rainbow-Spin.png"><img src="Rainbow-Spin.png" alt="" loading="lazy">Spin & Earn</a>
+<a href="Rainbow-Airdrop.png"><img src="Rainbow-Airdrop.png" alt="" loading="lazy">Airdrop</a>
+<a href="Rainbow-Premium.png"><img src="Rainbow-Premium.png" alt="" loading="lazy">Golden Luma</a>
+<a href="Rainbow-NoAds.png"><img src="Rainbow-NoAds.png" alt="" loading="lazy">Remove Ads</a>
+</section>
+<h2 id="support">Support popups</h2><section class="normal">
+<a href="Guide-Settings.png"><img src="Guide-Settings.png" alt="" loading="lazy">General settings</a>
+<a href="Guide-Style.png"><img src="Guide-Style.png" alt="" loading="lazy">Style settings</a>
+<a href="Guide-Play.png"><img src="Guide-Play.png" alt="" loading="lazy">Play settings</a>
+<a href="Guide-PauseSettings.png"><img src="Guide-PauseSettings.png" alt="" loading="lazy">Settings from Pause</a>
+<a href="Guide-Fever.png"><img src="Guide-Fever.png" alt="" loading="lazy">Frog Fever</a>
+</section>
+<h2>How to play</h2><section class="normal">
+<a href="Guide-Help.png"><img src="Guide-Help.png" alt="" loading="lazy">Match</a>
+<a href="Guide-Swap.png"><img src="Guide-Swap.png" alt="" loading="lazy">Swap</a>
+<a href="Guide-Chain.png"><img src="Guide-Chain.png" alt="" loading="lazy">Chain reactions</a>
+<a href="Guide-HelpFever.png"><img src="Guide-HelpFever.png" alt="" loading="lazy">Free shots</a>
+<a href="Guide-Help320.png"><img src="Guide-Help320.png" alt="" loading="lazy">Small phone</a>
+</section>
+<h2>Powers and results</h2><section class="normal">
+<a href="Guide-Surge.png"><img src="Guide-Surge.png" alt="" loading="lazy">Surge</a>
+<a href="Guide-Echo.png"><img src="Guide-Echo.png" alt="" loading="lazy">Echo</a>
+<a href="Guide-Storm.png"><img src="Guide-Storm.png" alt="" loading="lazy">Storm</a>
+<a href="Guide-Delivery.png"><img src="Guide-Delivery.png" alt="" loading="lazy">Pond Delivery</a>
+<a href="Guide-Loss.png"><img src="Guide-Loss.png" alt="" loading="lazy">Try again</a>
+</section>
+<h2>Landscape popups</h2><section class="wide">
+<a href="Guide-Settings844.png"><img src="Guide-Settings844.png" alt="" loading="lazy">Settings</a>
+<a href="Guide-Help844.png"><img src="Guide-Help844.png" alt="" loading="lazy">How to play</a>
+</section>
+<h2>Landscape</h2><section class="wide">
+<a href="Rainbow-Home844.png"><img src="Rainbow-Home844.png" alt="" loading="lazy">Home</a>
+<a href="Rainbow-WideGame.png"><img src="Rainbow-WideGame.png" alt="" loading="lazy">Gameplay</a>
+<a href="Rainbow-WidePause.png"><img src="Rainbow-WidePause.png" alt="" loading="lazy">Pause</a>
+<a href="Rainbow-WideVictory.png"><img src="Rainbow-WideVictory.png" alt="" loading="lazy">Victory</a>
+<a href="Rainbow-Wide.png"><img src="Rainbow-Wide.png" alt="" loading="lazy">Daily rewards</a>
+</section>
+<footer>Open any image to see the full screenshot. The silent video shows juggling on Home, the Level 6 combo demo and a sample Level 10 victory. The offers are previews. No payments or ads are active.</footer></main></html>

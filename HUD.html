@@ -6,12 +6,12 @@
 <style>
 @font-face{font-family:Fredoka;src:url(art/Fredoka.ttf)}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% 0,#114e45,#062c31 55%,#031e23);min-height:100vh;color:#fff7d6;text-align:center;font:460 17px Fredoka,sans-serif}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#5c26ac,#341578 55%,#190e44);min-height:100vh;color:#fff7d6;text-align:center;font:460 17px Fredoka,sans-serif}
 main{max-width:1260px;padding:22px 18px 36px;margin:auto}
 h1{font-size:clamp(27px,4vw,38px);font-weight:630;line-height:1.15;margin:0}
 p{color:#bde8dc;margin:8px 0 18px}
 nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:22px}
-button{font:500 16px Fredoka,sans-serif;color:#fff8d6;background:#154e4d;border:1px solid #38706d;border-radius:30px;padding:10px 16px;min-height:44px;cursor:pointer}
+button{font:500 16px Fredoka,sans-serif;color:#fff8d6;background:#641cb5;border:1px solid #a870eb;border-radius:30px;padding:10px 16px;min-height:44px;cursor:pointer}
 button[aria-pressed=true]{background:#ffdf82;color:#473014;border-color:#fff3b9}
 section{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 a{color:#ffdf82;text-decoration:none}
@@ -20,9 +20,9 @@ section a{display:block;min-width:0}
 h2{font-size:21px;letter-spacing:.2px;margin:0 0 10px;font-weight:565;color:#fff9dc}
 section a:hover h2,footer a:hover{color:#97ffe5}
 .shot{box-shadow:0 6px 16px #00111466;border-radius:15px;background-size:cover;background-repeat:no-repeat;aspect-ratio:390/844}
-#jade{--t:url(HUD-jade-390.png);--w:url(HUD-jade-844.png)}
-#lotus{--t:url(HUD-lotus-390.png);--w:url(HUD-lotus-844.png)}
-#adventure{--t:url(HUD-adventure-390.png);--w:url(HUD-adventure-844.png)}
+#jade{--t:url(Rainbow-HUD-jade-390.png);--w:url(Rainbow-HUD-jade-844.png)}
+#lotus{--t:url(Rainbow-HUD-lotus-390.png);--w:url(Rainbow-HUD-lotus-844.png)}
+#adventure{--t:url(Rainbow-HUD-adventure-390.png);--w:url(Rainbow-HUD-adventure-844.png)}
 .shot{background-image:var(--t)}
 [data-view="detail"] .shot{aspect-ratio:390/79;background-position:center top}
 [data-view="detail"] .base{margin-top:8px;aspect-ratio:390/130;background-position:center bottom}
@@ -44,14 +44,14 @@ footer{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;margin-top:18
 <main>
 <h1>Luma Pond</h1>
 <p>Choose a style to play Level 6. Switch styles in Settings during a pause.</p>
-<nav aria-label="Latest changes"><a href="#popups">Compare popups</a> · <a href="Learn-with-Luma-20261221.mp4">Luma teaches a match</a> · <a href="Golden-Stardust-20261221.mp4">Watch Golden Stardust</a> · <a href="Stardust-Closeup-20261221.mp4">Half-speed close-up</a></nav>
+<nav aria-label="Preview"><a href="Sunlit-Review.html">Rainbow gallery</a> · <a href="#popups">Compare popups</a> · <a href="Rainbow-Pond-20261222.mp4">Watch the new colors in motion</a></nav>
 <nav aria-label="Compare the controls">
 <button data-mode="detail" aria-pressed="true">Top and bottom</button>
 <button data-mode="full" aria-pressed="false">Full board</button>
 <button data-mode="wide" aria-pressed="false">Landscape</button>
 </nav>
 <section data-view="detail">
-<a id="jade" href="index.html?hud=jade"><h2>Royal Jade</h2><div class="shot"></div><div class="shot base"></div><strong>Play Royal Jade</strong></a>
+<a id="jade" href="index.html?hud=jade"><h2>Rainbow</h2><div class="shot"></div><div class="shot base"></div><strong>Play Rainbow</strong></a>
 <a id="lotus" href="index.html?hud=lotus"><h2>Floating Lotus</h2><div class="shot"></div><div class="shot base"></div><strong>Play Floating Lotus</strong></a>
 <a id="adventure" href="index.html?hud=adventure"><h2>Premium Adventure</h2><div class="shot"></div><div class="shot base"></div><strong>Play Premium Adventure</strong></a>
 </section>
@@ -65,18 +65,18 @@ footer{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;margin-top:18
 <img src="Fever-stage-2.jpg" alt="Two pearls lit" width="516" height="576">
 <img src="Fever-stage-3.jpg" alt="Golden Luma with three free shots" width="516" height="576">
 </div>
-<strong>Watch the close-up</strong></a>
+<strong>Earlier Fever close-up</strong></a>
 </div>
 <div class="fever" id="popups">
-<h2>Level 6</h2>
+<h2>In-game panels</h2>
 <p>Tap the wave counter during play to see Luma’s lesson again.</p>
 <div class="popup-shots">
-<a href="Learn-with-Luma-20261221.mp4">Watch the lesson<img src="Lesson-21.png" alt="Luma points at the example above the Play button"></a>
-<a href="Pause.html">Open Pause<img src="Paused-21.png" alt="Pause menu with Resume button"></a>
-<a href="Victory.html">Preview a win<img src="Victory-21.png" alt="Three-star victory with all marbles cleared"></a>
+<a href="Learn-with-Luma-20261221.mp4">Earlier lesson film<img src="Rainbow-Lesson.png" alt="Luma points at the example above the Play button"></a>
+<a href="Pause.html">Open Pause<img src="Rainbow-Pause.png" alt="Pause menu with Resume button"></a>
+<a href="Victory.html">Preview a win<img src="Rainbow-Victory.png" alt="Three-star victory with all marbles cleared"></a>
 </div>
 </div>
-<footer><a href="Golden-Stardust-20261221.mp4">Watch the full board</a><a href="HUD-Fever.png">Frog Fever</a><a href="HUD-Hunt.png">Marble Hunt</a></footer>
+<footer><a href="Golden-Stardust-20261221.mp4">Earlier board film</a><a href="HUD-Fever.png">Frog Fever</a><a href="HUD-Hunt.png">Marble Hunt</a></footer>
 </main>
 <script>
 const views=document.querySelectorAll('button[data-mode]')

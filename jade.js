@@ -1,7 +1,7 @@
 // All styles share the same button and touch geometry. Static materials are
 // cached at the board resolution. Nothing here changes the simulation.
 const hudStyles=[
- {id:'jade',name:'Royal Jade',accent:1},
+ {id:'jade',name:'Rainbow',accent:2},
  {id:'lotus',name:'Floating Lotus',accent:3},
  {id:'adventure',name:'Premium Adventure',accent:5}
 ]
@@ -22,8 +22,8 @@ const pondColors=(()=>{
 const ivory=pondColors.ivory
 const finishes=[
  {name:'Coral',ink:'#802246',rim:'#de4774',glow:'#ffbfcc'},
- {name:'Jade',ink:pondColors.ink,rim:pondColors.edge,glow:'#97ffe5'},
- {name:'Orchid',ink:'#642479',rim:'#a457c5',glow:'#f7caff'},
+ {name:'Jade',ink:'#00434a',rim:'#079589',glow:'#97ffe5'},
+ {name:'Orchid',ink:'#500987',rim:'#a334e5',glow:'#ffb3ff'},
  {name:'Leaf',ink:'#174b2d',rim:'#56a539',glow:'#d8ff95'},
  {name:'Crystal',ink:'#193779',rim:'#4784de',glow:'#a7f4ff'},
  {name:'Apricot',ink:'#682e15',rim:'#cc691c',glow:'#ffdb81'}
@@ -47,14 +47,14 @@ function lacquer(x,y,w,h,colors){
 function hudText(text,x,y,size,fill=ivory,weight=570,maxWidth=350){
  c.font=weight+' '+size+'px Fredoka';c.textAlign='center';c.textBaseline='middle'
  c.save()
- c.lineJoin='round';c.lineWidth=Math.max(1.5,size*.105);c.strokeStyle='#002a2cde'
+ c.lineJoin='round';c.lineWidth=Math.max(1.5,size*.105);c.strokeStyle='#350556e0'
  c.strokeText(text,x,y,maxWidth)
  c.restore()
  c.fillStyle=fill;c.fillText(text,x,y,maxWidth)
 }
 function cast(path,paint,blur=10){
  c.save()
- c.shadowColor='#001c28b5';c.shadowBlur=blur;c.shadowOffsetY=5
+ c.shadowColor='#2d14598c';c.shadowBlur=blur;c.shadowOffsetY=5
  c.fillStyle=paint;c.fill(path)
  c.restore()
 }
@@ -64,7 +64,7 @@ function sideRail(right){
  c.translate(right?W:0,0);c.rotate(PI/2);if(!right)c.scale(1,-1)
  const p=new Path2D('M-10 -10H400V65Q392 78 350 78H40Q-2 78 -10 65Z')
  const body=wood?['#5b291c','#994a24','#834121','#713119','#502014','#361415']:
-  ['#087c6c','#075552','#064743','#003839','#002d32','#002427']
+  ['#c15fff','#9e32ed','#821fc7','#7210b7','#6310a7','#430980']
  cast(p,gradient(-6,88,body))
  c.lineJoin='round'
  trim(p,wood?'#401607':'#05292a',8)
@@ -142,7 +142,7 @@ function floatingBadges(pairs){
  const edge=wood?['#fff1ae','#d58634','#873e1a','#f3b961']:leaf?
   ['#fbffc4','#8abe38','#3e7b39','#c8ed64']:champagne
  const body=wood?['#b96c34','#834322','#542816','#743615']:leaf?
-  ['#3b984d','#0b6746','#035446','#034a38']:['#0eb799',pondColors.middle,'#024646',pondColors.ink]
+  ['#3b984d','#0b6746','#035446','#034a38']:['#ce61ff','#9c28e5','#780fc2','#520a93','#8120c7']
  function badge(left,right){
   const w=right-left
   // Curved stems sit behind each panel, away from the score and targets.
@@ -156,7 +156,7 @@ function floatingBadges(pairs){
   const p=new Path2D()
   p.roundRect(left,18,w,43,21)
   cast(p,gradient(16,49,body),9)
-  trim(p,wood?'#501d08':'#04322e',6)
+  trim(p,wood?'#501d08':'#602197',6)
   trim(p,gradient(16,46,edge),3.5)
   c.save();c.clip(p)
   const sky=new Path2D()
@@ -186,8 +186,8 @@ function dockShelf(map=false){
    for(let j=0;j<3;j++)petal(0,0,side*(.44*j-.23),42-j*5,22,['#ecff98','#9cce1a','#2c923d','#0a5338'])
    c.restore()
   }
-  cast(shelf,gradient(map?-80:-62,map?86:68,wood?['#b9672b','#914621','#6b2e18','#552819']:['#16977a',pondColors.middle,'#014841',pondColors.ink]))
-  trim(shelf,wood?'#4a190e':'#002d2a',6)
+  cast(shelf,gradient(map?-80:-62,map?86:68,wood?['#b9672b','#914621','#6b2e18','#552819']:['#bf57ff','#912ae2','#7316c3','#560c99']))
+  trim(shelf,wood?'#4a190e':'#57257d',6)
   trim(shelf,goldEdge(195,195),2.6)
   c.save();c.clip(shelf)
   const gloss=new Path2D(map?'M0 -80H390V-26Q195 -82 0 -26Z':'M0 -62H390V-27Q205 -51 0 -27Z')
@@ -310,7 +310,7 @@ function makeMedal(){
 // Use the actual ink bounds of the same Material glyph for both states.
 // Baseline metrics include padding that otherwise shifts the star down.
 const starFinishes=[
- {well:['#002e2c','#00534b'],face:['#50c397','#0c7860'],edge:'#acffce'},
+ {well:['#400a74','#520975'],face:['#bc71fa','#852dbb'],edge:'#ffeaff'},
  {well:['#0b3f2e','#155c3b'],face:['#86cc55','#33864a'],edge:'#e2ffa9'},
  {well:['#401c0e','#6a3214'],face:['#c78038','#88471e'],edge:'#ffda84'}
 ]
@@ -506,7 +506,7 @@ function hud(){
   const X=W/2,Y=wide?H-15:H-110,size=wide?14:16
   c.font='570 '+size+'px Fredoka'
   const span=min(c.measureText(message).width+44,wide?W-164:W-12)
-  box(X-span/2,Y-12,span,24,12,lacquer(X-span/2,Y,span,0,['#002e3200','#00252bcf','#00252be6','#00252bcf','#002e3200']))
+  box(X-span/2,Y-12,span,24,12,lacquer(X-span/2,Y,span,0,['#092a6f00','#103761a8','#1a3077cf','#103761a8','#092a6f00']))
   hudText(message,X,Y,size,ivory,570,span-20)
  }
 }

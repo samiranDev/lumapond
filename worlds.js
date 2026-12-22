@@ -2,11 +2,11 @@
 // The floor, lip and reflected sky are lit as one continuous concave cross section.
 const materials=[
  // floor, reflected light, edge, entrance accent
- [[18,101,96],[98,226,198],[181,255,219],'#b6ffe3'],
- [[4,69,81],[24,195,181],[190,255,242],'#ffdd86'],
- [[30,67,137],[63,172,250],[158,246,255],'#9eeaff'],
- [[35,29,80],[169,91,157],[255,205,220],'#ffcede'],
- [[16,63,69],[68,153,124],[255,241,159],'#ffe498']
+ [[112,70,200],[210,173,255],[252,239,255],'#f5dbff'],
+ [[18,117,157],[85,248,212],[209,255,239],'#ffde62'],
+ [[65,78,193],[98,203,255],[225,255,255],'#9eeaff'],
+ [[177,61,140],[255,155,211],[255,232,250],'#ffcede'],
+ [[184,85,42],[255,189,64],[255,250,170],'#ffef8c']
 ]
 const finishNames=['Carved','Water glass','Satin']
 let routeFinish=0
@@ -23,6 +23,7 @@ function paintWaterBed(c,W,H,wide,world){
  c.save()
  if(wide){c.translate(0,H);c.rotate(-PI/2)}
  const a=wide?H:W,b=wide?W:H
+ c.filter='brightness(1.24) saturate(1.27)'
  if(!world){
   for(const [im,alpha] of [[art.water,1],[art['sunlit-water'],.44]]){
    let k=max(a/im.width,b/im.height)
@@ -37,10 +38,10 @@ function paintWaterBed(c,W,H,wide,world){
  }
  c.restore()
  const tint=c.createLinearGradient(0,0,0,H)
- ;['#08273e5a','#f6fcad0d','#00182a02','#02565e0e','#04152c6a'].forEach((col,i)=>tint.addColorStop(i/4,col))
+ ;['#448eff14','#90f8ff05','#62baff0c','#228bff12','#6950ea2c'].forEach((col,i)=>tint.addColorStop(i/4,col))
  c.fillStyle=tint
  c.fillRect(0,0,W,H)
- pondLight.depth(c,W,H)
+ pondLight.depth(c,W,H,1,world)
  return locations
 }
 function makeEdges(){
@@ -120,13 +121,13 @@ function road(){
   let surface=.30+.026*wave+.36*lightDir*curve-.09*wall
   if(bamboo&&!glassy)surface+=.052*sin(x*.04+y*.09+wave)
   if(crystal)surface+=.14*max(0,sin(x*.048+y*.06+wave*.8))
-  const occlusion=.19*wall+.58*shade*wall+.36*bell(d-16.9,2.1)
+  const occlusion=.12*wall+.34*shade*wall+.19*bell(d-16.9,2.1)
   const sheen=bell(d-13.9-.36*wave,2.65)*(.12+.74*sun*sun)
   const reflected=bell(d-14.8-.3*wave,.72)*sun*sun*(.48+.13*wave)
   const glint=bell(d-17.25,.85)*(.32+shade*.42)
   const rim=bell(d-17.4,.85)
   const shine=(satin ? .32 : 1)*(sheen+reflected+.12*bell(d-7.3-wave,5)*sun)
-  const a=unit(1-occlusion)
+  const a=unit(1-occlusion*.84)
   const mixLight=unit(surface+shine)
   const alpha=lerp(opacity,1,unit(wall*.9+shine))*(1-unit((d-17.2)/1.15))
   const spec=unit(shine*(glassy ? .62 : .46))

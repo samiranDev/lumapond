@@ -1,0 +1,67 @@
+/* Same 400 x 502 lotus panel and title art as Pause. */
+#modal.support .guideBody{position:absolute;inset:105px 52px auto;height:257px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;color:#63205a}
+#modal.support .guideBody p{font:530 19.5px/1.16 Fredoka;margin:0;max-width:276px;text-wrap:balance}
+#modal.support .guideBody h3{margin:0;font:640 27px/1.1 Fredoka;color:#781675}
+#modal.support .guide .restClose{width:var(--tap);height:var(--tap);right:8px;top:8px}
+#modal.support .guide:not(.flat) .wins{top:375px;left:76px;width:248px}
+#modal.support .wins button{width:100%;font-size:26px;height:62px}
+#modal.support .delivery .wins button{font-size:23px}
+#modal.support .guideLinks{position:absolute;inset:401px 75px auto;display:flex;gap:4px;justify-content:center}
+#modal.support .guide:not(.flat):has(.guideLinks) .wins{top:345px}
+#modal.support .guide:not(.flat):has(.guideLinks) .guideBody{height:225px}
+#modal.support .guide:not(.flat):has(.guideLinks) .wins button{height:54px;min-height:54px}
+#modal.support .guide:not(.flat):has(.guideLinks) .guidePage .diagram{width:210px}
+#modal.support .guide:not(.flat):has(.guideLinks) .guidePage{gap:9px}
+#modal.support .guide .guideLinks:has(button+button){inset-inline:68px}
+#modal.support .guideLinks:has(button+button) button{font-size:17px}
+#modal.support .guideLink{color:#681680;text-decoration:underline;text-underline-offset:3px;font:600 18px Fredoka;min-height:var(--tap);padding:0 5px}
+#modal.support .guideTabs{display:flex;gap:4px;width:100%;background:#efc4d7;border:2px solid #fcabcc;border-radius:30px;box-shadow:inset 0 2px 5px #982b6d61}
+#modal.support .guideTabs button{flex:1;color:#651364;font:600 20px Fredoka;border-radius:100px;min-height:50px}
+#modal.support .guideTabs button[aria-pressed=true]{background:var(--glass-jade);color:white;text-shadow:0 2px #5a017b;box-shadow:inset 0 0 0 2px white,0 2px #7d167d}
+#modal.support .guidePage:not([hidden]){display:flex;flex-direction:column;gap:6px;justify-content:space-evenly;flex:1;width:100%;align-items:center}
+#modal.support .guidePage[hidden]{display:none}
+#modal.support .setting{padding:0 10px;height:45px;min-height:45px;margin:0;gap:4px;color:#62225e;font:550 19px Fredoka;border-radius:17px;border:1px solid #ffc8d6}
+#modal.support .setting span{font:620 18px Fredoka;padding:4px 8px}
+#modal.support .setting[aria-pressed=true] span{background:linear-gradient(#8dec1d,#27b00e 52%,#107322);text-shadow:0 1px 2px #135503}
+#modal.support .setting select{font:535 17px Fredoka;min-width:0;max-width:60%;height:39px;border:2px solid #e5bef5;border-radius:13px}
+#modal.support .setting.mix{grid-template-columns:auto 1fr 53px}
+#modal.support .setting.mix output{font:560 18px Fredoka}
+#modal.support .guideBody .diagram{position:static;display:block;width:266px;height:auto;flex:none;border-radius:23px;background:radial-gradient(ellipse,#1bd0ff,#0086e2 64%,#3348b4);filter:none;box-shadow:0 0 0 2px #fffaf1,0 0 0 4px #df85dc,0 4px 0 4px #9e3289}
+#modal.support .guidePage .diagram{width:230px}
+#modal.support .guideBody .lostScore{font:660 33px Fredoka;color:#7624ad;background:linear-gradient(#fffaef,#ffd983);padding:13px;border-radius:25px;border:3px solid #ffbb34}
+#modal.support .flat .setting{height:53px}
+#modal.support .flat .guideLinks{top:393px}
+#modal.support .flat .guideBody{height:284px}
+#modal.support .flat .guideBody .guidePage{gap:9px}
+#modal.support .guide .setting:has(#hud-style){flex-wrap:nowrap}
+#modal.support .guide .guideBody h3{max-width:270px;text-wrap:balance}
+#modal.support .guide .guideLink{line-height:1.1}
+#modal.support .flat .guidePage .diagram{width:264px}
+#modal.support .flat .guideBody p{font-size:21px}
+#modal.support button:focus-visible,#modal.support select:focus-visible{outline:3px solid #076bff;outline-offset:1px}
+/* A rotated, frozen board can be narrower than a phone. Keep controls
+   readable there, and let the panel scroll inside the playable area. */
+#modal.support.tiny-screen{container-type:inline-size;border-color:#ff479e;background:linear-gradient(#fffcf1,#ffedeb);box-shadow:0 0 0 2px #ffdd88,0 3px 0 3px #9a1f84;color:#5b1244}
+#modal.support.tiny-screen .guide>canvas{display:none}
+#modal.support.tiny-screen .pauseFrame h2{display:flex;align-items:center;min-height:48px;margin:0 49px 10px 0;padding:6px 8px;color:white;text-shadow:0 2px #520e69;background:var(--berry);font-size:clamp(15px,10cqw,21px);border-radius:19px;justify-content:center;text-align:center;overflow-wrap:anywhere}
+#modal.support.tiny-screen .guide .restClose{top:0;right:-2px}
+#modal.support.tiny-screen .guideBody,#modal.support.tiny-screen .guideLinks{position:static;height:auto!important;width:100%}
+#modal.support.tiny-screen .guideTabs{flex-wrap:wrap;gap:1px;border-radius:18px}
+#modal.support.tiny-screen .guideTabs button{border-radius:16px;min-width:45px}
+#modal.support.tiny-screen .guideTabs button,#modal.support.tiny-screen .setting,#modal.support.tiny-screen .setting select,#modal.support.tiny-screen .guideBody p{font-size:15px}
+#modal.support.tiny-screen .setting,#modal.support.tiny-screen .guide .setting:has(#hud-style){padding:4px;flex-wrap:wrap;height:auto;min-height:48px}
+#modal.support.tiny-screen .guide .diagram{width:min(90%,230px)!important;margin:8px 0}
+#modal.support.tiny-screen .guide .wins{width:100%;margin:16px 0 8px}
+#modal.support.tiny-screen .guide .wins button{font-size:17px;height:auto;padding:5px}
+#modal.support.tiny-screen .guideLinks{flex-wrap:wrap}
+#modal.support.tiny-screen .guideBody h3{font-size:20px}
+@container (max-width:210px){
+ #modal.support .guide .setting.mix{grid-template-columns:1fr auto}
+ #modal.support .setting.mix input{grid-column:1/-1;grid-row:2}
+ #modal.support .guide .setting select{max-width:100%;width:100%;padding:2px}
+ #modal.support .guide .setting span{font-size:15px;min-width:42px}
+ #modal.support .guide .setting{justify-content:center;text-align:center}
+ #modal.support .guide .guideTabs button{font-size:13px}
+ #modal.support .help .guideTabs{display:grid;grid-template-columns:1fr 1fr}
+ #modal.support .settings .guideTabs button:first-child{flex:1.3}
+}

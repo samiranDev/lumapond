@@ -1,27 +1,36 @@
-LUMA POND   /   FIVE WORLDS   /   HOME AND MAP
-Playable offline review, 21 December 2026
+LUMA POND   /   RAINBOW ADVENTURE
+Offline browser prototype • 22 December 2026
 
 Extract the ZIP and open sunlit-current/index.html in a current browser.
+Use Sunlit-Review.html in the full review package for screenshots and HUD.html
+to compare the three sets of controls. The playable ZIP omits the gallery.
+Rainbow-Pond-20261222.mp4 is a silent 13-second study at 24 frames per second.
+It samples Home, the Level 6 combo demo and a staged three-star Level 10 win.
+It uses the game animation clock. It does not measure phone performance.
+Older clips and screenshots without the Rainbow prefix show earlier colors.
 
-Startup uses a plain teal background, progress bar and percentage.
-The center is available for the publisher logo. The game opens automatically
-when the images, fonts and first scene are ready.
+Support popups
+Open Settings from Home, the map or Pause. General contains music, volume,
+sound effects and reduced motion. Style contains HUD style, accent and route
+finish. Play contains rolling glass, ripples, half speed and banner space.
+The close button and bottom action return to the screen you came from.
 
-Home and Map use the gameplay canvas dimensions on phones. They share its
-safe-area allowance and optional test banner. All artwork keeps its
-proportions. The preview does not measure Android hardware performance.
+Open Pause and choose How to play for Match, Swap, Chain and Fever.
+Watch combo starts the Level 6 demo and replaces the current round.
+Tap the little frog in the power dock to see your current Fever progress.
+An exhausted power explains how to earn free shots. Try again and Pond
+Delivery use the same lotus frame. On unusually narrow rotated boards or
+with large test banners, scroll inside the compact panel.
 
-Open Sunlit-Review.html for the current 20 screenshots. Sunlit-Contrast-20261221.mp4
-is a silent, frame-stepped animation study of the reward flow. Earlier films and
-screenshots are historical studies. Use index.html for the latest live colors.
+The rainbow garden sits behind Luma's juggling act. Water stays bright blue.
+The world routes use lavender, mint, crystal blue, cherry pink and amber.
+Plum panels, berry buttons, sky-blue alternatives and gold rims distinguish
+controls from the pond. The HUD selector still accepts the original jade ID.
+The artwork prompts and hashes are in RAINBOW-ART.txt.
 
-Home keeps the juggling frog, lily pad and waterfall. Koi swim on the Map.
-Home has no fish, orbiting lights or animated rings around Luma. The five
-worlds share a teal water tint. Changes of scenery and route material stay
-visible. CSS and canvas controls share ivory, red wood, jade and gold tones.
-Green buttons confirm actions and cyan buttons offer alternatives. Settings
-still lets you change the HUD. The portrait and landscape menu surfaces fit
-the screen independently while an existing game is paused.
+This pass preserves movement, poses, particle timing, shot rules, reward
+sequences, audio, reduced motion and saved progress. The Android project
+is separate. No purchases or ads are live.
 
 Button reflections move behind the type. Slim edges keep the map numbers,
 score, wave count and aim dots visible over changing backgrounds. The daily
@@ -34,7 +43,16 @@ stop back into view. Use the cottage to return Home.
 Tap the profile to cycle outfits. Tap the heart to preview a missing life.
 A 15-minute countdown replaces Full in the same space. Tap again to
 return to five hearts. This preview does not charge lives for playing.
-Pass, Events, No Ads and Shop replay their animations.
+Pass, Events and Shop replay their animations.
+
+Tap No Ads on Home to preview a monthly plan or a permanent unlock.
+Both show a one-time gift of 1,500 coins, 4 Surge, 2 Echo and 5 Storm.
+The example benefits are 100 daily coins and the option to skip reward
+videos. Selecting a plan only displays its terms. No billing, entitlement,
+video playback or balance change occurs. Close with X, Not now or Escape.
+On very short displays with the largest test banner, scroll to see the
+entire offer.
+
 Tap the dragonfly delivery to open Special Airdrop. The latches release,
 the lid swings around its rear hinges and the rewards rise from behind
 the front rim. Soft pink light crosses the quilted lining. The background
@@ -47,7 +65,7 @@ There is no payment, inventory grant, store service or account.
 
 Daily and Spin use slow golden rays behind the rewards. Reduced motion
 keeps these lights still and shows the open chest immediately. Daily has
-an ivory calendar, gold binding, red lacquer rails, lotus corners and the
+an ivory calendar, gold binding, pink enamel rails, lotus corners and the
 animated power marbles. The calendar counts collected days in
 this cycle. Day 7 sits below the first six days on phones and occupies
 the right-hand column in landscape. Each claim is free. Skipping days
@@ -79,8 +97,8 @@ spin and the continuing celebration. Ivory-Spin-Start-20261221.png,
 Ivory-Spin-Chest-20261221.png and Ivory-Spin-Win-20261221.png show
 the wheel, chest and prize. The interactive preview includes the rising notes.
 
-Spin uses the Home pond, cream type, jade counters and green Play finish.
-An ivory face (#FFFCF2) sits on a red lacquered wooden base (#A0220A)
+Spin uses the Home pond, cream type, purple counters and a cherry Play finish.
+An ivory face sits on a glossy pink base
 with gold trim, glass droplets and lights. The centre stays a gold star in a blue jewel. Its ring follows
 the speed of the spin and sparks travel to the winning section.
 The Airdrop colors carry into an original 3D chest with a hinged red lid,
@@ -102,7 +120,7 @@ The home and trail use the original Luma Pond artwork, the pond model,
 procedural lighting, Fredoka and Material Icons. No reference screenshots
 were bundled. Android 1.4.1 and its saved games remain unchanged.
 
-Open HUD.html to compare Royal Jade, Floating Lotus and Premium Adventure
+Open HUD.html to compare Rainbow, Floating Lotus and Premium Adventure
 in portrait and landscape. Select a picture to play with that design.
 Learn-with-Luma-20261221.mp4 shows a silent loop of Luma teaching a match.
 Golden-Stardust-20261221.mp4 starts after Play and shows the route opening,
@@ -121,10 +139,10 @@ The four expressions use the original 3D frog model. No jar or lotus
 is used for Fever. The top stars sit in three equal spaces with colors
 matched to each style. Power marbles and their rims scale together.
 
-In portrait, Pause is on the lower left. Open Pause, then Settings and
+In portrait, Pause is on the lower left. Open Pause, then Settings, Style and
 HUD style to switch designs while keeping the current score and board.
 Accent changes the level jewel and menu colors. Choose By world to match
-the environment. A fresh load defaults to Royal Jade unless the link
+the environment. A fresh load defaults to Rainbow unless the link
 specifies a style. Landscape keeps the controls on the sides.
 
 Earlier power demonstrations use the former interface.
@@ -263,6 +281,8 @@ Tap the panel to skip the celebration. Tap Luma after the celebration to watch i
 
 The victory animation is a separate prototype for review. It uses the original frame described in VICTORY-ART.txt, a jointed frog drawn in code, and new synthesized audio. The first star lands at 1.04 seconds, the next at 1.36 and the third at 1.68. The board stays paused. The animation does not change ratings, powers or native saves.
 
+Earlier version notes follow. Color names and footage below are historical.
+
 The header and power dock use the same rounded profile in all five ponds. In Settings, Bar color defaults to By world. Jade Lagoon uses mint jade, Floating Garden uses leaf green, Crystal River uses ice blue, Sakura Garden uses coral pink and Golden Temple uses apricot. The manual choices, including Orchid, stay in effect until you select By world or close the preview. Worlds.png shows the five default combinations.
 
 Watch Power-Glass.mp4 to see the three plasma marbles enlarged. The small sun, rainbow loop and white-gold bolt appear in the dock, in Luma's mouth and in flight. All three use the original plasma currents. Selecting a power draws energy into its center. The selection glow stays steady with reduced motion. Gameplay, power spending, impact rules and the dotted aim line are unchanged.
@@ -297,7 +317,7 @@ Satin softens reflections and makes the floor more opaque.
 
 Changing finishes leaves the current shot, score and cascade timing intact. The preview shades the channel once when loading the level or switching finishes, then reuses it during play. Marbles cast soft contact shadows. A pulse follows each match along both edges, and the edges turn gold during Fever.
 
- 1–4    Jade Lagoon       Polished jade and swimming koi
+ 1–4    Jade Lagoon       Lavender glass and swimming koi
  5–8    Floating Garden   Waterfalls, bamboo and the Garden Channel
  9–12   Crystal River     Blue crystal and sparkling reflections
 13–16   Sakura Garden     Rose quartz and drifting blossoms

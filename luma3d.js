@@ -6,7 +6,7 @@ function createPondModel(D,royal=false){
  const tile=document.createElement('canvas');tile.width=w;tile.height=h
  const g=tile.getContext('2d'),frame=g.createImageData(w,h),rgba=frame.data
  const depth=new Float32Array(N),mat=new Uint8Array(N),alb=new Int32Array(N)
- const lime=royal?0xffc11c:0x91d907,cream=0xffdd86,spot=royal?0xd16b04:0x4eac05,dark=0x3f1508
+ const lime=royal?0xffc11c:0x9eeb0c,cream=0xffe9ad,spot=royal?0xd16b04:0x4eac05,dark=0x3f1508
  function model(yaw,pitch,roll,x,y,z){
   const a=cos(yaw),b=sin(yaw),c=cos(pitch),d=sin(pitch),e=cos(roll),f=sin(roll)
   return [a*e,b*d*e-c*f,b*c*e+d*f,x, a*f,b*d*f+c*e,b*c*f-d*e,y, -b,a*d,a*c,z]
@@ -64,7 +64,7 @@ function createPondModel(D,royal=false){
       if((a-12)**2+(py-17)**2<14||px*px+(py-25)**2<10||
          (a-54)**2+(py-6)**2<19||(a-49)**2+(py-14)**2<8)rgb=0x4e9f12
       if((a-10)**2+(py+20)**2<7)rgb=0x354501
-      if((a-47)**2+(py-3)**2<41)rgb=0xff9654
+      if((a-47)**2+(py-3)**2<41)rgb=0xff8584
      }else if(style===1){
       // Stretch a mouth cavity along the curved muzzle. Keep the tongue inside.
       const xx=px/(39-29*pout),q=xx*xx
@@ -73,18 +73,22 @@ function createPondModel(D,royal=false){
       if(q<1&&py>=upper&&py<=lower){
        const h=(py-upper)/(lower-upper+.01)
        d-=min(5,(lower-py)*.67,(py-upper)*1.25)
-       rgb=h<.26?0x481004:0x781506;kind=3
+       rgb=h<.26?0x481004:0x921333;kind=3
        const tongue=(xx*1.41)**2+((h-1.08)*1.96)**2
-       if(tongue<1){rgb=0xff6154;kind=1;d+=3*(1-tongue)}
+       if(tongue<1){rgb=0xff5575;kind=1;d+=3*(1-tongue)}
       }
       const ax=abs(px)
+      if(!royal&&ax>43&&ax<63&&py>2&&py<20){
+       const blush=(ax-53)**2+(py-11)**2
+       if(blush<50)rgb=blush<30?0xff9390:0xffb099
+      }
       if((ax-62)**2+(py+6)**2<13||(ax-66)**2+(py-1)**2<7||(ax-57)**2+(py+10)**2<4||
          (ax-12)**2+(py+23)**2<8||px*px+(py+30)**2<11||px*px+(py+18)**2<6)rgb=spot
       if((ax-9)**2+((py+6)*.79)**2<4){rgb=0x2d4c00;d-=.9}
      }else if(style===2){
       const off=px-gaze*5+Math.sign(x)*3.3,vv=py-down*4
       const rr=off*off+vv*vv
-      rgb=rr<251?(vv>10?0x5d330e:0x291408):rr<274?0x6a3306:0xffbf19
+      rgb=rr<251?(vv>10?0x91471a:0x301008):rr<274?0x6a2910:0xffe7aa
       if(reflectedDisc&&rr<242)rgb=wheelGlint(off,vv,rgb)
       if(rr<253)d+=1.25*(1-rr/253)
       if((off+6)**2+(vv+8)**2<12||(off-8)**2+(vv-6)**2<3.5)rgb=0xffffff
@@ -306,13 +310,13 @@ function createPondModel(D,royal=false){
     const d=depth[i+off]-z
     if(d>1.3&&d<62)occlusion+=min(1,(d-1.3)*.16)
    }
-   const shade=1-occlusion*.052
-   const diffuse=(.39+.78*ndl+.28*fill+.28*rim)*shade
-   const spec=glint*shade+border*shade
+   const shade=1-occlusion*.037
+   const diffuse=(.53+.68*ndl+.31*fill+.32*rim)*shade
+   const spec=glint*shade+border*shade+(eye?0:12*rim)
    const k=i*4
    rgba[k]=((col>>16)*diffuse+spec+fill*30)
    rgba[k+1]=((col>>8&255)*diffuse+spec*.99+fill*10)
-   rgba[k+2]=((col&255)*diffuse+spec*.82+rim*22)
+   rgba[k+2]=((col&255)*diffuse+spec*.97+rim*29+(eye?0:(1-ndl)*13))
    rgba[k+3]=255
   }
   g.putImageData(frame,0,0)
@@ -330,7 +334,7 @@ function createPondModel(D,royal=false){
   if(key===lastPose)return tile
   lastPose=key
   depth.fill(-1000);rgba.fill(0)
-  const turn=a+PI/2,coat=hot?0xffbf19:0x99df13,foot=hot?0xff9822:0x73c906
+  const turn=a+PI/2,coat=hot?0xffbf19:0x9bec17,foot=hot?0xff9822:0x74ce0d
   const chest=model(0,0,turn,0,0,0)
   const push=kick/.55
   const head=model(0,0,turn,-sin(turn)*push,cos(turn)*push,6+b)

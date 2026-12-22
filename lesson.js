@@ -10,8 +10,8 @@ const lesson=(()=>{
   const r=17*(1-burst+reset)+1.8*sin(PI*burst)
   g.clearRect(0,0,300,116)
   // A cross-section of the same golden channel as the garden course.
-  for(const [y,h,palette] of [[9,51,champagne],[12,45,['#975018','#fff08a','#91501e']],
-   [14,41,[pondColors.ink,pondColors.middle,pondColors.edge,'#002f36']]]){
+  for(const [y,h,palette] of [[9,51,champagne],[12,45,['#7820ae','#ffdbff','#8437b0']],
+   [14,41,[pondColors.ink,pondColors.middle,pondColors.edge,'#521282']]]){
    g.fillStyle=gradient(y,h,palette);g.fillRect(0,y,300,h)
   }
   for(const sign of [-1,1]){
@@ -112,5 +112,5 @@ const lesson=(()=>{
   active.tick=-1
   draw(performance.now())
  }
- return {open,close,resize,get beforePlay(){return !!active?.first}}
+ return {open,close,resize,illustrate,get beforePlay(){return !!active?.first}}
 })()

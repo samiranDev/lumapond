@@ -1,0 +1,17 @@
+Luma Pond • Rainbow Adventure
+22 December 2026
+
+Created with OpenAI's built-in imagegen tool from the existing Luma Pond
+art and the Rainbow color study. Both PNGs are static layers. The game
+draws the actor, marbles, buttons, lettering and reward effects separately.
+The reference images and preview board are excluded from the playable ZIP.
+
+art/rainbow-garden.png
+SHA-256 35358a64e3f52d3496d835ddf08c762dceeb75ec94b3a961929b1c4d4ef853cb
+
+Repaint the FIRST illustration (a tropical pond background) as a portrait BACKGROUND ONLY for the home of my original game Luma Pond. Second image leftmost panel is the exact COLOR, scene and material target, not UI. One single full bleed garden background in the aspect ratio of first image, approximately 1043x1508. NO game elements at all, absolutely NO icons, frog, words, characters, logos, toys, marbles, buttons, track, labels, lettering, title, counters, stars or panels. Preserve original first image composition registration very closely: waterline 32% down from the top, short beautiful waterfall centered at x=29%, rushing from smooth lavender boulders at y=21% down to the pond at y=32%. Plump golden arched wooden footbridge on the right at x=75%, y=22%. In the bright blue sky above the pond, add a beautiful centered thick silky 6-color arched rainbow with its top at y=8%, going behind fluffy pink cherry blossom trees at y=20%, like the target. No overhead branches obscuring it. Soft rounded green hills. Small soft puffy clouds. VERY IMPORTANT bottom 68 percent of the entire image is open swimming-pool blue water, totally clear in middle for the actual game to overlay its frog separately. Lovely broad soft blue turquoise reflections, gently luminous caustics. A few pink lotus flowers, lime green lily pads and rounded lilac pebbles only at the extreme outer left and right margins like original image. Bright airy high key lighting, clean smooth sculpted glossy toy 3D shapes, elegant restrained detail, soft pastel shadows, vivid juicy colors, very professional 3D mobile game finish. No dark teal, no dark vignetting, no grain, no painterly noise.
+
+art/rainbow-frame.png
+SHA-256 82af451d4d76401ec617676a7b3bdd7831afa24cec644604f9f567c9868ba219
+
+Edit the FIRST image, our original empty game reward frame, to the exact bright color and material of the THIRD PANEL of the second image. This must be the EMPTY UI ASSET. Preserve transparency, proportions, margins, outline, shapes, locations, dimensions and alignment of the FIRST input EXACTLY. A single front-facing portrait frame centered on a transparent background. Absolutely no lettering, no text, no icons, NO stars, NO frog, no background, no counters or UI controls, no drop shadow outside the silhouette. Recolor only. Change the red ribbon to a lavish glossy vivid jewel purple satin 3D folded ribbon, pink piping along both edges with a brighter lavender highlight at the top and rich violet lower edge. Change the warm brown wooden side and bottom borders to a beautiful bright glossy raspberry pink rounded frame with slim golden piping. Inner empty panel remains solid opaque light warm ivory with soft pink bounce at the edges and room for game text later. Fresh spring lime-green plump leaves with small dewdrops at top, pink lotus flowers on lime pads at bottom, thin clean climbing vines as in first. Toy-like sculpted high gloss material, smooth, bright soft lighting. Keep the entire asset in the image uncropped with small transparent margins. No lettering!

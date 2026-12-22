@@ -1,0 +1,114 @@
+// All support panels use the Pause stage, its pose clock and its frame geometry.
+// The little teaching boards only draw examples. They never step the level.
+const support=(()=>{
+ const toggle=(id,label,val)=>'<button class="setting" aria-pressed="'+val+'" data-action="'+id+'">'+label+'<span>'+(val?'On':'Off')+'</span></button>'
+ const select=(id,label,choices,current)=>'<label class="setting">'+label+'<select id="'+id+'">'+choices.map(([value,name])=>'<option value="'+value+'" '+(current===value?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'
+ function pages(labels,content){
+  return '<div class="guideTabs" role="group" aria-label="Choose section">'+labels.map((name,i)=>
+   '<button data-section="'+i+'" aria-controls="section'+i+'" aria-pressed="'+(i===0)+'">'+name+'</button>').join('')+'</div>'+
+   content.map((html,i)=>'<div class="guidePage" id="section'+i+'" '+(i?'hidden':'')+'>'+html+'</div>').join('')
+ }
+ function settings(){
+  const soundPage=toggle('music','Music',pondMusic.enabled)+
+   '<label class="setting mix">Volume<input type="range" min="0" max="100" step="1" id="volume" value="'+pondMusic.volume+'"><output for="volume">'+pondMusic.volume+'%</output></label>'+
+   toggle('sound','Sound effects',sound)+toggle('motion','Reduced motion',reduced)
+  const look=select('hud-style','HUD style',hudStyles.map((s,j)=>[j,s.name]),hudStyle)+
+   select('bars','Accent',[[-2,'Match style'],[-1,'By world'],...finishes.map((s,j)=>[j,s.name])],barChoice)+
+   select('finish','Route finish',finishNames.map((s,j)=>[j,s]),routeFinish)
+  const game=toggle('glass','Rolling glass',rollingGlass)+toggle('ripples','Sunlit ripples',sunlitRipples)+
+   toggle('slow','Half speed',slow)+select('space','Banner space',[0,50,90,100,150].map(n=>[n,n?n+' px':'Off']),slot)
+  return pages(['General','Style','Play'],[soundPage,look,game])
+ }
+ function refreshToggle(id){
+  const on={motion:reduced,slow,ripples:sunlitRipples,glass:rollingGlass}[id]
+  const b=modal.querySelector('[data-action="'+id+'"]')
+  b.setAttribute('aria-pressed',on)
+  b.querySelector('span').textContent=on?'On':'Off'
+  if(id==='motion')restPanel.motion()
+ }
+ const illustration=key=>'<canvas class="diagram" data-picture="'+key+'" width="600" height="232" aria-hidden="true"></canvas>'
+ function tutorial(){
+  return pages(['Match','Swap','Chain','Fever'],[
+   illustration('match')+'<p>Drag to aim and release to shoot. Match three of one color. Clear both waves.</p>',
+   illustration('swap')+'<p>Tap Luma to swap the loaded marble with the one on his back.</p>',
+   illustration('chain')+'<p>Matching ends pull together. Join three or more to start a cascade.</p>',
+   illustration('powers')+'<p>Make three matches for three free shots. Pick a power before firing.</p>'
+  ])
+ }
+ function renderDiagram(el,t){
+  const prev=c
+  try{
+   c=el.getContext('2d')
+   c.setTransform(2,0,0,2,0,0)
+   c.clearRect(0,0,300,116)
+   const key=el.dataset.picture
+   if(key==='match'){lesson.illustrate(c,reduced?.7:t);return}
+   if(key==='chain'){
+    for(const [x,k] of [[39,0],[75,3],[189,3],[225,3],[261,1]])marble(k,x,31,18)
+    for(const [x,k] of [[78,0],[114,3],[150,3],[186,3],[222,1]])marble(k,x,86,18)
+    c.lineWidth=5;c.lineCap=c.lineJoin='round';c.strokeStyle='#fff5b0'
+    c.stroke(new Path2D('M102 31H124L115 22M124 31L115 40M162 31H140L149 22M140 31L149 40'))
+    return
+   }
+   if(key==='swap'){
+    for(const [x,a,b] of [[76,2,3],[224,3,2]]){
+     c.drawImage(shooter3d.shooter(-PI/2,0,0,false,false,true),x-43,16,86,86)
+     marble(a,x,19,17);marble(b,x,97,12)
+    }
+    c.lineWidth=6;c.lineCap=c.lineJoin='round';c.strokeStyle='#fff5b0'
+    c.stroke(new Path2D('M127 49H171L161 39M173 67H129L139 77'))
+    return
+   }
+   for(let i=0;i<3;i++){
+    if(key!=='powers'&&+key!==i)continue
+    energy.draw(c,i,key==='powers'?62+i*88:150,58,key==='powers'?37:47,t*1.55+i*.68)
+   }
+  }finally{c=prev}
+ }
+ function open(name,i){
+  let title,body,primary='back',label=fromPause?'Back to Pause':'Resume',secondary='',close=true
+  if(name==='settings'){
+   title='Settings';body=settings()
+   if(pondMap.active)label=$('mapStage').classList.contains('trail')?'Back to Map':'Back to Home'
+  }else if(name==='help'){
+   title='How to play';body=tutorial()
+   secondary=btn('demo','Watch combo','guideLink')
+  }else if(name==='feverInfo'){
+   title='Frog Fever'
+   const status=fever?fever+' free '+(fever===1?'shot':'shots')+' left':charge+' of 3 matches'
+   body='<h3>'+status+'</h3>'+illustration('powers')+'<p>'+(fever?'Choose a power before each free shot. Your stock stays intact.':'Each match lights a pearl. Light all three for three free power shots.')+'</p>'
+   secondary=btn('help','How to play','guideLink')+(level===6&&!started&&stage===1&&!fever&&arm<0&&!entry?btn('demo','Watch combo','guideLink'):'')
+  }else if(name==='empty'){
+   title=powers[i];label='Got it'
+   body=illustration(i)+'<h3>No shots left</h3><p>'+intro[i]+'. Make three matches to unlock free shots.</p>'
+  }else if(name==='delivery'){
+   title='Pond Delivery';primary='gift';label='Collect & continue';close=false
+   body=illustration(2)+'<h3>+1 Storm</h3><p>A firefly brought you an extra power shot for the next level.</p>'
+  }else if(name==='loss'){
+   title='Whirlpool!';primary='reset';label='Try again';close=false
+   body='<h3>Level '+level+'<br>'+names[level-1]+'</h3><p class="lostScore">'+score.toLocaleString("en-US")+' points</p><p>'+cleared+' of '+total+' marbles cleared</p>'
+   secondary=btn('levels','Levels','guideLink')
+  }else return
+  show('<div class="stage nap guide '+name+'"><canvas width="640" height="328" aria-hidden="true"></canvas>'+
+   '<section class="pauseFrame">'+frameTitle(title)+
+   '<div class="guideBody">'+body+'</div>'+
+   '<div class="wins">'+btn(primary,label,'advance')+'</div>'+
+   (secondary?'<div class="guideLinks">'+secondary+'</div>':'')+
+   (close?'<button class="icon restClose close" data-action="back" aria-label="Close">&#xf647;</button>':'')+
+   '</section></div>',false)
+  const wrap=modal.querySelector('.guide')
+  const paint=t=>{
+   const el=wrap.querySelector('.guidePage:not([hidden]) .diagram,.guideBody>.diagram')
+   if(el&&(t===0||!['swap','chain'].includes(el.dataset.picture)))renderDiagram(el,t)
+  }
+  for(const b of wrap.querySelectorAll('[data-section]'))b.onclick=()=>{
+   for(const other of wrap.querySelectorAll('[data-section]')){
+    other.setAttribute('aria-pressed',other===b)
+    $(other.getAttribute('aria-controls')).hidden=other!==b
+   }
+   paint(0)
+  }
+  restPanel.mount(true,paint)
+ }
+ return {open,refreshToggle}
+})()

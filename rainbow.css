@@ -1,0 +1,70 @@
+﻿/* Rainbow Pond. Only material and lettering rules live here.
+   Motion, reduced-motion settings and hit geometry stay in pond.css. */
+:root{
+ --jade-deep:#430b70;--jade-mid:#7613bc;--jade-edge:#a62ae2;
+ --ivory:#fffbf4;--pond-cream:#fffaf5;--text-wood:#672058;--cherry:#db177e;
+ --rim-light:#fffef7;--rim-gold:#ffdc77;--rim-shade:#e8892d;
+ --glass-jade:linear-gradient(#f3baff,#b340ee 18%,#9119d7 38%,#611097 80%,#a528dc);
+ --pond-play:linear-gradient(#ffb5bc,#ff6477 8%,#ff193f 27%,#f60728 48%,#d60025 81%,#ff3259);
+ --leaf-ink:#89051d;--pool-ink:#063a95;
+ --soda:linear-gradient(#d4ffff,#46eeff 12%,#1eb8fa 36%,#087be9 55%,#005ed1 81%,#33bfff);
+ --berry:linear-gradient(#ffaff0,#dc55ff 12%,#9e19ef 40%,#6b0bb0 76%,#b429e7);
+ --candy-edge:inset 0 3px 2px #fffe,inset 0 -4px 3px #94052586,0 2px 0 1px #ffb8c5,0 5px 0 1px #ac1250,0 9px 11px #3917634a;
+}
+body{--pond-water:linear-gradient(#28caffdd,#0782deea),url(art/sunlit-water.png) center/cover;--lacquer:var(--berry);--pool:var(--soda);--carved:var(--candy-edge);color:#fffafd;background:#39b7f6}
+body:after{background:linear-gradient(#1b72ad4a,#29147c78)}
+#mapLoading{background:linear-gradient(#329cfb,#00bef4 50%,#4574f8)}
+#loadMeter{background:#3b178d}
+#loadMeter div{background:linear-gradient(90deg,#ff2647,#ff8600,#ffee1f,#82ea15,#00ebff,#a339ff)}
+#pondHome header{background:linear-gradient(#245ddb38,transparent)}
+#mapStage .homeTitle{width:85cqw;line-height:0;pointer-events:none;filter:drop-shadow(0 .6cqw .55cqw #13339474)}
+#mapStage.sideActivities .homeTitle{width:51cqw}
+.homeTitle canvas{width:100%;height:auto}
+#mapStage .shoreLink span,#noAds span,#pondDrop span,#pondDock .pondLink>span:last-child{
+ -webkit-text-stroke:1.05cqw #351064;paint-order:stroke fill;text-shadow:0 .47cqw #32115a}
+#pondDock .pondLink[aria-current]{color:#fff7b3}
+#retreat #mapPlay,#modal .wins .advance,#modal button.leaf:not([data-action="help"]):not([data-action="demo"]),
+#dailyClaim,#dailyContinue,#spinAction:enabled,#treasureAction,#specialPreview,#quietPlans button:last-child,
+aside button.leaf{background:var(--pond-play);color:white;border-color:#fff7fb;box-shadow:var(--candy-edge);
+ text-shadow:0 .08em .03em #89051d;-webkit-text-stroke:.095em #8f071f;paint-order:stroke fill}
+#retreat #mapPlay{box-shadow:inset 0 .9cqw .7cqw #fffd,inset 0 -1cqw .9cqw #a0001e70,
+ 0 .6cqw 0 .25cqw #ffb2ca,0 1.2cqw 0 .25cqw #bd1551,0 2cqw 2cqw #3212736b}
+#mapPlay strong{color:white;text-shadow:0 .07em #99051f;-webkit-text-stroke:.1em #98071e}
+#modal .menu button,#modal .wins .retry,#modal .wins .map,#modal .pondChoice .icon{
+ background:var(--soda);color:white;border-color:white;box-shadow:inset 0 2px 2px #fffd,inset 0 -3px 2px #0050a1a1,0 3px #1745b5;
+ text-shadow:0 2px #002d8b;-webkit-text-stroke:.085em #10328b;paint-order:stroke fill}
+#modal .close,#modal .restClose,#specialClose,#dailyClose,#spinClose,#quietClose{
+ background:linear-gradient(#efffa4,#99ed28 13%,#43ca06 40%,#159224 82%,#79db39);--edge:#136414}
+#modal:not(.celebrate){color:#562450;background:radial-gradient(ellipse at top,#fffdf6,#fff3ed 65%,#ffd9e6);
+ border-color:#ff4993;box-shadow:0 0 0 2px #fff5b6,0 0 0 4px #c01b75,0 5px 0 4px #962474,0 12px 30px #38176a73,inset 0 0 0 2px #fff8c6}
+#modal:not(.celebrate) h2,#modal:not(.celebrate):has(.close) h2{background:var(--berry);text-shadow:0 3px #570986;
+ box-shadow:inset 0 2px 1px #ffc1ef,inset 0 -3px 1px #820c9d,0 0 0 2px #ff6dac,0 3px #a40c79,0 6px 8px #65006b44}
+#modal .setting select{background:#f6efff;color:#531284;border-color:#d2acf6}
+#modal .setting[aria-pressed=false] span{background:linear-gradient(#9571bf,#694199)}
+#modal .result-scene{background:radial-gradient(#63faff,#259ff4 60%,#6370ec)}
+#stops button:not(.here):not(.passed) .jewel{--edge:#40116e;
+ background:linear-gradient(#f9cfff,#b84bff 18%,#8d22db 50%,#5815a6 83%,#c765ff) padding-box,linear-gradient(white,#ffe79d) border-box;
+ box-shadow:inset 0 .4cqw .6cqw #fff9,0 .9cqw #681ba5,0 1.3cqw .1cqw .38cqw #fff3ff,0 2.1cqw .12cqw .32cqw #b58afc,0 2.9cqw 1.2cqw .3cqw #144b9b55}
+#stops .here .jewel{background:var(--pond-play) padding-box,linear-gradient(white,#ffe79d) border-box;--edge:#9c0824}
+#pondSpin,#pondDaily,#specialDrop{background:linear-gradient(#389fff19,#4b7dff0d 61%,#37158366)}
+#dailyCards,#dailyCollection{background:linear-gradient(#ff81cf,#ca60d7,#ff99d2);box-shadow:0 0 0 .42cqw #ffc373,0 0 0 .69cqw #b21583}
+.dailyCard:not(.today):not(.collected):nth-child(2n){background:#fff1fa}
+.dailyCard:not(.today):not(.collected):nth-child(3n){background:#edfbff}
+#dailyTitle span,#spinHeading,#specialTitle,#dailyMessage,#dailyBook,#quietTitle,#quietPerks,#quietNote,#quietLater,#specialNote,#spinStatus,#spinNote{
+ -webkit-text-stroke-color:#421374;text-shadow:0 .11em .02em #431572}
+#quietPond{background:linear-gradient(#2554c973,#3411996e 39%,#39116dbd 85%,#28054cd9)}
+#quietGift{box-shadow:0 0 0 .56cqw #fffdec,0 0 0 1cqw #ff92d0,0 1cqw 0 1cqw #880e84,0 2cqw 3cqw #35034d77}
+#quietBonus{background:var(--glass-jade);text-shadow:0 .09em #470c79}
+#quietGift ul{background:linear-gradient(#ffdeee,#fffdf8 30%,#fff4eb 86%,#ffdcb8)}
+#modal .restHelp{color:#661784;text-decoration-color:#b033a2;text-shadow:0 2px 1px white}
+#modal .restStats,#modal .goal-text,#modal .pondChoice{color:#702755}
+#modal .goal-text b,#modal .goal-text strong{color:#541281}
+#modal .setting{background:linear-gradient(#fff,#fff7ff 56%,#ffe4f2);box-shadow:inset 0 0 0 2px white,0 2px #ea92c2}
+#modal .nap .example{box-shadow:0 0 0 2px #741a9c,0 0 0 5px #ff8ccc,0 3px 3px 6px #a2137b32}
+#pondHome header #lives small{color:#fff}
+#quietLater{text-decoration-color:#fbd3ff}
+#mapStage #stops .here .jewel{--edge:#a2091e}
+#screen-shade{background:radial-gradient(ellipse,#29c3ff25,#339bf04d 58%,#37269886)}
+body:has(#modal.celebrate .stage:not(.nap)) #screen-shade{
+ background:radial-gradient(ellipse at 50% 21%,#72e1ff9e,#27aff48c 44%,#aa65e14d 87%,#ff82b761);
+ backdrop-filter:blur(5px)}

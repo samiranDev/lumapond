@@ -146,33 +146,12 @@ const btn=(a,t,cl='')=>'<button class="'+cl+'" data-action="'+a+'">'+t+'</button
 function panel(name,i){
  if(name==='pause'){fromPause=false;restPanel.open();return}
  if(restPanel.visible)fromPause=true
- if(name==='feverInfo'){
-  const status=fever?fever+' free '+(fever===1?'shot':'shots')+' left':charge+' of 3 matches'
-  show('<h2>Frog Fever</h2><p><b>'+status+'</b></p><p>Each match wakes Luma and lights a pearl. Light all three to turn Luma gold and earn three free power shots.</p><p>Choose a power before each shot. Your own supply stays untouched.</p>'+btn('back','Resume','leaf')+btn('help','How to play','leaf')+
-    (level===6&&!started&&stage===1&&!fever&&arm<0&&!entry?btn('demo','Watch combo','leaf'):''))
- }
- if(name==='help')show('<h2>How to play</h2><p>Drag to aim, then release to shoot. Tap Luma to swap with the smaller marble on his back.</p><p>Match three of the same color. Matching ends pull back together and can start a cascade.</p><p>Three matches charge Frog Fever. Stars track your score. Clear both waves to win.</p>'+btn('back',fromPause?'Back to Pause':'Resume','leaf')+btn('demo','Watch combo','leaf'))
  if(name==='levels')return pondMap.open()
- if(name==='empty')show('<h2>'+powers[i]+'</h2><p>'+intro[i]+'. No uses left this round. Charge Frog Fever to earn three free shots.</p>'+btn('back','Got it','leaf'))
- if(name==='settings'){
-  const toggle=(id,label,val)=>'<button class="setting" aria-pressed="'+val+'" data-action="'+id+'">'+label+'<span>'+(val?'On':'Off')+'</span></button>'
-  const styles='<label class="setting">Route finish<select id="finish">'+finishNames.map((s,j)=>'<option value="'+j+'" '+(routeFinish===j?'selected':'')+'>'+s+'</option>').join('')+'</select></label>'
-  const select=(id,title,choices,current)=>'<label class="setting">'+title+'<select id="'+id+'">'+choices.map(([value,name])=>'<option value="'+value+'" '+(current===value?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'
-  const bars=select('hud-style','HUD style',hudStyles.map((s,j)=>[j,s.name]),hudStyle)+
-   select('bars','Accent',[[-2,'Match style'],[-1,'By world'],...finishes.map((s,j)=>[j,s.name])],barChoice)
-  const music=toggle('music','Music',pondMusic.enabled)+
-   '<label class="setting mix">Volume<input type="range" min="0" max="100" step="1" id="volume" value="'+pondMusic.volume+'"><output for="volume">'+pondMusic.volume+'%</output></label>'
-  show('<h2>Settings</h2>'+music+toggle('sound','Sound effects',sound)+bars+styles+toggle('glass','Rolling glass',rollingGlass)+toggle('ripples','Sunlit ripples',sunlitRipples)+toggle('motion','Reduced motion',reduced)+toggle('slow','Half speed',slow)+'<label class="setting">Banner space<select id="space">'+[0,50,90,100,150].map(n=>'<option value="'+n+'" '+(slot===n?'selected':'')+'>'+(n?n+' px':'Off')+'</option>').join('')+'</select></label>'+(fromPause||pondMap.active?'':'<p>Changing the layout restarts this preview level.</p>')+btn('back',pondMap.active?($('mapStage').classList.contains('trail')?'Back to Map':'Back to Home'):fromPause?'Back to Pause':'Resume','leaf'))
- }
+ support.open(name,i)
 }
 function result(win){
  if(win){pondMap.record(level,victory.stars());return victory.open()}
- const title='Whirlpool!'
- const nextAction=btn('reset','Try again','leaf')
- const scene='<div class="result-scene"><img class="mascot" alt="" src="art/sunlit-worry.png"></div>'
- show(scene+'<div class="summary"><b>Level '+level+' · '+names[level-1]+'</b><h2>'+title+'</h2>'+
-  '<p>'+score.toLocaleString('en-US')+' points · '+cleared+' of '+total+' cleared</p>'+
-  nextAction+'<div class="menu">'+btn('levels','Levels')+'</div></div>',false)
+ support.open('loss')
 }
 function action(a){
  if(pondMap.active){
@@ -193,7 +172,7 @@ function action(a){
  unlock()
  if(a==='goal'){if(!ended&&!plunge)lesson.open(false);return}
  if(a.startsWith('celebrate'))return victory.sample(+a.slice(-1))
- if(a==='delivery'){show('<img class="mascot" src="art/reward.png" alt=""><h2>Pond Delivery</h2><p>A firefly brought you an extra Storm for the next level.</p>'+btn('gift','Collect & continue','leaf'),false);audio('bloom');return}
+ if(a==='delivery'){support.open('delivery');audio('bloom');return}
  if(['pause','levels','settings','help','feverInfo'].includes(a)){panel(a);return}
  if(['music','sound'].includes(a)){
   if(a==='music')pondMusic.toggle()
@@ -211,7 +190,7 @@ function action(a){
   if(a==='ripples'){sunlitRipples=!sunlitRipples;buildBase();if(pondMap.active)pondMap.fitWater()}
   if(a==='motion'){reduced=!reduced;document.body.classList.toggle('still',reduced);if(reduced){if(!fromPause)animTime=0;swapAnim=null;finishFeed();if(!remaining&&wait)wait=min(wait,.12)}}
   if(a==='slow')slow=!slow
-  panel('settings');board();return
+  support.refreshToggle(a);board();return
  }
  if(a==='back'){if(fromPause)return panel('pause');dismiss();if(ended)result(!balls.length||mode==='Frenzy');return}
  if(a==='swap'){swap();return}
@@ -237,6 +216,7 @@ document.addEventListener('change',e=>{
  if(e.target.id==='bars'){barChoice=+e.target.value;drawPanels();applyPondPalette();board()}
  if(e.target.id==='space'){slot=+e.target.value;if(fromPause||pondMap.active&&pondMap.resume)fitPaused();else fit();board()}
  if(pondMap.active&&['bars','hud-style','space'].includes(e.target.id)){pondMap.drawTrim();pondMap.find()}
+ if(e.target.id==='space')restPanel.resize()
  if(e.target.id==='finish'){routeFinish=+e.target.value;buildBase();board()}
 })
 modal.addEventListener('cancel',e=>{
@@ -320,7 +300,7 @@ window.onresize=()=>{
   if(pondMap.resume)fitPaused()
   else fit()
   pondMap.find()
-  if(modal.open)placeDialog()
+  if(modal.open){placeDialog();restPanel.resize()}
   return
  }
  if(!ready)return
@@ -341,7 +321,7 @@ function step(dt){while(dt>1e-8){let h=min(1/120,dt);advance(h);dt-=h}}
 function loop(t){
  let dt=clamp((t-last)/1000,0,.075);last=t
  if(!paused&&!film&&!document.hidden){step(dt*(slow?.5:1));board()}
- if(pondMap.active&&!document.hidden&&!modal.open&&!$("pondSpin").open&&!$("pondDaily").open&&!$("specialDrop").open)pondMap.animate(dt)
+ if(pondMap.active&&!document.hidden&&!modal.open&&!$("pondSpin").open&&!$("pondDaily").open&&!$("specialDrop").open&&!$('quietPond').open)pondMap.animate(dt)
  pondMusic.update()
  requestAnimationFrame(loop)
 }
@@ -363,7 +343,7 @@ function loadingScreen(total){
 }
 async function start(){
  document.body.classList.toggle('still',reduced)
- const files=['sunlit-garden','water','caustics','environments','bank-props','paradise','sunlit-water','sunlit-marbles',...energy.sheets,'reward','garden-props','sunlit-worry','sunlit-hero','victory-frame']
+ const files=['rainbow-garden','water','caustics','environments','bank-props','paradise','sunlit-water','sunlit-marbles',...energy.sheets,'reward','garden-props','sunlit-worry','sunlit-hero','rainbow-frame']
  const direct=['#victory','#pause','#play'].includes(location.hash)||new URLSearchParams(location.search).has('hud')
  const loader=loadingScreen(files.length+4)
  const fonts=['625 20px Fredoka','20px Material'].map(f=>document.fonts.load(f).then(loader.advance))

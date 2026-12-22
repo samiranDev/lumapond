@@ -22,11 +22,11 @@ function ribbonTitle(title){
   g.save()
   g.translate(200+x,58.7+.00108*x*x);g.rotate(Math.atan(.00216*x))
   g.scale(scale,scale);g.translate(-width/2,baseline)
-  g.lineWidth=1.9;g.strokeStyle='#8b2a09';g.fillStyle='#963609'
+  g.lineWidth=1.9;g.strokeStyle='#67107d';g.fillStyle='#951169'
   g.strokeText(char,0,2.8);g.fillText(char,0,2.8)
   g.strokeText(char,0,0)
   const face=g.createLinearGradient(0,-m.actualBoundingBoxAscent,0,m.actualBoundingBoxDescent)
-  face.addColorStop(0,'#ffffff');face.addColorStop(.62,'#fffef1');face.addColorStop(1,'#ffeaa2')
+  face.addColorStop(0,'#ffffff');face.addColorStop(.62,'#fffef1');face.addColorStop(1,'#ffebd7')
   g.fillStyle=face;g.fillText(char,0,0);g.restore()
  }
  if(ribbonCache.size>=6)ribbonCache.delete(ribbonCache.keys().next().value)
@@ -93,7 +93,11 @@ const restPanel=(()=>{
   if(!current)return
   const g=current.art.getContext('2d')
   g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,320,164)
-  lily(g,t%4)
+  if(current.wrap.classList.contains('loss')){
+   const image=art['sunlit-worry'],k=min(235/image.width,157/image.height)
+   g.drawImage(image,(320-image.width*k)/2,2,image.width*k,image.height*k)
+  }else lily(g,t%4)
+  current.paint?.(t)
  }
  function animate(now){
   if(!current)return
@@ -109,7 +113,7 @@ const restPanel=(()=>{
  function close(){
   if(!current)return
   cancelAnimationFrame(current.raf);current=null
-  modal.classList.remove('celebrate','resting')
+  modal.classList.remove('celebrate','resting','support')
   modal.style.removeProperty('width');modal.style.removeProperty('height')
   modal.removeAttribute('aria-labelledby')
  }
@@ -123,17 +127,26 @@ const restPanel=(()=>{
    '<div class="restOptions">'+item('reset','&#xf00e9;','Restart')+item('levels','&#xf56d;','Levels')+item('settings','&#xf0164;','Settings')+'</div>'+
    btn('help','How to play','restHelp')+
    '<button class="icon restClose" data-action="back" aria-label="Close and resume">&#xf647;</button></section></div>',false)
+  mount()
+ }
+ function mount(support=false,paint=null){
   modal.classList.add('celebrate','resting')
+  modal.classList.toggle('support',support)
   modal.setAttribute('aria-labelledby','restTitle')
   if(!poses.length)for(const i of [0,1]){
    const img=new Image();img.src='art/rest-'+i+'.webp';poses.push(img)
   }
-  current={wrap:modal.querySelector('.nap'),art:modal.querySelector('canvas'),start:performance.now(),tick:-1}
+  current={support,paint,wrap:modal.querySelector('.nap'),art:modal.querySelector('canvas'),start:performance.now(),tick:-1}
   resize()
-  draw(0)
-  if(!reduced&&!film)current.raf=requestAnimationFrame(animate)
+  motion()
   modal.focus({preventScroll:true})
  }
- return {open,close,draw,resize,lily,get visible(){return !!current}}
+ function motion(){
+  if(!current)return
+  cancelAnimationFrame(current.raf)
+  draw(0)
+  if(!reduced&&!film&&!current.wrap.classList.contains('loss'))current.raf=requestAnimationFrame(animate)
+ }
+ return {open,mount,motion,close,draw,resize,lily,get visible(){return !!current&&!current.support}}
 })()
 

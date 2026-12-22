@@ -1,0 +1,9 @@
+﻿LUMA POND / REMOVE ADS / 22 DECEMBER 2026
+Original hero created with built-in imagegen, transparent background.
+Asset: art/quiet-pond.png
+The player-supplied screenshot guided the popup layout. The rewards use
+the existing Luma Pond coin and the three Sunlit glass power animations.
+
+Generation prompt
+
+Use case: stylized-concept. Create a single original Luma Pond reward popup hero asset, isolated on TRUE transparent background. Landscape 3:2. This is ONLY the central 3D object. A charming glossy winged retro TV on a lily pad with a very clear no-ads symbol. Straight-on front view, compact charming toy. Large glowing ocean cyan to deep turquoise convex glass TV screen in a chunky rounded deep jade enamel and bright warm yellow GOLD beveled frame with two jaunty short gold ball-tipped antennas. On the screen ONLY, very legible bold chunky white letters "AD" overlaid by a thick, candy apple RED glossy prohibition circle and diagonal slash from bottom left to top right, confined to screen. One simple three-feathered golden wing fans out on either side from behind the television, wings shorter than the TV width, symmetrical. At the bottom edge, a broad slim vivid green lily pad base, a few plump stacked gold coins embossed with stars and one small pink water lotus on each side as accents. Big bold smooth shapes, shiny rounded bevels, cheerful saturated colors and clean, sculpted casual mobile game reward icon rendering, soft contact shadows, sumptuous polished highlights upper left, readable at tiny sizes. Center the entire object, including wings, inside frame, roughly 95 percent of canvas width. No background or ground plane, no scenery or water, no rays, no halo, no surrounding particles, no character, no frog, no other words, no UI panel.
