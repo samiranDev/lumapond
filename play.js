@@ -100,7 +100,7 @@ function applyPondPalette(){
  css.setProperty('--pond-face',p.rim)
  css.setProperty('--pond-light',p.glow)
 }
-const available=()=>!paused&&!ended&&!plunge&&!join&&!shot&&!swapAnim&&!wait&&!trick&&entry<=0
+const available=()=>!paused&&!ended&&!plunge&&!rescue.failing&&!join&&!shot&&!swapAnim&&!wait&&!trick&&entry<=0
 function swap(){
  if(!available()||arm>=0)return
  ;[loaded,next]=[next,loaded];if(!reduced)swapAnim={age:0};audio('swap')
@@ -326,7 +326,7 @@ function step(dt){while(dt>1e-8){let h=min(1/120,dt);advance(h);dt-=h}}
 function loop(t){
  let dt=clamp((t-last)/1000,0,.075);last=t
  if(!paused&&!film&&!document.hidden){step(dt*(slow?.5:1));board()}
- if(pondMap.active&&!document.hidden&&!modal.open&&!$("pondSpin").open&&!$("pondDaily").open&&!$("specialDrop").open&&!$('quietPond').open)pondMap.animate(dt)
+ if(pondMap.active&&!document.hidden&&!modal.open&&!$("pondSpin").open&&!$("pondDaily").open&&!$("specialDrop").open&&!$('quietPond').open&&!$('pondShop').open)pondMap.animate(dt)
  pondMusic.update()
  requestAnimationFrame(loop)
 }
@@ -348,7 +348,7 @@ function loadingScreen(total){
 }
 async function start(){
  document.body.classList.toggle('still',reduced)
- const files=['explorer','rescue-kit','rainbow-garden','water','caustics','environments','bank-props','paradise','sunlit-water','sunlit-marbles',...energy.sheets,'reward','garden-props','sunlit-worry','sunlit-hero','rainbow-frame']
+ const files=['shop','explorer','explorer-acting','rescue-kit','rainbow-garden','water','caustics','environments','bank-props','paradise','sunlit-water','sunlit-marbles',...energy.sheets,'reward','garden-props','sunlit-worry','sunlit-hero','rainbow-frame']
  const rescueLevel=Number(new URLSearchParams(location.search).get('rescue'))
  const selected=[10,20].includes(rescueLevel)
  if(selected)level=rescueLevel
@@ -370,6 +370,7 @@ async function start(){
  else lesson.open(true)
  loader.advance()
  loader.finish()
+ if(!direct&&location.hash==='#shop')pondMap.shop.open()
  returnToPond()
  last=performance.now()
  requestAnimationFrame(loop)

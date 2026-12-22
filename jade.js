@@ -475,10 +475,12 @@ function powerDock(){
 function hudMessage(){
  if(ended)return ''
  if(plunge)return 'Into the whirlpool!'
+ if(rescue.failing)return 'The brake slipped!'
  if(wait)return remaining?'Wave clear!':''
  if(entry)return stage===1?'Tap to skip':'Wave 2  ·  Get ready'
  if(mode==='Rescue'&&!rescue.running)return 'First shot starts the clock'
- if(mode==='Rescue'&&!aim)return level===10?'Clear both waves':'Match the keys'
+ if(level===10&&!aim)return rescue.danger>.76?'Hurry! Lift the crystal!':'Matches lift the crystal'
+ if(mode==='Rescue'&&!aim)return 'Match the keys'
  if(danger()>.04&&!aim)return 'Watch the whirlpool!'
  if(arm>=0&&!shot&&!join)return powers[arm]+'  ·  '+intro[arm]
  if(!started&&stage===2)return 'Wave 2  ·  Finish the chain'

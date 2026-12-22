@@ -44,11 +44,12 @@ const pondMap=(()=>{
   if(index===5||index===6)selectPage(index===6)
   manualDock=2.6;activityMotion.replay(index)
   if(index===3)rescue.events()
+  if(index===4)shop.open()
   if(index===1)daily.open()
   if(index===2)spin.open()
  })
  // Anchor each halo to the actual reward, including the landscape layout.
- for(const id of ['giftHero','prizeWheel','quietHero','royalStage']){
+ for(const id of ['giftHero','prizeWheel','quietHero','royalStage','shopBooth']){
   const sun=document.createElement('div')
   sun.className='giftSun';sun.setAttribute('aria-hidden','true')
   for(const side of [-1,1]){
@@ -63,6 +64,7 @@ const pondMap=(()=>{
  }
  const spin=createPondSpin(coin,gemstone)
  const daily=createDailyTreasure(coin,gemstone,spin,dragon)
+ const shop=createPondShop(spin,daily,coin,gemstone)
  const buttons=route.map((p,i)=>{
   const b=document.createElement('button')
   b.style.left=p.x/390*100+'%';b.style.top=p.y/height*100+'%'
@@ -973,6 +975,7 @@ const pondMap=(()=>{
   try{
    c=hero
    if(!wasGold)daily.dress(t)
+   shop.companion(hero,t)
    for(let i=0;i<5;i++){
     const phase=(beat+i)%5,base=beat-phase
     let x,y
@@ -1069,7 +1072,7 @@ const pondMap=(()=>{
  function record(n,count){
   best.set(n,max(count,best.get(n)||0))
  }
- return {coin,gemstone,special,open,choose,showTrail:()=>selectPage(true),find,record,drawTrim,animate,fitWater,daily,get resume(){return resume},get active(){return active},get current(){return current}}
+ return {coin,gemstone,special,open,choose,showTrail:()=>selectPage(true),find,record,drawTrim,animate,fitWater,daily,shop,get resume(){return resume},get active(){return active},get current(){return current}}
 })()
 
 // Spin & Earn is isolated from the level engine and the native wallet.
@@ -2406,7 +2409,7 @@ function createDailyTreasure(coin,gem,wallet,dragon){
    return true
   })
  }
- return {open,dress,jewel,reserve,spend,rewardAt,earn,collect,get persistent(){return wallet.persistent}}
+ return {open,dress,jewel,reserve,spend,rewardAt,earn,collect,today,defaults,get persistent(){return wallet.persistent}}
 }
 
 

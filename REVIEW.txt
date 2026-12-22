@@ -9,6 +9,23 @@ It samples Home, the Level 6 combo demo and a staged three-star Level 10 win.
 It uses the game animation clock. It does not measure phone performance.
 Older clips and screenshots without the Rainbow prefix show earlier colors.
 
+Luma’s Shop
+Open Shop on Home or the map, or open index.html#shop. Claim 150 coins
+and 1 gem once per local calendar day. Daily Rewards is a separate gift.
+Tap an item to see its effect and price. Confirm to spend earned currency
+or go back for free. Spin & Earn is available if you need more currency.
+
+One spare Surge costs 150 coins, Echo 200 and Storm 250. Spare shots
+carry over between levels and are used after the level’s regular stock.
+Fever shots stay free. Pip costs 3 gems, Rosie 5 and Splash 8. Unlocking
+a pal brings it to Home. Switch pals or put one away for free in Shop.
+They leave the game board and difficulty unchanged.
+
+Purchases, gifts and companions share the existing local wallet with
+Spin, Daily and rescue rewards. They stay in this browser at this address
+when storage is available. No account, real payment or ad is required.
+Gallery balances are from a test profile.
+
 Save the explorer
 Tap Events on Home or choose level 10 or 20 on the map. You can also
 open index.html?rescue=10 or index.html?rescue=20. Tap the goal to
@@ -18,9 +35,15 @@ wave changes and pauses.
 
 10  Crystal Drop
 Clear two waves before the chain reaches the winch or the 75 seconds
-run out. Luma starts with three free Fever shots. The lead marble
-pulls the rope. A retreating chain lifts the crystal. Match a striped
-life ring for five extra seconds.
+run out. Luma starts with three free Fever shots. As the lead marble
+advances, the rope on the track shortens and the winch lets the crystal
+down. The brake also slips every five seconds. Matches wind it back up
+even if a group ahead is stationary. Pullbacks lift it farther. A striped
+life ring adds five seconds. The explorer ducks when the load gets close.
+If time runs out or the chain reaches the winch, the safety catch stops
+the falling crystal, but the explorer is still trapped. Retry for free.
+Only clearing both waves frees him. Reduced motion keeps the position
+and danger cues and skips the swing, bounce and last drop.
 
 20  Floodgate Escape
 Match the colored marbles carrying the three gold keys. Each key
@@ -36,12 +59,13 @@ Tap Open for free to add the contents to the existing browser wallet.
 Unopened boxes remain in Events when browser storage is available.
 The box is separate from the regular Pond Delivery after Victory.
 Replays cannot grant a second box. Storage is local to this browser
-and address. No real purchases, shop or new Android features are involved.
+and address. No real purchases or new Android features are involved.
 
 The full gallery includes Rescue-Play.mp4, a silent capture of scripted
-shots on both boards at 24 fps. The intro and reward frames are held
-briefly. The video skips the automatic entrance. The gallery and video
-are separate from the playable ZIP.
+shots at 30 fps. The first attempt cuts out waiting time to show the
+timeout. A full winning retry follows, then the Level 20 key rescue.
+Intro and reward frames are held briefly. The video is separate from the
+playable ZIP. The game itself includes winch clicks and a catch sound.
 
 Support popups
 Open Settings from Home, the map or Pause. General contains music, volume,
@@ -77,7 +101,7 @@ stop back into view. Use the cottage to return Home.
 Tap the profile to cycle outfits. Tap the heart to preview a missing life.
 A 15-minute countdown replaces Full in the same space. Tap again to
 return to five hearts. This preview does not charge lives for playing.
-Pass and Shop replay their animations. Events opens the rescue missions.
+Pass replays its animation. Events opens the rescue missions.
 
 Tap No Ads on Home to preview a monthly plan or a permanent unlock.
 Both show a one-time gift of 1,500 coins, 4 Surge, 2 Echo and 5 Storm.

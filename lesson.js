@@ -85,7 +85,7 @@ const lesson=(()=>{
    level===8||level===14?'Match frozen marbles twice.':
    ''
   const info=first?'Level '+level:level===20?'Keys '+rescue.keys+' of 3':'Wave '+stage+' of 2'
-  const instructions=saving?'<b>'+names[level-1]+' · '+rescue.seconds+'s</b><div>'+(level===10?'Stop the falling crystal!':'Beat the rising water!')+'</div>':'<b>Match 3 of the same color.</b><div>Drag to aim. Release to shoot.</div>'
+  const instructions=saving?'<b>'+names[level-1]+' · '+rescue.seconds+'s</b><div>'+(level===10?'Matches lift the crystal!':'Beat the rising water!')+'</div>':'<b>Match 3 of the same color.</b><div>Drag to aim. Release to shoot.</div>'
   show('<div class="stage nap"><canvas width="640" height="328" aria-hidden="true"></canvas>'+
    '<section class="pauseFrame">'+frameTitle(info)+
    '<div class="task-name" id="goal-title">'+title+'</div>'+

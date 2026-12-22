@@ -1,14 +1,16 @@
 // The two rescue stages share the clock and reward ledger. Positions are
 // logical board coordinates, so the rescue never takes input away from aim.
 const rescue=(()=>{
- let site,left,running,keys,escaped,bonusAt,flights,visible=false,spool=0
+ let site,left,running,keys,escaped,bonusAt,flights,visible=false,rig
  const limit=n=>n===10?75:60
  function reset(){
-  spool=0;left=limit(level);running=false;keys=0;escaped=null;bonusAt=-10;flights=[]
+  rig=level===10?createCrystalRig(site,kit,cord,winch):null
+  left=limit(level);running=false;keys=0;escaped=null;bonusAt=-10;flights=[]
   mark()
  }
  function mark(){
   if(level===10){
+   rig.wave()
    for(const i of stage===1?[3,balls.length-4]:[4])balls[i].buoy=true
   }else if(level===20){
    for(const i of [2,8,14])balls[i].key=true
@@ -74,41 +76,25 @@ const rescue=(()=>{
  }
  function winch(x,y,r,a){
   c.save();c.translate(x,y)
-  circle(0,3,r+2,'#50244a')
-  circle(0,0,r,gradient(-r,2*r,gold))
-  circle(0,0,r*.8,'#833543')
-  circle(0,0,r*.68,'#471453')
+  circle(0,3,r+3,'#481740')
+  circle(0,2,r+1,'#aa5012')
+  circle(0,0,r+1,gradient(-r,2*r,gold))
+  circle(0,0,r*.86,'#79314b')
+  circle(0,0,r*.77,gradient(-r,2*r,['#200c53','#a02c58','#4c123b']))
+  c.save()
   c.rotate(a)
   for(let i=0;i<6;i++){
-   c.rotate(PI/3);line(0,0,r*.7,0,r*.19,'#ffa713')
-   circle(.63*r,0,r*.085,'#fff8ab')
+   c.rotate(PI/3)
+   line(0,0,r*.74,0,r*.24,'#e37b0c')
+   line(0,-r*.045,r*.74,-r*.045,r*.105,'#fff285')
+   circle(.78*r,0,r*.12,'#cc680b')
+   circle(.78*r,0,r*.08,i===0?'#13f8ed':'#fff8ab')
   }
-  circle(0,0,r*.39,gradient(-.4*r,.8*r,gold))
-  circle(0,0,r*.18,'#b53588')
   c.restore()
- }
- function drop(x,y,s,t,safe){
-  const head=clamp((balls.at(-1)?.s??0)+R,0,lengthPx),end=point(lengthPx)
-  const p=point(head),rope=new Path2D()
-  if(balls.length)rope.moveTo(p.x,p.y)
-  for(let d=head+6;balls.length&&d<lengthPx;d+=6){const q=point(d);rope.lineTo(q.x,q.y)}
-  rope.lineTo(end.x,end.y)
-  // Both the advancing chain and the deadline can lower the load. Pullback
-  // rewinds the spool and a cleared wave releases it.
-  const pressure=1-left/75
-  const danger=clamp(1-(1-(reduced||(!running&&!entry)?head/lengthPx:spool))*(1-pressure))
-  const size=s*.9
-  const low=y-s*1.04-size*.44
-  const cy=mix(end.y+size*.61,low,danger*(1-safe))
-  rope.lineTo(x,cy-size*.4);cord(rope,reduced?0:head)
-  if(balls.length&&head>1){
-   circle(p.x,p.y,9,'#6c2641');circle(p.x,p.y,7,gradient(p.y-7,14,gold))
-  }
-  winch(end.x,end.y,24,reduced?0:cy/18)
-  if(danger>.78&&!safe)light(x,cy,size*.78,'#ff4634',.55)
-  c.save();c.translate(x,cy-size*.36);c.rotate(.045*sin(t*3))
-  kit(2,0,size*.36,size);c.restore()
-  if(clock-bonusAt<1.1)label('+5s',x+38,end.y,19,'#fff864','#521561',4)
+  circle(0,0,r*.42,gradient(-.4*r,.8*r,gold))
+  circle(0,0,r*.26,gradient(-r*.25,r*.5,['#ffdadd','#fe265b','#910631']))
+  circle(-.08*r,-.12*r,.074*r,'#fff4db')
+  c.restore()
  }
  function beam(x,y,w,h){
   box(x-1.7,y-1.5,w+3.4,h+3.4,5,'#612040')
@@ -162,16 +148,17 @@ const rescue=(()=>{
   const since=escaped===null?0:clock-escaped
   const safe=reduced?Number(escaped!==null):clamp((since-.35)*1.65)
   const jump=reduced?0:sin(PI*clamp((since-.56)/.72))
-  const flood=level===20
-  if(!flood)drop(x,y,s,t,safe)
-  const bob=sin(t*3)*2
-  c.save();c.translate(x,y+10);c.scale(1,.25)
-  circle(0,0,s*.62,'#04467087');circle(0,0,s*.67,'#bcffffaf',2.3)
-  c.restore()
-  kit(3,x,y+bob,s*1.36)
-  if(safe)light(x,y-s*.53,s,'#fcf54d',safe*.48)
-  kit(safe>.32?1:0,x,y-.55*s+bob-jump*25,s)
-  if(flood){
+  if(level===10){
+   rig.paint(since,escaped!==null)
+   if(clock-bonusAt<1.1)label('+5s',x+46,point(lengthPx).y,19,'#fff864','#521561',4)
+  }else{
+   const bob=sin(t*3)*2
+   c.save();c.translate(x,y+10);c.scale(1,.25)
+   circle(0,0,s*.62,'#04467087');circle(0,0,s*.67,'#bcffffaf',2.3)
+   c.restore()
+   kit(3,x,y+bob,s*1.36)
+   if(safe)light(x,y-s*.53,s,'#fcf54d',safe*.48)
+   kit(safe>.32?1:0,x,y-.55*s+bob-jump*25,s)
    gate(x,y,s,t,(.08+.92*clamp(1-left/60))*(1-safe),safe,keys-flights.length)
    for(const f of flights){
     const u=clamp((clock-f.start)/.43)
@@ -188,20 +175,25 @@ const rescue=(()=>{
   const prev=c
   try{
    c=hero;light(160,92,95,'#ffe436',.42)
-   kit(0,160,82+2*sin(t*2),151)
+   if(level===10&&!reduced&&t%3.2>.84&&t%3.2<1.59){
+    c.drawImage(art['explorer-acting'],628,0,626,631,85,7,150,151)
+   }else kit(0,160,82+2*sin(t*2),151)
    c=g;c.clearRect(0,0,300,116)
    box(0,0,300,116,14,gradient(0,116,['#342080','#057abe','#00dfeb']))
    const u=reduced?.36:clamp((t%3.2)/2.3),flood=level===20
    const x=217
    kit(3,x,96,98)
    if(!flood){
-    const cordPath=new Path2D()
-    cordPath.moveTo(35,53);cordPath.lineTo(136,53);cordPath.lineTo(162,11)
-    cordPath.lineTo(x,11);cordPath.lineTo(x,35-u*23)
-    cord(cordPath,t*18);winch(162,13,11,t)
-    kit(2,x,36-u*22,42)
+    // The short example uses the same motion direction as the loaded winch.
+    const lift=clamp((u-.55)/.29),drop=clamp(u/.54)*(1-lift)
+    const pivot=22+drop*9,cordPath=new Path2D()
+    cordPath.moveTo(109,53);cordPath.lineTo(136,53);cordPath.lineTo(163,14)
+    cordPath.lineTo(x,14);cordPath.lineTo(x,pivot)
+    cord(cordPath,-drop*9);winch(x,14,11,drop*2.2)
+    kit(2,x,pivot+10,26)
    }
-   kit(u>.86?1:0,x,69,52)
+   if(!flood&&u>.25&&u<.69)c.drawImage(art['explorer-acting'],628,0,626,631,x-19,54,38,38)
+   else kit(u>.86?1:0,x,flood?69:73,flood?52:38)
    if(flood)gate(x,98,65,t,.44*(1-u),clamp((u-.75)*4),floor(u*3))
    for(let i=0;i<3;i++){
     const X=36+i*36,Y=54+(i===0?32*max(0,1-u*4):0)
@@ -296,12 +288,11 @@ const rescue=(()=>{
  return {reset,mark,tick,collect,marker,paint,illustration,events,close,result,
   place(p){site=p},get keys(){return keys},escape(){escaped=clock},
   advance(dt){
-   if(level===10){
-    const head=clamp(((balls.at(-1)?.s??0)+R)/lengthPx)
-    spool=mix(spool,head,1-Math.exp(-8*dt))
-   }
+   rig?.step(dt,left,escaped!==null)
    if(flights.length)flights=flights.filter(f=>clock-f.start<.43)
   },
+  fail(){rig.fail()},get failing(){return !!rig?.failing},get caught(){return !!rig?.done},
+  get danger(){return rig?.danger||0},
   launch(){running=true},get running(){return running},get seconds(){return Math.ceil(left)},get visible(){return visible}}
 })()
 

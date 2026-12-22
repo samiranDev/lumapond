@@ -110,7 +110,7 @@ function effect(kind,p,c=1,life=.52,text='',src=null){
 }
 function powerCount(i){return stock[i]+pondMap.daily.reserve(i)}
 function fire(a){
- if(ended||paused||plunge||shot||join||wait>0||entry>0||swapAnim)return
+ if(ended||paused||plunge||rescue.failing||shot||join||wait>0||entry>0||swapAnim)return
  if(arm!==-1&&!fever&&!stock[arm]&&!pondMap.daily.spend(arm))return
  if(mode==='Rescue')rescue.launch()
  started=true;combo=0;angle=a;const hit=target(a)
@@ -219,6 +219,7 @@ function impact(){
 }
 function finish(win){
  if(mode==='Frenzy'&&!win){score+=100;win=true}
+ if(!win&&level===10&&!reduced){rescue.fail();return}
  if(!win&&!reduced&&level!==10){
   aim=drag=null;startDrain();audio('lose')
   return
@@ -229,6 +230,10 @@ function advance(dt){
  if(paused||ended)return
  clock+=dt
  if(mode==='Rescue')rescue.advance(dt)
+ if(rescue.failing){
+  if(rescue.caught){ended=true;audio('lose');result(false)}
+  return
+ }
  if(!reduced&&!aim)animTime+=dt
  if(plunge){
   plunge=reduced?0:max(0,plunge-dt)
@@ -284,7 +289,12 @@ function advance(dt){
  if(mode==='Rescue'){
   // No deadline before the first shot, during a flight, a join or a wave change.
   if(!rescue.running)return
-  if(rescue.tick(dt)){ended=true;aim=drag=null;audio('lose');result(false);return}
+  if(rescue.tick(dt)){
+   aim=drag=null
+   if(level===10)finish(false)
+   else{ended=true;audio('lose');result(false)}
+   return
+  }
  }
  let movement=dt*(!started?12:mode==='Challenge'?31:mode==='Frenzy'?35:14)*((aim||arm!==-1) ? .35 : 1)
  for(let i=0;i<balls.length;i++){

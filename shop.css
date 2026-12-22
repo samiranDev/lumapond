@@ -1,0 +1,77 @@
+body:has(#pondShop[open]) #pondHome{filter:blur(3px);opacity:.78}
+body:has(#pondShop[open]) #mapStage{visibility:hidden}
+#pondShop{position:fixed;inset:auto;margin:0;max-width:none;max-height:none;padding:0;overflow:hidden;
+ container-type:size;border:0;border-radius:0;box-shadow:none;color:white;font-weight:620;
+ background:linear-gradient(#2256cc78,#4615a569 38%,#341479bf 80%,#26064cda)}
+#pondShop[open]{display:grid;place-items:center;animation:none}
+#pondShop::backdrop{background:none;backdrop-filter:none}
+#pondShop [hidden]{display:none}
+#pondShop canvas{pointer-events:none}
+#shopLayout{--u:min(1cqw,.495cqh);font-size:var(--u);width:91em;display:grid;gap:8.5em}
+#shopHead{display:grid;justify-items:center;gap:2.4em}
+#shopTitle{background:none;border:0;box-shadow:none;margin:0;padding:0;color:white;font:650 10em/1.16 Fredoka;
+ white-space:nowrap;letter-spacing:-.025em;paint-order:stroke fill;-webkit-text-stroke:.18em #411275;text-shadow:0 .1em #411275}
+#shopTitle em{font-style:normal;color:#ffe740}
+#shopClose{position:absolute;top:max(8px,calc(50cqh - 94cqw));right:3cqw;border-radius:50%;width:clamp(44px,12cqw,52px);aspect-ratio:1;min-height:44px;
+ background:linear-gradient(#efffa4,#99ed28 13%,#43ca06 40%,#159224 82%,#79db39);border:2px solid white;font-size:31px;
+ box-shadow:inset 0 3px 2px #fffd,inset 0 -3px 3px #00681b6e,0 2px #ffda62,0 4px #884109;text-shadow:0 2px 1px #006126}
+#shopWallet{display:flex;gap:3em;z-index:1}
+#shopWallet div,#pondShop h3,#shopMessage{background:var(--glass-jade);border:2px solid #ffe47a;
+ border-radius:5em;box-shadow:inset 0 2px 2px #fff9,0 2px #872076,0 4px 4px #14015477;color:white;text-shadow:0 .1em #48086e}
+#shopWallet div{display:flex;align-items:center;justify-content:center;gap:.24em;min-width:5.2em;padding:0 .38em 0 .12em;font-size:5em;height:1.9em}
+#shopWallet canvas{width:1.86em}
+#shopWallet b{font-weight:620;min-width:2em}
+#shopBooth{position:relative;isolation:isolate;width:66em;aspect-ratio:1.57;pointer-events:none}
+#shopBooth:after{content:"";position:absolute;inset:0;background:url(art/shop.png) center top/100% auto no-repeat;filter:drop-shadow(0 1em .7em #34177c88)}
+#shopBooth .giftSun{--morning:.46;--noon:.66;top:55%;width:157%}
+body:not(.still) #pondShop[open] #shopBooth .giftSun:before{animation:sunSweep 32s linear infinite}
+#shopGift,#shopGoods section,#shopDetail{position:relative;width:100%;background:linear-gradient(#ffb5e8,#f358bd 18%,#cb20bb 77%,#ff81c9);
+ border:2px solid #fff9da;border-radius:5em;box-shadow:0 0 0 .48em #ff93dc,0 1em 0 .56em #9e0981,0 2em 2em #290c6288}
+#shopGift{display:flex;align-items:center;justify-content:space-evenly;min-height:20em;color:#80234c;line-height:1;
+ background:radial-gradient(ellipse at 45% 30%,#fffef6,#ffed98 64%,#ffaf19);box-shadow:0 0 0 .5em #ffb221,0 1em 0 .56em #b44a13,0 2em 2em #35036466}
+.shopParcel{width:21em;aspect-ratio:1.36;background:url(art/pond-gifts.png) center top/100% auto no-repeat;filter:drop-shadow(0 .6em .5em #a8380c66)}
+#shopGift>span:nth-child(2){font-size:5.2em}
+#shopGift small{display:block;font-size:.84em;color:#6e325a;margin-top:.27em}
+#shopGift strong,#shopConfirm,#shopGoods button span{display:flex;justify-content:center;align-items:center;
+ color:white;border:2px solid white;border-radius:6em;background:var(--pond-play);box-shadow:var(--candy-edge);
+ text-shadow:0 .085em #980426;-webkit-text-stroke:.075em #980426;paint-order:stroke fill}
+#shopGift strong{font-size:4.85em;font-weight:630;min-width:5em;padding:.54em .4em;margin-bottom:.6em;margin-top:.2em}
+#shopGift:disabled{cursor:default;scale:1;filter:none}
+#shopGift:disabled strong,#shopGoods button.equipped span{background:linear-gradient(#c9ff53,#53cb0b 30%,#12922e 76%,#5ad80c);text-shadow:0 .1em #125e0a;
+ -webkit-text-stroke-color:#136414;box-shadow:inset 0 2px 3px #fffa,0 3px #227516}
+#shopGoods{display:grid;gap:8.5em}
+#shopGoods section{padding:5em 1.4em 1.4em}
+#pondShop h3{position:absolute;top:-.95em;left:50%;translate:-50%;margin:0;min-width:9em;
+ font:630 5.25em/1.52 Fredoka;white-space:nowrap;outline:none}
+#shopGoods section>div{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25em}
+#shopGoods button,#shopDetail{display:flex;flex-direction:column;align-items:center;color:#611256;
+ background:linear-gradient(#ffdaee,#fffcff 26%,#fff7ec 82%,#ffdeb7);border:1.5px solid #fff;
+ border-radius:3.4em;box-shadow:inset 0 0 0 .36em #ffb047,0 .55em #b41b6f;padding:1.1em 0 2.45em}
+#shopGoods button:focus-visible,#shopGift:focus-visible,#shopDetail button:focus-visible{outline:3px solid #00dfff}
+#shopGoods button>canvas{width:18em;filter:drop-shadow(0 .6em .35em #67207461)}
+#shopGoods b{font:640 4.65em/1.22 Fredoka;margin-bottom:.16em}
+#shopGoods button span{width:89%;height:1.8em;font-size:4.58em;gap:.26em;background:var(--soda);
+ box-shadow:inset 0 2px 2px #fffc,0 2px #134da4,0 3px 2px #33104c77;text-shadow:0 .07em #063788;-webkit-text-stroke-color:#063788}
+#shopGoods strong{font-weight:625;paint-order:stroke fill}
+#shopGoods button span canvas{width:1.6em}
+#shopDetail{align-self:stretch;justify-content:center;gap:2em;min-height:96em;padding:5em 4em 0;
+ border-radius:5em;box-shadow:inset 0 0 0 .6em #ffd15b,0 0 0 1em #ff8bce,0 1em 0 1em #9e138e,0 3em 2em #34066588}
+#shopDetail canvas{width:34em;filter:drop-shadow(0 1em .7em #722a6755)}
+#shopDetail p{margin:0;font:540 5.1em/1.13 Fredoka;text-wrap:balance}
+#shopStatus{font:600 4.7em/1.18 Fredoka;color:#8728ab}
+#shopConfirm{font:635 5.75em/1 Fredoka;min-height:max(44px,2.36em);width:95%;margin:.2em 0}
+#shopBack{font-size:4.8em;text-decoration:underline;min-height:max(44px,2.5em)}
+#shopMessage{position:absolute;top:42%;left:50%;translate:-50% -50%;width:max-content;max-width:94%;
+ pointer-events:none;font-size:clamp(16px,5cqw,23px);padding:.45em 1em}
+#shopMessage:empty{display:none}
+@container (min-aspect-ratio:4/5){
+ #shopLayout{--u:min(calc((100cqw - 64px)/200),.89cqh);width:192em;grid-template-columns:89em 91em;gap:12em;align-items:center;transform:translateX(-23px)}
+ #shopClose{top:6px;right:6px;width:44px}
+ #shopHead{gap:3.5em}
+ #shopBooth{width:72em}
+ #shopMessage{top:50%}
+}
+@container (min-aspect-ratio:2/1){
+ #shopLayout{transform:none}
+}
+body.still #pondShop button{transition:none}

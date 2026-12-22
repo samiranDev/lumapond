@@ -102,7 +102,7 @@ function board(){
  riverShow()
  if(mode==='Rescue')rescue.paint()
  if(join)attraction()
- const guide=!ended&&!plunge&&!shot&&!join&&!entry&&!wait&&(aim||!started||arm>=0)
+ const guide=!ended&&!plunge&&!rescue.failing&&!shot&&!join&&!entry&&!wait&&(aim||!started||arm>=0)
  const hit=guide?target(angle):null
  if(guide){
   let d=min(hit.t,hypot(W,H)),a=angle

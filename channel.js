@@ -68,7 +68,9 @@ function rescueCourse(id,width,height,landscape){
  const samples=channelSpline(knots.map(([u,v])=>[x+w*u,y+h*v]))
  const diameter=Math.min(30,Math.max(26,Math.sqrt(w*h/166000)*30))
  return sampledLane(samples,{diameter,anchor:drop?at(.67,.48):at(.302,.51),
-  focus:drop?samples.at(-1).s*.33:Math.max(300,samples.find(p=>p.y<=y+h*.49).s),trap:{...at(drop?.28:.695,drop?.74:.66),size:Math.min(120,w*.345,h*.32)}})
+  focus:drop?samples.at(-1).s*.33:Math.max(300,samples.find(p=>p.y<=y+h*.49).s),
+  trap:drop?{...at(.28,.795),size:Math.min(108,w*.327,h*.264)}:
+   {...at(.695,.66),size:Math.min(120,w*.345,h*.32)}})
 }
 function sampledLane(samples,props){
  const length=samples.at(-1).s,points=[]
