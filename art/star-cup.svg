@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 118">
+<defs>
+ <linearGradient id="gold"><stop stop-color="#dc5900"/><stop offset=".12" stop-color="#ffb10e"/><stop offset=".3" stop-color="#fff8a2"/><stop offset=".49" stop-color="#ffd318"/><stop offset=".79" stop-color="#f88200"/><stop offset="1" stop-color="#fff56a"/></linearGradient>
+ <linearGradient id="band" x2="0" y2="1"><stop stop-color="#fff9c8"/><stop offset=".32" stop-color="#ffe342"/><stop offset=".76" stop-color="#ff9400"/><stop offset="1" stop-color="#b03e02"/></linearGradient>
+ <linearGradient id="berry" x2="0" y2="1"><stop stop-color="#fe74d0"/><stop offset=".42" stop-color="#c50995"/><stop offset="1" stop-color="#65069e"/></linearGradient>
+ <path id="ear" d="M30 23H13C0 23 13 63 45 62"/>
+</defs>
+<g fill="none" stroke-linejoin="round">
+ <g stroke="#762100" stroke-width="14"><use href="#ear"/><use href="#ear" transform="translate(128) scale(-1 1)"/></g>
+ <g stroke="url(#band)" stroke-width="10"><use href="#ear"/><use href="#ear" transform="translate(128) scale(-1 1)"/></g>
+ <g fill="url(#gold)" stroke="#942c00" stroke-width="2">
+  <path d="M28 12H100Q99 68 72 77Q68 89 88 94L88 102H40V94Q60 89 56 77Q29 69 28 12Z"/>
+  <rect x="32" y="94" width="64" height="19" rx="6" fill="url(#berry)"/>
+  <rect x="28" y="105" width="72" height="9" rx="4" fill="url(#band)"/>
+  <rect x="22" y="6" width="84" height="15" rx="7" fill="url(#band)"/>
+  <rect x="51" y="73" width="26" height="9" rx="4" fill="url(#band)"/>
+ </g>
+ <path d="M35 25Q36 45 43 49" stroke="#fffbd4" stroke-width="5" stroke-linecap="round"/>
+ <circle cx="64" cy="45" r="21" fill="url(#berry)" stroke="#fffcb5" stroke-width="2"/>
+ <path d="m64 27 6 11 12 2-9 9 2 12-11-6-11 6 2-12-9-9 12-2Z" fill="url(#band)" stroke="#fff287" stroke-width="2"/>
+ <path d="M44 2l2 9 9 2-9 2-2 9-2-9-9-2 9-2Z" fill="white"/>
+</g></svg>

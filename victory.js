@@ -60,7 +60,7 @@ const victory=(()=>{
   }
  }
  function starAt(i,t,n){
-  const x=(i-1)*90,y=i===1?191:198,d=i===1?106:96
+  const x=(i-1)*89,y=i===1?137:152,d=i===1?119:97
   const age=t-contact(i)
   label('star',x,y+2,d*.89,'#fffdf0','#fff7ce',10,'Material')
   label('star',x,y,d*.89,gradient(y-40,78,['#cc985d','#e8bb80','#fff0bc']),'#dba560',4,'Material')
@@ -95,38 +95,86 @@ const victory=(()=>{
   c.restore()
  }
  function info(s,t){
-  const {n,points,count,totalCount,gift,lv,treasure,flat}=s
+  const {n,points,lv,treasure}=s
   const title=treasure?'Treasure!':'Victory!'
   c.drawImage(ribbonTitle(title),-200,0,400,112)
-  box(-76,105,152,39,19,'#fffbe1')
-  const palette=finishes[barStyle]
-  box(-75,104,150,38,19,gradient(104,38,[palette.glow,palette.ink,palette.ink]))
-  box(-73,106,146,32,17,gradient(106,32,[palette.glow,palette.rim,palette.ink,palette.rim]))
-  label('Level '+lv,0,122,24,pondColors.ivory,palette.ink,3)
-  for(const dir of [-1,1]){
-   circle(91*dir,123,5,palette.ink);circle(91*dir,122,4,palette.rim);circle(90*dir,120,1.8,'#fff')
-  }
   const ratio=rise(t,lastHit(n)-.05,lastHit(n)+.32)
-  const y=flat?265:gift?258:270
   c.save();c.globalAlpha*=rise(t,lastHit(n)-.04,lastHit(n)+.14)
-  label(round(points*ratio).toLocaleString('en-US')+' points',0,y,31,pondColors.wood,'#fff8db',3)
-  const earned=pondMap.pass.earned
-  label(earned?'+'+earned+' Pass points':lv===20?'All 3 keys collected!':count===totalCount?'All marbles cleared!':count+' / '+totalCount+' cleared',0,y+30,20,'#8a3156','#fff8db',2)
+  label('Level '+lv+'   ·   '+round(points*ratio).toLocaleString('en-US')+' points',0,214,23,'#772053','#fffbee',3)
+  const bar=c.createLinearGradient(-139,0,139,0)
+  for(const [x,col] of [[0,'#d4923800'],[.5,'#d49238'],[1,'#d4923800']])bar.addColorStop(x,col)
+  line(-139,236,139,236,2,bar)
+  if(!s.receipt)label(names[lv-1],0,306,26,'#924817','#fff9e5',2)
   c.restore()
-  if(gift){
-   const a=t-lastHit(n)-.06
-   c.save();c.translate(0,flat?360:320)
-   c.globalAlpha*=rise(a,0,.23)
-   const k=1+.09*hump(a,.13,.23)
-   c.scale(k,k)
-   box(-89,-17,178,38,16,'#8e3e0e');box(-89,-19,178,37,16,gradient(-19,37,['#eeaa53','#c16925','#a94714']))
-   energy.draw(c,2,-59,0,24,t)
-   label('+1 Storm',23,0,22,'#fffce4','#7c280b',2)
-   c.restore()
-  }else if(flat){
-   label(names[lv-1],0,350,24,'#924817','#fff9e5',2)
-  }
+  if(s.receipt)prize(s,t)
   for(let i=0;i<3;i++)starAt(i,t,n)
+ }
+ // The reward lives on the illustrated paper. Cache the sculpted coins once.
+ let pile
+ function coinPile(){
+  const saved=c,tile=layer(150,106)
+  c.translate(75,53)
+  oval(0,35,68,10,'#93350028')
+  function stack(x,y,n){
+   const side=c.createLinearGradient(x-29,0,x+29,0)
+   for(const [p,color] of [[0,'#b45601'],[.13,'#fff269'],[.28,'#ffab00'],[.6,'#e77a00'],[.83,'#ffda15'],[1,'#b04003']])side.addColorStop(p,color)
+   for(let j=0;j<n;j++){
+    const v=y-j*9
+    oval(x,v+6,29,9,'#ae4a00')
+    oval(x,v+4,29,9,side)
+    oval(x,v,29,9,'#ffda0d')
+    oval(x,v-1,28,8,gradient(v-9,17,['#fffbb5','#ffba02','#ffeb24','#fffe9b']))
+    oval(x,v-1,22,5,'#ff9700')
+   }
+  }
+  stack(-30,23,6);stack(28,25,3)
+  c.save();c.translate(-1,6);c.rotate(.24);c.scale(1.94,1.98)
+  circle(1.5,1.6,17.6,'#c65800');pondMap.coin(0,0)
+  c.restore()
+  c.save();c.translate(44,24);c.rotate(-.42);c.scale(1.43,.61);pondMap.coin(0,0);c.restore()
+  glint(-45,-33,10);glint(24,-12,7)
+  c=saved;return tile
+ }
+ function prize(s,t){
+  const r=s.receipt,withGem=!!r.gems
+  const age=t-lastHit(s.n)-.12
+  if(age<0)return
+  const a=s.still?1:age,paid=s.still?1:(performance.now()-(s.paidAt||-5000))/1000
+  const bounce=hump(a,0,.39)*.12+hump(paid,0,.4)*.12
+  const coins=r.coins+round((r.claimed?r.extra:0)*rise(paid,0,.24))
+  c.save();c.translate(0,s.hasOffer?297:320)
+  c.globalAlpha*=rise(a,0,.21)
+  const scale=(.7+.3*rise(a,0,.17)+bounce)*(s.hasOffer?1:1.05)
+  c.scale(scale,scale)
+  function shine(x,y){
+   c.save();c.translate(x,y);c.scale(1,.63)
+   c.fillStyle=orb(0,0,86,'#ffdc1c99','#ffca136b','#ffda1400')
+   c.rotate(.1*t)
+   for(let j=0;j<14;j++){
+    c.rotate(tau/14);c.beginPath();c.moveTo(0,0);c.lineTo(-11,94);c.lineTo(11,94);c.fill()
+   }
+   c.restore()
+  }
+  function amount(text,x,y,size,pink=false){
+   const edge=pink?'#850b68':'#8f3901'
+   label(text,x,y+3,size,edge,edge,7)
+   label(text,x,y,size,gradient(y-size*.39,size*.78,pink?['#fffaf9','#ffaeef','#ff5dbd']:['#ffffce','#ffed37','#ffbb0a']),edge,5)
+  }
+  pile??=coinPile()
+  if(withGem){
+   shine(-65,-13);shine(67,-13)
+   c.drawImage(pile,-119,-55,107,75)
+   c.save();c.translate(67,-19);c.scale(2,2);pondMap.gemstone(0,0);c.restore()
+   amount('+'+coins,-66,32,38);amount('+'+r.gems,67,32,38,true)
+   glint(91,-35,7+3*sin(t*4))
+  }else{
+   shine(-62,0)
+   c.drawImage(pile,-141,-53,150,106)
+   amount('+'+coins,66,-11,coins>=100?48:56)
+   label('Gold',66,30,25,'#973e0f','#fffbcf',3)
+  }
+  glint(-103,-22,7+3*sin(5*t))
+  c.restore()
  }
  function rays(t){
   c.save()
@@ -183,7 +231,7 @@ const victory=(()=>{
   info(s,t);c.restore()
   sparks(t,s.n)
   c.restore();c=saved
-  const f=rise(t,lastHit(s.n)+(s.gift ? .22 : .12),lastHit(s.n)+.49)
+  const f=rise(t,lastHit(s.n)+.12,lastHit(s.n)+.49)
   s.finished=t>=(s.n===3?3.56:lastHit(s.n)+1.31)
   s.actions.style.opacity=f
   s.actions.style.transform='translateY('+(1-f)*10+'px)'
@@ -252,7 +300,7 @@ function star(at,f,number){
  function layoutScene(s){
   const screen=placeDialog()
   s.flat=screen.height<screen.width*.78&&screen.height<630
-  s.w=s.flat?724:416;s.h=s.flat?510:654
+  s.w=s.flat?724:416;s.h=s.flat?510:730
   const k=min((screen.width-4)/s.w,(screen.height-6)/s.h,1.32)
   const wrap=s.screen.parentElement
   wrap.classList.toggle('flat',s.flat)
@@ -292,16 +340,19 @@ function star(at,f,number){
   modal.removeAttribute('aria-label')
  }
  function stars(){return level===20&&rescue.keys===3?3:[1,2,3].filter(i=>score/(total*50)>=i/3).length}
- function open(){
-  const gift=level%5===0,treasure=mode==='Frenzy'
+ function open(sampleReceipt=null){
+  const treasure=mode==='Frenzy'
   const n=stars()
-  const title=(treasure?'Treasure':'Victory')+', level '+level+', '+n+' of 3 stars, '+score+' points, '+(level===20?'all three keys collected.':cleared+' of '+total+' cleared.')+(gift?' Pond Delivery, one extra Storm.':'')
-  const buttons=btn(gift?'delivery':'next',gift?'Pond Delivery':level===20?'Back to level 1':'Continue','advance')+
-   '<div>'+btn('reset','Replay','retry')+'<button class="icon map" aria-label="Levels" data-action="levels">&#xf56d;</button></div>'
+  const title=(treasure?'Treasure':'Victory')+', level '+level+', '+n+' of 3 stars, '+score+' points, '+(level===20?'all three keys collected.':cleared+' of '+total+' cleared.')
+  const buttons='<div class="winNav"><button class="icon retry" aria-label="Replay" data-action="reset">&#xf00e9;</button>'+
+   btn('next',level===20?'Level 1':'Next level','advance')+
+   '<button class="icon map" aria-label="Levels" data-action="levels">&#xf56d;</button></div>'
   show('<div class="stage"><canvas aria-hidden="true"></canvas><button class="actor" aria-label="Skip or replay celebration"></button><div class="wins" inert>'+buttons+'</div></div>',false)
   const announcement=title+(pondMap.pass.earned?' Earned '+pondMap.pass.earned+' Pass points.':'')
   modal.classList.add('celebrate');modal.setAttribute('aria-label',announcement);$('live').textContent=announcement
-  const s=active={poses:warmed?.n===n?warmed.poses:new Map(),n,gift,treasure,lv:level,points:score,count:cleared,totalCount:total,still:reduced,screen:modal.querySelector('canvas'),actions:modal.querySelector('.wins')}
+  const s=active={poses:warmed?.n===n?warmed.poses:new Map(),n,treasure,lv:level,points:score,still:reduced,screen:modal.querySelector('canvas'),actions:modal.querySelector('.wins')}
+  s.receipt=pondMap.rewards.victoryRow(s.actions,sampleReceipt)
+  s.hasOffer=!!s.actions.querySelector('.demoClaim')
   warmed=null
   layoutScene(s)
   s.screen.onclick=()=>{if(!s.finished)begin(s,true)}
@@ -313,13 +364,20 @@ function star(at,f,number){
  }
  function resize(){if(!active)return false;layoutScene(active);render(active,4.4);return true}
  function preview(){
-  show('<h2>Victory preview</h2><p>Choose a star celebration to play with sound.</p>'+[1,2,3].map(i=>btn('celebrate'+i,i+' star'+(i>1?'s':''),'leaf')).reverse().join(' '),false)
+  show('<h2>Victory</h2><p>Choose a star celebration to play with sound.</p>'+[1,2,3].map(i=>btn('celebrate'+i,i+' star'+(i>1?'s':''),'leaf')).reverse().join(' '),false)
  }
  function sample(n){
   dismiss();setup(n===3?10:5);finishFeed()
   balls=[];stage=2;remaining=0;started=true;ended=true
   score=n===3?2850:Math.ceil(n*total*50/3)
-  cleared=n===3?total:floor(total*n/3);meters.score=score;board();open()
+  cleared=n===3?total:floor(total*n/3);meters.score=score;board()
+  // The celebration shortcut uses a disposable receipt, never a save or a claim.
+  open({coins:100,gems:0,extra:100})
  }
- return {prepare,warm,stars,open,close,resize,preview,sample,track,seek:t=>render(active,t),get visible(){return !!active}}
+ function paid(){
+  if(!active)return
+  active.paidAt=performance.now()
+  if(active.still)render(active,4.4)
+ }
+ return {prepare,warm,stars,open,close,resize,preview,sample,track,paid,seek:t=>render(active,t),get visible(){return !!active}}
 })()

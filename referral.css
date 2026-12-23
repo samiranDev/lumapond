@@ -1,0 +1,103 @@
+#referralPanel{width:min(100%,460px);display:grid;justify-items:center;text-align:center;gap:1em;
+ font:560 clamp(15px,min(4.55cqw,2.26cqh),21px)/1.18 Fredoka}
+#referTitle{z-index:1;padding:.12em .33em;margin:.38em auto .25em;font-size:clamp(21px,min(7.2cqw,4cqh),34px)}
+#referHero{position:relative;isolation:isolate;display:grid;width:100%;justify-items:center}
+#referHero .giftSun{top:41%;width:min(149%,74cqh);--morning:.58;--noon:.84}
+#referArt{position:relative;width:min(100%,42cqh);aspect-ratio:2.04;filter:drop-shadow(0 4px 3px #5d165e66)}
+#referArt canvas{position:absolute;width:100%;top:16%}
+#referArt .left,#referArt .right{width:36%;top:0;left:17%;rotate:-11deg}
+#referArt .right{left:47%;rotate:11deg}
+#referArt canvas:nth-child(4){width:42%;left:29%;top:23%;z-index:1}
+#referArt canvas:nth-child(n+5){width:23%;left:14%;top:50%;rotate:-8deg}
+#referArt canvas:last-child{left:63%;rotate:9deg}
+#referHero>strong{position:relative;isolation:isolate;width:72%;margin-top:-.38em;border-radius:.45em;
+ font:670 1.38em/1.52 Fredoka;color:#fff899;letter-spacing:-.02em;text-shadow:0 .09em #970350;
+ -webkit-text-stroke:.1em #7f1546;paint-order:stroke fill;background:linear-gradient(#ff79b6,#fb2f80 24%,#ce0658 82%,#ff5184);
+ border:2px solid #ffdc4d;box-shadow:inset 0 .1em .1em #ffdee0,0 .16em #910748,0 .28em .2em #360a4590}
+#referHero>strong:before,#referHero>strong:after{content:"";position:absolute;top:18%;left:-14%;width:16%;height:115%;
+ background:linear-gradient(#ffe47a 4%,#e81a65 6%,#a90548 91%,#ffb32f 94%);z-index:-1;
+ clip-path:polygon(0 0,87% 0,87% 71%,100% 100%,0 100%,21% 50%)}
+#referHero>strong:after{left:auto;right:-14%;scale:-1 1}
+#friendCount{margin-top:.89em;padding:.25em 1em;background:#30085ac9;border-radius:2em;font-size:.88em;color:#fffbea}
+#referCard,#boxPanel{display:grid;width:100%;position:relative;gap:.94em;min-width:0}
+#referCard section,#boxPanel{border-radius:1.08em;padding:.78em .85em .9em;box-shadow:var(--gold-rim);
+ background:var(--reward-paper);border:2px solid #fff5be;color:#622058}
+#referCard #sendInvite{color:#fff;background:radial-gradient(ellipse at 50% 8%,#bd6bff,transparent 68%),linear-gradient(#8b29de,#470d92);text-shadow:0 2px #47105f}
+#referCard h3,#boxPanel h3{margin:0;font:670 1.31em/1.13 Fredoka}
+#sendInvite h3{color:#fff985;-webkit-text-stroke:.08em #631561;paint-order:stroke fill}
+#referCard p,#boxPanel p{font-weight:510;margin:.34em auto .52em;max-width:23em}
+#sendInvite>div{display:flex;align-items:center;padding-left:.6em;justify-content:space-between;gap:.26em;
+ background:#310763;border-radius:1.8em;box-shadow:inset 0 3px 4px #15002c,0 1px #eea5ff}
+#inviteCode{font-size:.88em;user-select:all;white-space:nowrap}
+#referCard button,#openMystery{font:660 1.18em/1.12 Fredoka;min-height:46px;border-radius:2em;border:2px solid #ffffaa;
+ color:white;background:var(--confirm);box-shadow:var(--confirm-edge);text-shadow:0 .1em #135515;
+ -webkit-text-stroke:.09em #155515;paint-order:stroke fill;width:92%;padding:.24em}
+#referCard #copyInvite,#referCard #copyThanks{min-height:44px;font-size:1em;background:var(--soda);box-shadow:var(--exit-edge);
+ text-shadow:0 2px #002579;-webkit-text-stroke:.08em #04347b;width:auto;padding:.3em .84em}
+#referCard #copyThanks{margin-top:.55em;width:100%}
+#inviteInput{width:100%;min-width:0;min-height:44px;font:560 max(16px,1em) Fredoka,sans-serif;
+ border:2px solid #d79154;background:white;color:#5b196b;text-align:center;border-radius:.77em;
+ box-shadow:inset 0 .14em .22em #660b5430;padding:.4em;margin-bottom:.63em}
+#inviteInput:focus-visible{outline-color:#742bc8}
+#referCard #inviteStatus{margin:0;font-size:.88em;text-shadow:0 2px #49095f;justify-self:center}
+#boxPanel{gap:.6em;justify-items:center}
+#boxOptions{display:flex;justify-content:center;gap:.7em;width:100%}
+#boxOptions div{display:grid;justify-items:center;align-content:center;width:46%;padding:.35em;
+ background:linear-gradient(#9045ff,#531286);box-shadow:inset 0 2px #f9c4ff,0 3px #420671;color:white;border-radius:1em}
+#boxOptions canvas{width:min(100%,18cqh)}
+#boxOptions span{color:#ffea7d;font-size:.88em}
+@container (aspect-ratio <= .88){
+ #referralPanel:has(#copyThanks:not([hidden])) #referArt{width:min(100%,30cqh)}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) #referDialog[open] #referArt canvas:nth-child(n+5){animation:referFloat 2.6s ease-in-out infinite alternate}
+ body:not(.still) #referDialog[open] #referArt canvas:last-child{animation-delay:-2s}
+}
+@keyframes referFloat{to{translate:0 -9%;rotate:0deg}}
+@container (height < 734px){
+ #referralPanel{font-size:14px;gap:.65em}
+ #referTitle{margin:.16em auto}
+ #referArt{width:min(80%,28cqh)}
+ #referHero>strong{font-size:1.16em;width:65%}
+ #referCard{gap:.65em}
+ #referCard section{padding:.5em .56em .6em}
+ #referCard p{margin:.26em auto .36em}
+ #referCard h3{font-size:1.2em}
+ #referScroll{padding:9px 4cqw 14px}
+ #inviteInput{margin-bottom:.4em}
+}
+@container (aspect-ratio > .88){
+ #referScroll{padding:8px 3cqw 14px}
+ #referralPanel{width:min(100%,935px);grid-template-columns:38% 59%;gap:.45em 3%;font-size:clamp(14px,2cqw,19px)}
+ #referCard,#boxPanel{grid-column:2;grid-row:1/3}
+ #referHero{grid-column:1;grid-row:2;align-self:start}
+ #referArt{width:min(100%,83cqh)}
+ #referTitle{align-self:end;font-size:clamp(20px,3.32cqw,28px)}
+ #referClose{left:8px;right:auto}
+ #boxOptions canvas{width:min(100%,25cqh)}
+}
+@container (height < 600px) and (aspect-ratio <= .88){
+ #referralPanel{gap:7px}
+ #referTitle{font-size:20px}
+ #referHero{grid-template-columns:38% 62%;align-items:center}
+ #referHero .giftSun{left:19%;width:76%}
+ #referHero #referArt,#referralPanel:has(#copyThanks:not([hidden])) #referArt{grid-row:1/3;width:100%}
+ #referHero>strong{width:78%;margin:0;font-size:1.04em}
+ #friendCount{margin-top:5px;font-size:12px;padding-inline:.36em}
+ #referCard{gap:10px}
+ #referCard section{padding:.38em .52em .48em}
+ #referCard p{font-size:13px}
+ #referCard:has(#copyThanks:not([hidden])) #sendInvite p{display:none}
+ #sendInvite h3{margin-bottom:.15em}
+ #inviteInput{margin-bottom:.24em}
+}
+@container (aspect-ratio > 1.35) and (height < 455px){
+ #referCard{grid-template-columns:repeat(2,minmax(0,1fr));gap:.68em}
+ #referCard #inviteStatus{grid-column:1/-1}
+ #referCard section{display:flex;flex-direction:column;justify-content:space-evenly;gap:.3em;align-items:center}
+ #sendInvite>div{background:none;box-shadow:none;flex-direction:column;padding:0}
+ #referCard #copyInvite,#referCard #copyThanks{min-height:42px;margin:0}
+ #inviteInput{margin:0}
+ #referCard #redeemInvite{width:100%;font-size:1.08em}
+ #referTitle{margin-left:1.8em}
+}

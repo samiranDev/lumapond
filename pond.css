@@ -14,7 +14,7 @@ button:hover{filter:brightness(1.045)}
 .icon{font:normal 26px/1 Material;vertical-align:middle;display:inline-grid;place-items:center}
 .round{width:48px;border-radius:50%;font-size:36px;color:#ffffdc;background:linear-gradient(#1e9184,#085755);box-shadow:inset 0 2px #b6fff5aa,0 4px #012a30,0 0 0 2px #90ecd693}
 aside{text-align:center;width:min(350px,41vw);text-shadow:0 3px 4px #002424}
-.hero{display:block;margin:0 auto -3.5dvh;width:57%;height:min(23dvh,200px);object-fit:contain;filter:drop-shadow(0 6px 8px #002020aa)}.logo{width:94%;height:min(11dvh,105px);object-fit:contain;filter:drop-shadow(0 7px 12px #00242088)}
+.logo{width:94%;height:min(11dvh,105px);object-fit:contain;filter:drop-shadow(0 7px 12px #00242088)}
 .chapter{display:flex;align-items:center;gap:14px;justify-content:center;text-transform:uppercase;letter-spacing:3px;color:#ffe494;font-weight:630;font-size:15px;margin:4px auto 26px}
 .chapter:before,.chapter:after{content:'';height:2px;width:55px;background:linear-gradient(90deg,transparent,#ffc64a)}
 .chapter:after{transform:rotate(180deg)}
@@ -31,7 +31,6 @@ aside p{max-width:295px;min-height:3.9em;font-size:18px;color:#dbf9f3;margin:12p
 canvas{display:block;width:100%;height:auto;touch-action:none;user-select:none}
 #inputs{position:absolute;inset:0;pointer-events:none}
 #inputs button{pointer-events:auto;position:absolute;min-height:0;border-radius:30px}
-#slot{background:#092a31;border-top:1px solid #bffffe48}
 #live{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 dialog{color:#54301b;background:radial-gradient(ellipse at top,#fffce5,#ffe6a8);border:4px solid #ffcb52;width:min(368px,91vw);max-height:90dvh;padding:24px 19px;border-radius:30px;text-align:center;box-shadow:0 0 0 4px #803b13,0 6px 0 5px #4a220a,0 15px 40px #00253299,inset 0 0 0 3px #fff8ca}
 dialog::backdrop{background:#001f28af;backdrop-filter:blur(5px)}
@@ -50,7 +49,7 @@ select{background:#fffcdb;padding:5px;border-radius:10px}
 .mascot{width:155px;height:132px;object-fit:contain;filter:drop-shadow(0 5px 4px #67330c55);animation:hop .65s ease-out}
 @keyframes hop{0%{transform:translateY(16px)}40%{transform:translateY(-9px) rotate(-7deg)}70%{transform:translateY(0) rotate(4deg)}}
 @media(max-width:760px),(max-height:570px){aside{display:none}#frame{border-radius:0;box-shadow:none}}
-@media(max-height:680px){.hero{height:17dvh}.logo{height:11dvh}.chapter{margin-bottom:14px}.shortcuts{margin-top:18px}}
+@media(max-height:680px){.logo{height:11dvh}.chapter{margin-bottom:14px}.shortcuts{margin-top:18px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 body.still *{animation:none;transition:none}
 
@@ -95,7 +94,6 @@ dialog.celebrate::backdrop{background:radial-gradient(ellipse,#0922185c,#00111ce
 .stage.flat .actor{left:66px;top:67px;height:189px}
 .stage .actor:disabled{cursor:default}
 .wins{position:absolute;top:477px;width:238px;left:89px}
-.stage:has([data-action="delivery"]) .wins{top:484px}
 .stage.flat .wins{top:315px;left:38px}
 .wins>div{display:flex;justify-content:center;gap:9px;margin-top:9px}
 .wins button{display:inline-grid;place-items:center;position:relative;min-height:var(--tap);height:58px;color:white;border-radius:60px;border:3px solid #fff9d9;font-weight:650;font-size:24px;letter-spacing:.2px;box-shadow:inset 0 2px 2px #ffffc6, inset 0 -4px 2px #01501c88,0 2px 0 1px #96562e,0 5px 6px #56220466;text-shadow:0 2px 1px #005523,0 -1px 1px #3e8501}
@@ -251,7 +249,9 @@ body:not(.mapping) #pondHome{display:none}
  container-type:inline-size}
 #findLevel[hidden]{display:none}
 #mapScroll{position:absolute;inset:0;isolation:isolate;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;overflow-anchor:none}
-#mapScroll::-webkit-scrollbar{display:none}
+/* Keep native scrolling and keyboard focus without a system track on the artwork. */
+:is(dialog,dialog *,#mapLoading,#frame *){scrollbar-width:none!important}
+:is(dialog,dialog *,#mapLoading,#frame *)::-webkit-scrollbar{display:none}
 #islands{width:100%;position:relative;aspect-ratio:390/1740;margin-bottom:45.641cqw}
 #lagoon{position:absolute;inset:0;touch-action:pan-y}
 #pondHome header{position:absolute;inset:0 0 auto;height:20cqw;pointer-events:none;
@@ -358,7 +358,7 @@ body.mapping:has(dialog[open]) #pondHome *{animation-play-state:paused}
 
 #noAds canvas{pointer-events:none}
 #mapStage.sideActivities{overflow:visible}
-.sideActivities #noAds{top:50%;translate:0 -50%}
+.sideActivities #noAds{top:50%;translate:-50% -50%}
 #spring{position:absolute;inset:0;height:100%;pointer-events:none}
 #pondDrop{position:absolute;translate:-50% 50%;width:max(48px,16.4cqw);height:max(48px,16.4cqw);border-radius:42%}
 #pondDrop:focus-visible{outline:3px solid #fffac4}
@@ -484,7 +484,7 @@ body:has(:is(#pondSpin,#pondDaily,#specialDrop,#quietPond)[open]) #frame{backgro
  color:#fff9dd;overflow:hidden;box-shadow:none;container-type:size;
  background:transparent}
 #pondSpin::backdrop{background:transparent;backdrop-filter:none}
-#pondSpin[open]{display:grid;place-items:center;animation:none}
+#pondSpin[open]{display:grid;place-items:center;animation:none;overflow:clip}
 #spinLayout{width:min(92cqw,58cqh);height:min(94cqh,159cqw);display:flex;align-items:center;justify-content:space-evenly;container-type:inline-size;flex-direction:column}
 body:not(.still) #pondSpin[open] #spinLayout{animation:wheelEnter .28s cubic-bezier(.21,.93,.32,1.15)}
 @keyframes wheelEnter{from{opacity:0;transform:translateY(16px) scale(.86)}}
@@ -522,12 +522,6 @@ body:not(.still) #pondSpin[open]:not(.rolling) #spinHub:after{content:"";positio
 #pondSpin.won #prizeWheel:after{content:"";position:absolute;top:8%;width:20%;height:25%;background:radial-gradient(ellipse,#fffd8c2b,transparent 72%);pointer-events:none}
 body:not(.still) #pondSpin.won #spinJewel{animation:spinPrize .55s ease-out}
 @keyframes spinPrize{40%{filter:brightness(1.4)}}
-#rewardVideo:not([hidden]){position:absolute;inset:0;background:#001f28;display:grid;place-items:center;z-index:2}
-#rewardVideo video{position:absolute;top:50%;translate:0 -50%;height:min(114cqh,225cqw);width:auto;max-width:100%;object-fit:contain;clip-path:inset(10% 0 28%)}
-#rewardVideo strong,#rewardVideo div{position:absolute;background:#002329e8;padding:8px 16px;border-radius:18px;color:white;font-size:16px}
-#rewardVideo strong{top:12px;left:10px}
-#rewardVideo div{bottom:3%;min-width:65%}
-#rewardVideo progress{display:block;width:100%;height:8px;accent-color:#9fed26}
 @container (aspect-ratio > 0.94){
  #spinLayout{width:min(97cqw,162cqh);height:100%;display:grid;grid-template-columns:55% 45%;grid-template-rows:36% 64%;justify-items:center}
  #spinClose{top:4px;right:5px;width:44px;font-size:29px}
@@ -554,7 +548,8 @@ body:not(.still) #pondSpin.won #spinJewel{animation:spinPrize .55s ease-out}
 #spinAction:enabled,#treasureAction{position:relative;border:3px solid #ffffcd;box-shadow:inset 0 2px 2px #ffffd6,inset 0 -4px 3px #00482673,0 3px #ffbe33,0 5px #873907}
 #spinAction:enabled:before,#treasureAction:before{content:"";position:absolute;inset:3px 11% 66%;border-radius:70px 70px 35% 35%;background:linear-gradient(#ffffffe0,#ffffff0a);pointer-events:none}
 #treasureAction:active{transform:translateY(3px)}
-#pondSpin:has(#treasureStage:not([hidden])) #spinLayout{visibility:hidden}
+#boxReveal[open]{background:radial-gradient(ellipse at 50% 28%,#388bf6,#402692 66%,#270650)}
+#boxClose{z-index:3}
 @container (aspect-ratio > 0.94){
  #treasureControls{left:74%;bottom:12%;width:46%}
  #treasureAction{min-width:84%}
@@ -759,9 +754,9 @@ body:not(.still) dialog[open] .giftSun i{animation:pondShimmer 3.5s ease-in-out 
 /* Only the illumination moves. The reward controls and labels stay sharp. */
 #spinHeading,#spinFooter{position:relative;z-index:1}
 #dailyTitle span{position:relative;z-index:1}
-body:not(.still) :is(#pondSpin,#pondDaily,#quietPond)[open] .giftSun{animation:sunBreath 5.6s ease-in-out infinite}
-body:not(.still) :is(#pondSpin,#pondDaily,#quietPond)[open] .giftSun:before{animation:sunSweep 28s linear infinite}
-body:not(.still) :is(#pondSpin,#pondDaily,#quietPond)[open] .giftSun:after{animation:sunDrift 7s ease-in-out infinite alternate}
+body:not(.still) :is(#pondSpin,#pondDaily,#quietPond,#leaderboard,#playerProfile,#referDialog)[open] .giftSun{animation:sunBreath 5.6s ease-in-out infinite}
+body:not(.still) :is(#pondSpin,#pondDaily,#quietPond,#leaderboard,#playerProfile,#referDialog)[open] .giftSun:before{animation:sunSweep 28s linear infinite}
+body:not(.still) :is(#pondSpin,#pondDaily,#quietPond,#leaderboard,#playerProfile,#referDialog)[open] .giftSun:after{animation:sunDrift 7s ease-in-out infinite alternate}
 #dailyPanel .giftSun{--morning:.53;--noon:.76}
 @keyframes sunBreath{
  0%,100%{opacity:var(--morning,.65);scale:.965}

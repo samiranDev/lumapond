@@ -59,7 +59,7 @@ const pondMusic=(()=>{
   const now=ac.currentTime
   // Keep the same loop in menus and results. Only the mix follows the screen.
   const resting=paused||ended||!!plunge
-  const lift=resting?0:fever?1:now<sparkUntil?.87:stage===2?.49:0
+  const lift=resting?0:now<sparkUntil?.87:stage===2?.49:0
   const focus=!resting&&!!aim,calm=resting||wait>0||(!started&&stage===2)
   const state=[lift,focus,calm,volume].join('/')
   if(state===latest)return

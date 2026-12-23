@@ -8,22 +8,16 @@ const names=['Reed Cove','Willow Way','Lotus Wings','Lazy River','Pearl Pool',
  'Silk River','Sun Terrace','River Run','Temple Curl','Floodgate Escape']
 const worlds=['Jade Lagoon','Floating Garden','Crystal River','Sakura Garden','Golden Temple']
 
-let world=0,feverSince=0
+let world=0
 let chainPower=-1
-function feverGlow(){
- if(!fever)return 0
- if(reduced)return 1
- const t=clamp((clock-feverSince)/.32)
- return t*t*(3-2*t)
-}
 const modeOf=n=>n%10===0?'Rescue':[8,18].includes(n)?'Challenge':n===5?'Frenzy':'Adventure'
 const tips={Rescue:'Clear both waves before the crystal drops. Life rings add 5 seconds.',Adventure:'The marbles roll gently from the start. Aim to slow the current.',Challenge:'The current runs faster here. Aim to slow the current.',Frenzy:'A no-loss treasure round. Clear the marbles before they slip away.'}
 const color=['#8cfa45','#ffce28','#ff4c38','#36c7ff','#ff57ed'],powers=['Surge','Echo','Storm']
 const intro=['Blasts up to five neighbors','Copies the color it hits','Clears every ball of one color']
 let D=30,R=D/2
 let W,H,wide,scale,anchor,path=[],lengthPx,focus,base,layout,level=6,mode,clock=0
-let hunt=0,balls,shot,fx,join,aim,angle,loaded,next,arm,stock,fever,charge,score,cleared,total,started,ended,combo,recoil,trick,swapAnim,entry,seed,drag,chosenHint,stage,wait,remaining,animTime
-let reduced=matchMedia('(prefers-reduced-motion:reduce)').matches,sound=true,slot=0,slow=false,paused=false
+let hunt=0,balls,shot,fx,join,aim,angle,loaded,next,arm,score,cleared,total,started,ended,combo,recoil,trick,swapAnim,entry,seed,drag,chosenHint,stage,wait,remaining,animTime
+let reduced=matchMedia('(prefers-reduced-motion:reduce)').matches,sound=true,slot=64,slow=false,paused=false
 const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
 function point(s){
  const u=clamp(s,0,lengthPx),i=floor(u),p=path[i],q=path[i+1]||p
@@ -37,11 +31,11 @@ function pick(){
  return from[floor(rnd()*from.length)]?.c??0
 }
 function setup(n){
- pondMap.pass.resetRound()
+ pondMap.rewards.reset();pondMap.pass.resetRound()
  level=(n+19)%20+1;mode=modeOf(level);geometry();seed=109+level
- clock=animTime=score=cleared=combo=recoil=charge=wait=0
+ clock=animTime=score=cleared=combo=recoil=wait=0
  plunge=0;started=ended=false;chainPower=-1;shot=join=aim=drag=trick=swapAnim=null;fx=[]
- feverSince=-1;fever=level===10?3:0;arm=fever?0:-1;stock=[2,2,2];entry=0
+ arm=-1;entry=0
  const k=level===1?1:level===2?2:level===6?8:min(8,floor((focus-44)/D))
  const pattern=[4,0,0,1,3,3,2,2,3,1,1,0,0,4,4,3,0,1,1,3,3,0,0,1,2,2,4]
  // Short joins early on. Only the showcase has the entire five-run sequence.
@@ -110,19 +104,17 @@ function effect(kind,p,c=1,life=.52,text='',src=null){
  fx.push({kind,x:p.x,y:p.y,c,life,text,src,age:0})
  if(text)$('live').textContent=text
 }
-function powerCount(i){return stock[i]+pondMap.daily.reserve(i)}
+function powerCount(i){return pondMap.daily.reserve(i)}
 function fire(a){
  if(ended||paused||plunge||rescue.failing||shot||join||wait>0||entry>0||swapAnim)return
  firstSteps.dismissTip()
- if(arm!==-1&&!fever&&!stock[arm]&&!pondMap.daily.spend(arm))return
+ if(arm!==-1&&!pondMap.daily.spend(arm))return
  if(mode==='Rescue')rescue.launch()
  started=true;combo=0;angle=a;const hit=target(a)
- // Remember the launch even when Fever immediately arms a different power.
  chainPower=arm
  shot={a,spin:clock,i:arm,c:loaded,...hit,tHit:hit.t,t:37};recoil=.19;aim=null;trick=null
  if(arm!==-1){
-  if(fever)fever--;else if(stock[arm])stock[arm]--
-  arm=fever?[1,2,0][2-fever]:-1
+  arm=-1
  }else{loaded=next;next=pick()}
  audio('shot');sync()
 }
@@ -141,24 +133,15 @@ function remove(list,p,power=-1){
  balls=balls.filter(b=>!removed.has(b))
  if(level===3||level===11){
   const old=hunt;hunt+=[...removed].filter(v=>v.c===3&&!v.added).length
-  if(old<3&&hunt>=3){score+=500;effect('fever',anchor,1,1,'Hunt +500')}
+  if(old<3&&hunt>=3){score+=500;effect('hunt',anchor,1,1,'Hunt +500')}
  }
  cleared+=[...removed].filter(v=>!v.added).length
  const gain=removed.size*50*combo;score+=gain
  if(power===2)effect('magic',p,power,.58,'',list.map(b=>point(b.s)))
  effect('rail',p,combo,combo>=3?.82:.48,'',list[0]?.s??0)
  effect('score',p,1,combo>=4?1.2:combo>1?1.05:.95,(combo>1?'Combo ×'+combo+', ':'')+'+'+gain,{combo,gain})
- // The launch remembers its power even if Fever has armed the next shot.
  if(removed.size)marbleBlast.play(combo,chainPower)
  pondMusic.match(combo)
- if(!fever&&power===-1&&charge<3){
-  charge=min(3,charge+1)
-  if(charge===3){
-   charge=0;fever=3;feverSince=clock;arm=0
-   $('live').textContent='Frog Fever! Three free shots.'
-   audio('win');sync()
-  }
- }
  // The gate opens on the third key, even with marbles still on the lane.
  // Unmatched marbles disperse without contributing to the score.
  if(level===20&&rescue.keys===3){
@@ -294,9 +277,9 @@ function advance(dt){
   return
  }
  if(!balls.length)return
- // During the guided decisions only, give the player unlimited time.
+ // The guide and second chances wait for the player’s shot.
  // Entry, flight, contact, cascades and both wave transitions run above.
- if(firstSteps.active)return
+ if(firstSteps.active||pondMap.rewards.waiting)return
  if(mode==='Rescue'){
   // No deadline before the first shot, during a flight, a join or a wave change.
   if(!rescue.running)return

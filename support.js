@@ -16,7 +16,7 @@ const support=(()=>{
    select('bars','Accent',[[-2,'Match style'],[-1,'By world'],...finishes.map((s,j)=>[j,s.name])],barChoice)+
    select('finish','Route finish',finishNames.map((s,j)=>[j,s]),routeFinish)
   const game=toggle('glass','Rolling glass',rollingGlass)+toggle('ripples','Sunlit ripples',sunlitRipples)+
-   toggle('slow','Half speed',slow)+select('space','Banner space',[0,50,90,100,150].map(n=>[n,n?n+' px':'Off']),slot)
+   toggle('slow','Half speed',slow)+select('space','Banner size',[0,50,64,90,100,150].map(n=>[n,n?n+' px':'Off']),slot)
   const info=['Privacy policy','Contact support','Rate us'].map((name,i)=>
    '<button class="setting" aria-haspopup="dialog" data-info="'+['privacy','support','rate'][i]+'">'+name+'<span class="icon" aria-hidden="true">&#xf63b;</span></button>').join('')
   return pages(['General','Style','Play','Info'],[soundPage,look,game,info])
@@ -30,11 +30,11 @@ const support=(()=>{
  }
  const illustration=key=>'<canvas class="diagram" data-picture="'+key+'" width="600" height="232" aria-hidden="true"></canvas>'
  function tutorial(){
-  return pages(['Match','Swap','Chain','Fever'],[
+  return pages(['Match','Swap','Chain','Boosters'],[
    illustration('match')+'<p>Drag to aim and release to shoot. Match three of one color. Clear both waves.</p>',
    illustration('swap')+'<p>Tap Luma to swap the loaded marble with the one on his back.</p>',
    illustration('chain')+'<p>Matching ends pull together. Join three or more to start a cascade.</p>',
-   illustration('powers')+'<p>Make three matches for three free shots. Pick a power before firing.</p>'
+   illustration('powers')+'<p>Tap a booster to load it. Tap again to cancel. Firing uses one shot.</p>'
   ])
  }
  function renderDiagram(el,t){
@@ -75,17 +75,9 @@ const support=(()=>{
   }else if(name==='help'){
    title='How to play';body=tutorial()
    secondary=btn('demo','Watch combo','guideLink')
-  }else if(name==='feverInfo'){
-   title='Frog Fever'
-   const status=fever?fever+' free '+(fever===1?'shot':'shots')+' left':charge+' of 3 matches'
-   body='<h3>'+status+'</h3>'+illustration('powers')+'<p>'+(fever?'Choose a power before each free shot. Your stock stays intact.':'Each match lights a pearl. Light all three for three free power shots.')+'</p>'
-   secondary=btn('help','How to play','guideLink')+(level===6&&!started&&stage===1&&!fever&&arm<0&&!entry?btn('demo','Watch combo','guideLink'):'')
   }else if(name==='empty'){
    title=powers[i];label='Got it'
-   body=illustration(i)+'<h3>No shots left</h3><p>'+intro[i]+'. Make three matches to unlock free shots.</p>'
-  }else if(name==='delivery'){
-   title='Pond Delivery';primary='gift';label='Collect & continue';close=false
-   body=illustration(2)+'<h3>+1 Storm</h3><p>A firefly brought you an extra power shot for the next level.</p>'
+   body=illustration(i)+'<h3>No shots left</h3><p>'+intro[i]+'. Get more in the Shop or before a level.</p>'
   }else if(name==='loss'){
    title='Whirlpool!';primary='reset';label='Try again';close=false
    body='<h3>Level '+level+'<br>'+names[level-1]+'</h3><p class="lostScore">'+score.toLocaleString("en-US")+' points</p><p>'+cleared+' of '+total+' marbles cleared</p>'
@@ -124,20 +116,21 @@ const support=(()=>{
  const mail='<a href="mailto:'+email+'?subject=Luma%20Pond%20support">'+email+'</a>'
  const pages={
   privacy:['Privacy policy',
-   '<h3>Marble Shooter - Luma Pond</h3><p>Browser preview · 22 December 2026</p>'+
-   '<p>This offline game saves progress, rewards, equipped items, tutorial choices and audio preferences in this browser. Other people using this browser profile may see your progress.</p>'+
+   '<h3>Marble Shooter - Luma Pond</h3><p>23 December 2026</p>'+
+   '<p>This offline game saves your player ID, nickname, referral IDs, progress, rewards, equipped items and preferences in this browser. Anyone sharing this browser profile can see them.</p>'+
+   '<p>Use a nickname. If you share a referral code, it includes player IDs. Login is a preview and does not connect to Google.</p>'+
    '<h3>Your choices</h3><p>Clear this game’s browser storage to erase local progress. There is no cloud copy. If storage is blocked, progress lasts for this visit only.</p>'+
-   '<p>Google Play Games, offers, purchases and rewards here are demonstrations. The game has no advertising or analytics services. It does not send your gameplay, identity or device data to us.</p>'+
+   '<p>This game runs offline without Google sign-in or payment processing. The game has no advertising or analytics services. It does not send your gameplay, identity or device data to us.</p>'+
    '<h3>Questions or deletion requests</h3><p>Contact Luma Pond support at '+mail+'. If you send email, your address and message go through email providers to support. Ask an adult for help before emailing. Leave out passwords and personal details.</p>'],
   support:['Contact support',
    '<p>Tell us the level and what happened. Leave out personal details.</p><p>'+mail+'</p>'+
    '<p>Tap the address to open your email app.</p><p id="copyStatus" role="status"></p>'],
   rate:['Rate us',
    '<p>Share an honest review of Luma Pond on Google Play.</p>'+
-   '<p>Reviews are unavailable in this offline preview. No rating is collected here.</p>']
+   '<p>Reviews are unavailable offline.</p>']
  }
  function fit(){
-  const r=$('frame').getBoundingClientRect()
+  const r=($('gameSurface').inert?$('frame'):$('pond')).getBoundingClientRect()
   Object.assign(dialog.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})
  }
  document.addEventListener('click',event=>{

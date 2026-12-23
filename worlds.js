@@ -199,13 +199,6 @@ function scenery(t){
   }
   if(world>=3)for(const p of springs)light(p.x,p.y,27,'#ff8814',.35+.09*sin(t*3))
  }
- if(fever){
-  c.save();c.globalAlpha=feverGlow();c.lineJoin='round';c.lineCap='round'
-  for(const rail of edgePath){
-   pathStroke(rail,'#ff9d1e42',6);pathStroke(rail,'#ffbd4599',2.8);pathStroke(rail,'#fff4b4',1.05)
-  }
-  c.restore()
- }
  for(const f of fx)if(f.kind==='rail'){
   let u=f.age/f.life
   if(reduced)continue

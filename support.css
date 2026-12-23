@@ -5,7 +5,6 @@
 #modal.support .guide .restClose{width:var(--tap);height:var(--tap);right:8px;top:8px}
 #modal.support .guide:not(.flat) .wins{top:375px;left:76px;width:248px}
 #modal.support .wins button{width:100%;font-size:26px;height:62px}
-#modal.support .delivery .wins button{font-size:23px}
 #modal.support .guideLinks{position:absolute;inset:401px 75px auto;display:flex;gap:4px;justify-content:center}
 #modal.support .guide:not(.flat):has(.guideLinks) .wins{top:345px}
 #modal.support .guide:not(.flat):has(.guideLinks) .guideBody{height:225px}

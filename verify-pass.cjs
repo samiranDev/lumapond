@@ -47,6 +47,8 @@ try{
  assert.equal(new Set(p.claimed).size,102)
  assert.equal(pass.pending(p).length,0)
  assert.equal(p.active.length,8)
+ assert.equal(wallet.gems,9)
+ assert(!pass.items.some(r=>r.kind==='gems'))
  assert.deepEqual(wallet.shop,{pal:1})
  assert(wallet.daily.hat)
  const legacy={coins:0,gems:0,lotusPass:pass.make()}

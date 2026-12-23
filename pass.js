@@ -30,16 +30,16 @@ const lotusSeason=(()=>{
  }
  const cosmetics={
   1:['crown','Lotus crown','A heart-shaped jewel for Home and play.'],
-  10:['jewel','Lotus pearl','Add a violet lotus marble to Luma’s juggling act.'],
+  10:['jewel','Lotus pearl','Luma juggles a glowing pearl in violet lotus glass.'],
   15:['stars','Star cheers','Little golden stars dance around Luma on Home.'],
   20:['bird','Sunny','A baby phoenix flies beside Luma on Home.'],
   25:['trail','Star trail','Leave a golden sparkle behind regular shots.'],
   30:['garden','Petal pond','Two lotus flowers bloom on Luma’s lily pad.'],
-  40:['set','Pearl set','Give all five of Luma’s juggling marbles a lotus finish.'],
+  40:['set','Pearl set','Give all five juggling marbles pink petals and glowing pearls.'],
   50:['wings','Lotus wings','Spread golden wings behind Luma on Home and in play.']
  }
- const free={1:['coins',100],2:['gems',1],3:['echo',1],4:['coins',75],5:['surge',1],10:['gems',2],15:['echo',1],20:['coins',200],25:['gems',3],30:['storm',1],40:['gems',5],50:['chest',1]}
- const regular=[['coins',75],['gems',1],['coins',50],['surge',1],['echo',1],['coins',100],['storm',1],['gems',2]]
+ const free={1:['coins',100],2:['coins',100],3:['echo',1],4:['coins',75],5:['surge',1],10:['coins',200],15:['echo',1],20:['coins',200],25:['coins',300],30:['storm',1],40:['coins',500],50:['chest',1]}
+ const regular=[['coins',75],['coins',100],['coins',50],['surge',1],['echo',1],['coins',100],['storm',1],['coins',200]]
  const powers=['surge','echo','storm']
  function reward(n,gold){
   const id=(gold?'g':'f')+n,cosmetic=gold&&cosmetics[n]
@@ -47,10 +47,10 @@ const lotusSeason=(()=>{
    const [kind,label,detail]=cosmetic
    return {id,n,gold,kind,label,detail,cosmetic:true}
   }
-  const [kind,base]=n===0?(gold?['gems',3]:['surge',1]):gold&&n===5?['coins',500]:!gold&&free[n]||regular[(n+(gold?3:0))%regular.length]
+  const [kind,base]=n===0?(gold?['coins',300]:['surge',1]):gold&&n===5?['coins',500]:!gold&&free[n]||regular[(n+(gold?3:0))%regular.length]
   const amount=base*(gold&&n>0&&n!==5?2:1)
   const label=kind==='chest'?'Lotus chest':powers.includes(kind)?kind[0].toUpperCase()+kind.slice(1):kind==='coins'?'Coins':'Gems'
-  const detail=kind==='chest'?'500 coins, 10 gems and one of each power.':
+  const detail=kind==='chest'?'1,500 coins and one of each power.':
    powers.includes(kind)?amount+' spare '+label+' shot'+(amount===1?'':'s')+'.':amount+' '+(amount===1?kind.slice(0,-1):kind)+'.'
   return {id,n,gold,kind,label,amount,detail}
  }
@@ -66,7 +66,7 @@ const lotusSeason=(()=>{
    p.active.push(r.kind)
   }
   else if(r.kind==='chest'){
-   s.coins+=500;s.gems+=10
+   s.coins+=1500
    const d=s.daily??=defaults()
    for(let i=0;i<3;i++)d.bonus[i]++
   }else if(powers.includes(r.kind)){
@@ -82,6 +82,8 @@ if(typeof module!=='undefined')module.exports=lotusSeason
 // The Pass shares one wallet write with the corresponding currency or spare
 // shots. Its own record never replaces Daily, Shop or rescue chest history.
 function createAdventurePass(wallet,daily,coin,gem){
+ // Local file origins cannot fetch CSS mask images. Keep the illustrated pad.
+ if(location.protocol==='file:')$('passHero').classList.add('localPad')
  const model=lotusSeason,dialog=$('lotusPass'),home=$('pass')
  const all=$('passAll'),action=$('passAction'),back=$('passBack')
  const panel=$('passPanel'),body=$('passBody'),accept=$('passAccept')
@@ -333,7 +335,8 @@ function createAdventurePass(wallet,daily,coin,gem){
   }
   const count=model.pending(p).length
   all.hidden=count<2;all.textContent='Claim all ('+count+')'
-  action.textContent=p.gold?'Active':model.open(p)?'Activate':'Ended'
+  action.textContent=p.gold?'Active':model.open(p)?'$4.99':'Ended'
+  action.setAttribute('aria-label',p.gold?'Gold Pass active':model.open(p)?'Gold Pass, US$4.99 for this season':'Season ended')
   action.disabled=!p.gold&&!model.open(p)
   if(!reuse)track.replaceChildren(rows)
   track.scrollTop=scroll
@@ -352,6 +355,12 @@ function createAdventurePass(wallet,daily,coin,gem){
   if(!granted.length)return
   if(granted.some(r=>r.kind==='crown'))pondMap.special.removeLook()
   revealRows(new Set(granted.map(r=>r.id)))
+  const chests=granted.filter(r=>r.kind==='chest').length
+  if(chests){
+   pondMap.openChest('coins',1500*chests,'+'+chests+' each of Surge, Echo and Storm')
+   if(granted.length>chests)toast(granted.length+' rewards collected!')
+   return
+  }
   celebrate(granted)
   bell(2)
   if(granted.length===1){
@@ -444,17 +453,17 @@ function createAdventurePass(wallet,daily,coin,gem){
     paragraph(closed?'The season has ended. Your collected rewards are yours to keep.':'Gold stays active all season. You keep the rewards you collect.')
     return
    }
-   paragraph('50 Gold rewards')
-   paragraph('Unlock a Gold reward at every tier, including tiers you’ve already earned.')
-   paragraph(closed?'Season ended.':'Free for this season. No payment or renewal.')
-   if(!p.gold&&!closed)button('Activate free preview',()=>{
+   paragraph('US$4.99 · One 30-day season')
+   paragraph('Unlock all 50 Gold tiers as you progress, including past tiers.')
+   paragraph(closed?'Season ended.':'Current season only · '+(model.duration-model.age(p))+' days left. No charge or renewal.')
+   if(!p.gold&&!closed)button('Activate · $4.99',()=>{
     const ok=wallet.updateDaily(s=>{
      const current=s.lotusPass
      if(current.gold||!model.open(current))return false
      current.gold=true;return true
     })
     returnToTrack()
-    if(ok){celebrate([{kind:'crown'},{kind:'gems',amount:1}]);bell(3);toast('Gold Pass activated!')}
+    if(ok){celebrate([{kind:'crown'},{kind:'coins',amount:300}]);bell(3);toast('Gold Pass activated!')}
    })
    return
   }

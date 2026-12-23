@@ -1,5 +1,4 @@
-// A first visit uses the real Level 1 pair, gap, second wave and free Fever
-// shot. Only a player gesture can call swap or fire. The hand has no input.
+// The first lesson uses the real pairs and regular shots through both waves. Only a player gesture can call swap or fire. The hand has no input.
 const firstSteps=(()=>{
  const strip=$('guideStrip'),cue=$('guideCue'),skip=$('guideSkip')
  const storage='luma.pond.preview.guide.v1.'
@@ -83,6 +82,7 @@ const firstSteps=(()=>{
  function reset(replay=false){
   previous='';strip.hidden=true
   guiding=level===1&&(replay||!known('intro'))
+  $('slot').classList.toggle('tutorial',guiding)
   feature=discovery()
   if(feature&&known(feature[0]))feature=null
   if(guiding){
@@ -101,6 +101,7 @@ const firstSteps=(()=>{
  }
  function done(){
   if(guiding){
+   $('slot').classList.remove('tutorial')
    guiding=false;remember('intro');homeHand.hidden=true
    for(const b of $('inputs').querySelectorAll('[data-action^=power]'))b.disabled=false
   }
@@ -116,12 +117,12 @@ const firstSteps=(()=>{
  function task(){
   if(stage===1)return cleared===0?'red':'drag'
   if(cleared===4)return loaded===1?'swap':'green'
-  return 'fever'
+  return 'yellow'
  }
  function goal(){
   const name=task()
   if(name==='swap')return {name,...anchor}
-  const color=name==='red'?2:name==='fever'?1:0
+  const color=name==='red'?2:name==='yellow'?1:0
   const pair=balls.filter(b=>b.c===color)
   if(!pair.length)return null
   const a=point(pair[0].s),b=point(pair.at(-1).s)
@@ -138,14 +139,14 @@ const firstSteps=(()=>{
   const t=goal()
   if(!t)return false
   const near=hypot(p.x-t.x,p.y-t.y)<=max(36,27/scale)
-  const ok=t.name==='swap'||t.name==='drag'||t.name==='fever'?onFrog:near||onFrog
+  const ok=t.name==='swap'||t.name==='drag'||t.name==='yellow'?onFrog:near||onFrog
   if(!ok)retry()
   return ok
  }
  function canHit(t,a){
   if(!t||t.name==='swap')return false
   const hit=target(a).b
-  return hit&&hit.c===t.color&&(t.name==='fever'||loaded===t.color)
+  return hit&&hit.c===t.color&&loaded===t.color
  }
  function release(p,gesture){
   const t=goal()
@@ -196,7 +197,7 @@ const firstSteps=(()=>{
   }
   if(feature){
    const [id,text,getPoint]=feature,p=getPoint()
-   if(!p||started||aim||arm>=0&&level!==10){dismissTip();return}
+   if(!p||started||aim||arm>=0){dismissTip();return}
    show(text)
    if(!previous){previous=id;since=clock;remember(id);placeTip()}
    const age=clock-since
@@ -207,9 +208,9 @@ const firstSteps=(()=>{
   const p=goal()
   if(!p){strip.hidden=true;return}
   if(previous!==p.name){since=clock;previous=p.name}
-  const exchange=p.name==='swap',slide=p.name==='drag'||p.name==='fever'
+  const exchange=p.name==='swap',slide=p.name==='drag'||p.name==='yellow'
   const good=aim&&canHit(p,angle)
-  const lines={red:'Tap the red pair',drag:'Drag from the frog to green',swap:'Tap the frog to swap',green:'Tap the green pair',fever:'Free shot! Drag to yellow'}
+  const lines={red:'Tap the red pair',drag:'Drag from the frog to green',swap:'Tap the frog to swap',green:'Tap the green pair',yellow:'Drag from the frog to yellow'}
   show(good?'Let go to shoot!':lines[p.name],good)
   const age=clock-since,period=slide?2.15:1.35
   const u=reduced||age>=2*period?1:age%period/period
@@ -235,6 +236,6 @@ const firstSteps=(()=>{
   hand(x-sin(turn)*lift,y+cos(turn)*lift,turn,(slide?.78:.75)*(1-.12*tap),u===1?.67:.86)
  }
  return {reset,position,home,draw,orient,start,release,keyboard,retry,done,dismissTip,
-  get active(){return guiding},get swapping(){return guiding&&task()==='swap'},
+  get needsIntro(){return !known('intro')},get active(){return guiding},get swapping(){return guiding&&task()==='swap'},
   get visible(){return guiding||feature&&!entry&&!started}}
 })()

@@ -1,7 +1,5 @@
 body:has(#lotusPass[open]) #pondHome{filter:blur(3px);opacity:.78}
 body:has(#lotusPass[open]) #mapStage{visibility:hidden}
-#pass.passReady:after{content:"";position:absolute;top:5%;right:8%;width:3.5cqw;aspect-ratio:1;
- border-radius:50%;box-shadow:0 0 0 2px #fff28c,0 3px #a75419;background:radial-gradient(circle at 40% 25%,white,#ff3560 33%,#c50028)}
 #lotusPass{position:fixed;inset:auto;margin:0;max-width:none;max-height:none;padding:0;overflow:hidden;border:none;
  container-type:size;box-shadow:none;border-radius:0;color:white;font-weight:615}
 #lotusPass[open]{display:grid;place-items:center;animation:none}
@@ -22,6 +20,7 @@ body:has(#lotusPass[open]) #mapStage{visibility:hidden}
 #passHero .giftSun{width:148%;top:55%;--morning:.52;--noon:.76}
 #passHero:before,#passHero:after{content:"";position:absolute;inset:0}
 #passHero:before{background:url(art/lotus-pad.png) center/contain no-repeat;filter:drop-shadow(0 1em .85em #34055491)}
+#passHero.localPad:after{content:none;mask:none}
 #passHero:after{background:linear-gradient(115deg,transparent 42%,#fff8ba25 46%,#ffffc78a 49%,transparent 52%) -125% 0/190% 100% no-repeat;
  mask:url(art/lotus-pad.png) center/contain no-repeat}
 body:not(.still) #lotusPass[open] #passHero .giftSun{animation:sunBreath 5.6s ease-in-out infinite}
@@ -53,14 +52,14 @@ body:not(.still) #lotusPass[open] .vaultHeart{animation:unlockHeart 4.8s ease-in
  box-shadow:inset 0 2px 2px #fff9,0 2px #872076,0 4px 4px #14015477;color:white;text-shadow:0 .09em #470c79}
 #passTime{position:absolute;left:50%;translate:-50%;bottom:calc(100% + .38em);font:620 4.9em/1.5 Fredoka;
  min-width:7.1em;padding:0 .6em 0 1.65em;white-space:nowrap;font-variant-numeric:tabular-nums}
-#passClock{position:absolute;left:-.36em;top:50%;translate:0 -50%;width:1.75em;aspect-ratio:1;border-radius:50%;
+:is(#passClock,.eventClock){position:absolute;left:-.36em;top:50%;translate:0 -50%;width:1.75em;aspect-ratio:1;border-radius:50%;
  background:radial-gradient(circle,transparent 57%,#fff5 58%),linear-gradient(#fff,#c2dcff);
  border:.18em solid #ffcb11;box-shadow:0 0 0 .075em #a34912,0 .1em .12em #481354,inset 0 .06em .2em #3d3355}
-#passClock i{position:absolute;left:50%;bottom:50%;translate:-50% 0;transform-origin:50% 100%;width:.14em;height:30%;
+:is(#passClock,.eventClock) i{position:absolute;left:50%;bottom:50%;translate:-50% 0;transform-origin:50% 100%;width:.14em;height:30%;
  background:#2a295d;border-radius:.16em;transform:rotate(300deg)}
-#passClock i:nth-child(2){height:42%;width:.12em;transform:rotate(54deg)}
-#passClock i:last-child{height:46%;width:max(1.5px,.094em);background:#ef2147;transform:rotate(142deg)}
-#passClock:after{content:"";position:absolute;inset:41%;border-radius:50%;background:#5d174a}
+:is(#passClock,.eventClock) i:nth-child(2){height:42%;width:.12em;transform:rotate(54deg)}
+:is(#passClock,.eventClock) i:last-child{height:46%;width:max(1.5px,.094em);background:#ef2147;transform:rotate(142deg)}
+:is(#passClock,.eventClock):after{content:"";position:absolute;inset:41%;border-radius:50%;background:#5d174a}
 body:not(.still) #lotusPass[open] #passTime:not(.expired) i{
  animation:passTick var(--period) linear var(--offset) infinite}
 @keyframes passTick{from{transform:rotate(0)}to{transform:rotate(1turn)}}

@@ -248,30 +248,43 @@ const rescue=(()=>{
    modal.querySelector('.rescueMain').onclick=next
    return
   }
-  panel('Explorer','saved!',2,'<p>“'+(n===10?'You stopped the crystal!':'You unlocked the gate!')+'”</p>'+
-   '<div class="riverCard chestCard"><canvas width="180" height="180"></canvas><b>Mystery box</b><small>'+(n===10?'Wood · 3–5':'Silver · 5–8')+' gems</small></div>'+
-   '<button class="rescueMain">Open for free</button>')
-  const chest=modal.querySelector('.chestCard canvas')
-  sprite(chest.getContext('2d'),3,90,90,175)
-  if(n===20)chest.classList.add('silver')
-  modal.querySelector('.rescueMain').onclick=()=>{
-   const granted=pondMap.daily.collect(n)
-   if(!granted){next();return}
-   bell(3)
-   const extra=box.bonus<0?'':'<span><canvas width="120" height="120"></canvas>1 '+powers[box.bonus]+'</span>'
-   panel('Your','treasure',2,'<div class="rescuedLoot"><span><canvas width="120" height="120"></canvas>'+box.gems+' gems</span>'+
-    '<span><canvas width="120" height="120"></canvas>'+box.coins+' coins</span>'+extra+'</div>'+
-    '<p role="status">'+(pondMap.daily.persistent?'Added to your balance':'Available this session')+'</p><button class="rescueMain">'+(fromEvents?'Back to events':'See results')+'</button>')
-   const prev=c
-   try{
-    modal.querySelectorAll('.rescuedLoot canvas').forEach((el,i)=>{
-     c=el.getContext('2d');c.translate(60,60);c.scale(2.6,2.6)
-     if(i===0)pondMap.gemstone(0,0)
-     else if(i===1)pondMap.coin(0,0)
-     else energy.draw(c,box.bonus,0,0,20,0)
-    })
-   }finally{c=prev}
-   modal.querySelector('.rescueMain').onclick=next
+  panel('Explorer','saved!',2,'<p>You saved me! This box is for you.</p>'+
+   '<div class="riverCard chestCard"><canvas width="180" height="180"></canvas><b>Mystery box</b><small>'+(n===10?'3–5':'5–8')+' gems + '+box.coins+' gold</small></div>'+
+   '<button class="rescueMain">Open now</button>')
+  const hero=modal.querySelector('.rescueArt'),actor=hero.firstElementChild
+  const button=modal.querySelector('.rescueMain')
+  const gem=pondMap.pass.icon({kind:'gems',amount:5},false)
+  modal.querySelector('.chestCard canvas').replaceWith(gem)
+  let opened=false
+  function reveal(){
+   if(opened||!visible||!button.isConnected||!modal.open)return
+   opened=true
+   if(!pondMap.daily.collect(n)){next();return}
+   // The player may return directly to the map after collecting via Events.
+   if(pondMap.active)pondMap.refreshTrail()
+   pondMap.openChest('gems',box.gems,'+'+box.coins+' gold'+(box.bonus<0?'':' · +1 '+powers[box.bonus]),next)
+  }
+  button.onclick=reveal
+  if(reduced)return
+  // Give the explorer a beat to smile, then lift the chest from his hands.
+  const pose=actor.animate([{transform:'translateY(5%) scale(.94)'},{transform:'translateY(-2%) scale(1.02)'},{transform:'none'}],
+   {duration:740,easing:'ease-out'})
+  pose.onfinish=()=>{
+   if(opened||!visible||!button.isConnected||!modal.open)return
+   const gift=document.createElement('canvas')
+   gift.width=gift.height=360;gift.className='handover'
+   sprite(gift.getContext('2d'),3,180,180,360)
+   hero.classList.add('handing');hero.append(gift)
+   const g=actor.getContext('2d')
+   g.clearRect(0,0,512,512);sprite(g,1,256,256,508)
+   const src=gift.getBoundingClientRect(),area=modal.getBoundingClientRect()
+   const x=area.left+area.width*.5-src.left-src.width/2
+   const y=area.top+area.height*.46-src.top-src.height/2
+   const hand=gift.animate([{transform:'none'},
+    {transform:'translate('+x*.42+'px,'+(y*.42-27)+'px) scale(1.24) rotate(-5deg)',offset:.47},
+    {transform:'translate('+x+'px,'+y+'px) scale(1.5)'}],
+    {duration:730,easing:'ease-in-out',fill:'forwards'})
+   hand.onfinish=()=>{if(!document.hidden)reveal()}
   }
  }
  function result(win){

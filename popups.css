@@ -7,30 +7,32 @@ dialog{
  --gold-rim:inset 0 2px 2px #fff7b4,0 0 0 2px #ffcf31,0 4px 0 2px #b55016,0 9px 12px #37066769;
  --reward-paper:linear-gradient(#ffe7bc,#fffdf7 21%,#fff5e1 82%,#ffdfaf);
 }
-:is(#pondShop,#pondDaily,#specialDrop,#pondSpin,#quietPond,#lotusPass,#pondVault),#modal.rescuing[open]{
+:is(#pondShop,#pondDaily,#specialDrop,#pondSpin,#quietPond,#lotusPass,#pondVault,.pocket),#modal.rescuing[open]{
  background:radial-gradient(ellipse at 50% 26%,#ac4eff45,transparent 62%),
  linear-gradient(#360868c9,#6c21c184 36%,#4510b2dd 76%,#270650f7);
  --gift-edge:var(--gold-rim);--porcelain:var(--reward-paper)
 }
-:is(#pondSpin,#pondDaily,#quietPond,#pondShop,#specialDrop,#modal,#lotusPass)
- :is(#spinClose,#dailyClose,#quietClose,#shopClose,#specialClose,.close,.restClose,#passClose){
+:is(#pondSpin,#pondDaily,#quietPond,#pondShop,#specialDrop,#modal,#lotusPass,.pocket)
+ :is(#spinClose,#dailyClose,#quietClose,#shopClose,#specialClose,.close,.restClose,#passClose,.pocketExit){
  color:white;border:none;border-radius:50%;background:var(--exit);box-shadow:var(--exit-edge);
  -webkit-text-stroke:.09em #7f1f08;paint-order:stroke fill;text-shadow:0 .07em #801e1a}
 /* One green for the primary action, blue for alternatives and red only for dismiss. */
 :is(#pondShop,#pondDaily,#specialDrop,#pondSpin,#quietPond,#lotusPass)
  :is(#shopGift:enabled strong,#shopConfirm,#dailyClaim,#dailyContinue,#specialPreview,#spinAction:enabled,#treasureAction,#quietPlans button:last-child,#passAction,#passAccept,#passAll),
-#lotusPass #passAccept[hidden]+#passBack,#modal .wins button.advance,#modal .rescueMain,#modal button.leaf:not([data-action="help"]):not([data-action="demo"]){
+#packs #confirmPack,#quests .eventPrize button:enabled,#quests #dailyLinks b,
+#quests #dailyExtras button:enabled span,#modal :is(.wins,.secondChance) .demoClaim:enabled,
+#modal .secondChance button[data-action=reset],#lotusPass #passAccept[hidden]+#passBack,#modal .wins button.advance,#modal .rescueMain,#modal button.leaf:not([data-action="help"]):not([data-action="demo"]){
  background:var(--confirm);box-shadow:var(--confirm-edge);border-color:#117100;
  color:white;-webkit-text-stroke:.115em #163411;paint-order:stroke fill;text-shadow:0 .085em #183511}
 #quietPlans button:last-child strong,#modal .advance .icon{paint-order:stroke fill;-webkit-text-stroke-color:#163411}
 #quietPlans button[aria-pressed=true]{border-color:#ffe85b}
 /* Gold plaques follow the title width independently of the layout columns. */
-#inventoryTitle,#spinHeading span,#shopTitle,#dailyTitle span,#specialTitle,#quietTitle,#passTitle,#modal .rescueLead h2{
+#referTitle,#accountTitle,#rulesTitle,#profileTitle,#cupTitle,#inventoryTitle,#spinHeading span,#shopTitle,#dailyTitle span,#specialTitle,#quietTitle,#passTitle,#modal .rescueLead h2{
  position:relative;isolation:isolate;white-space:nowrap;width:fit-content;justify-self:center;
  font-weight:670;letter-spacing:-.022em;color:#fffdf1;
  -webkit-text-stroke:.14em #59210b;paint-order:stroke fill;text-shadow:0 .085em #59210b}
 #dailyTitle span,#specialTitle{margin-inline:auto}
-#inventoryTitle:before,#spinHeading span:before,#shopTitle:before,#dailyTitle span:before,#specialTitle:before,#quietTitle:before,#passTitle:before,#modal .rescueLead h2:before{
+#referTitle:before,#accountTitle:before,#rulesTitle:before,#profileTitle:before,#cupTitle:before,#inventoryTitle:before,#spinHeading span:before,#shopTitle:before,#dailyTitle span:before,#specialTitle:before,#quietTitle:before,#passTitle:before,#modal .rescueLead h2:before{
  content:"";position:absolute;z-index:-1;inset:50% -.53em auto;height:1.32em;translate:0 -50%;
  background:linear-gradient(#fff165,#ffdb17 26%,#ffbc06 80%,#ffae09);
  border-radius:.55em;border:.045em solid #a14704;box-shadow:inset 0 .08em .04em #fff8b3,inset 0 -.08em .05em #ea8504,0 .08em .02em #b75207,0 .14em .14em #2707529c}
@@ -80,7 +82,7 @@ dialog{
 dialog.pondChoices{inset:auto;position:fixed;margin:0;max-width:none;padding:7px;overflow:auto;
  border:2px solid #ffefa9;border-radius:21px;background:var(--berry);box-shadow:var(--gold-rim);
  scrollbar-width:thin;scrollbar-color:#ffe993 #6c1c90;overscroll-behavior:contain;animation:none}
-dialog.pondChoices::backdrop{background:#25063a66;backdrop-filter:none}
+dialog.pondChoices::backdrop{background:transparent;backdrop-filter:none}
 .pondChoices button{display:block;position:relative;width:100%;min-height:44px;padding:5px 25px 5px 10px;
  text-align:left;color:#5c176b;font:600 16px/1.1 Fredoka;border-radius:13px;background:var(--reward-paper);
  box-shadow:0 2px #b75116}

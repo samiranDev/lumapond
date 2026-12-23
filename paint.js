@@ -132,22 +132,13 @@ function board(){
   if(b.fly){light(x+7,y-8,13,'#ffdb13');label('star',x+7,y-8,18,'#fff883','#99500d',2,'Material')}
  }
  const {x,y}=anchor
- if(!reduced&&!fever){let u=t*.45%1;ripple(x,y+5,58+u*24,.35*(1-u))}
- const glow=feverGlow()
- if(fever){
-  // One soft amber halo. Keep the frog and the two ammo colors unobstructed.
-  c.save();c.globalAlpha=glow
-  light(x,y+2,80,'#ffb013',.57)
-  circle(x,y+3,54,'#ffbc2466',6)
-  circle(x,y+3,54,'#fff090',1.65)
-  c.restore()
- }
+ if(!reduced){let u=t*.45%1;ripple(x,y+5,58+u*24,.35*(1-u))}
  let kick=reduced?0:sin(recoil/.19*PI)*6
  const load=reduced?1:clamp((.15-recoil)/.115)
  const seated=load*load*(3-2*load)
  const muzzle=origin(angle,37-kick-7*(1-seated))
- const specialLook=fever>0||pondMap.special.equipped
- const pose=shooter3d.shooter(angle,t,kick,specialLook,!!aim,reduced,pondMap.special.equipped&&!fever,
+ const specialLook=pondMap.special.equipped
+ const pose=shooter3d.shooter(angle,t,kick,specialLook,!!aim,reduced,specialLook,
   specialLook?null:pondMap.vault.outfit)
  c.save()
  c.shadowColor='#002029b0';c.shadowOffsetY=7;c.shadowBlur=9
@@ -169,8 +160,7 @@ function board(){
  const p=origin(angle,-29-kick)
  coin(p.x,p.y,14,['#155145','#002730','#0b4c39'])
  if(!swapAnim){
-  if(fever>1)energy.draw(c,[1,2,0][3-fever],p.x,p.y,10.5,clock)
-  else marble(arm>=0?loaded:next,p.x,p.y,10.5,sphere.free(.35,clock*1.35))
+  marble(arm>=0?loaded:next,p.x,p.y,10.5,sphere.free(.35,clock*1.35))
  }
  hud()
  if(swapAnim){
@@ -368,7 +358,7 @@ function awardPosition(f){
 function particles(f){
  let {x,y,kind,src}=f,t=f.age/f.life,u=1-(1-t)**3
  c.save();c.globalAlpha=clamp((1-t)*2)
- if(kind==='fever'){
+ if(kind==='hunt'){
   c.translate(x,y-76-(reduced?0:u*17))
   awardText(f.text,0,0,22,'#fff373')
  }else if(kind==='rescue'){

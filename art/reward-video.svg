@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 72">
+ <defs>
+  <linearGradient id="rim" x2="0" y2="1">
+   <stop stop-color="#fff"/><stop offset=".68" stop-color="#dffaff"/><stop offset="1" stop-color="#80caff"/>
+  </linearGradient>
+  <linearGradient id="screen" x2="0" y2="1">
+   <stop stop-color="#0c1159"/><stop offset=".54" stop-color="#3840c4"/><stop offset="1" stop-color="#129aff"/>
+  </linearGradient>
+  <linearGradient id="light" x2="0" y2="1">
+   <stop stop-color="#fffde5"/><stop offset=".49" stop-color="#fff43a"/><stop offset="1" stop-color="#ff9800"/>
+  </linearGradient>
+  <path id="holes" stroke="#13418a" stroke-width="6" stroke-dasharray="8 5" d="M12 14h60"/>
+ </defs>
+ <g transform="rotate(-7 42 36)">
+  <rect x="3" y="6" width="78" height="62" rx="11" stroke="#062460" stroke-width="4" fill="#194bc2"/>
+  <rect x="3" y="4" width="78" height="61" rx="10" stroke="#092d6c" stroke-width="3" fill="url(#rim)"/>
+  <use href="#holes"/><use href="#holes" y="41"/>
+  <rect x="9" y="19" width="66" height="31" rx="4" fill="url(#screen)"/>
+  <path d="M10 23q0-3 4-3h57q3 0 3 3v2Q51 36 10 34Z" fill="#fff" opacity=".2"/>
+  <path d="M33 17q-3-2-3 3v29q0 5 4 3l26-15q4-3 0-5Z" fill="url(#light)" stroke="#692818" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M34 25v-4l16 9-14-4v14Z" fill="white"/>
+ </g>
+</svg>

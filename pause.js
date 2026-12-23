@@ -89,14 +89,17 @@ const restPanel=(()=>{
    ellipse(x,y,6*r,6*r,light);ellipse(x,y,r,r,'#ffffb8')
   }
  }
+ function portrait(canvas,t){
+  const g=canvas.getContext('2d')
+  g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,320,164)
+  lily(g,0,luma3d.draw(t,-8,pondMap.vault.outfit))
+ }
  function draw(t){
   if(!current)return
   const g=current.art.getContext('2d')
   g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,320,164)
-  if(current.wrap.classList.contains('loss')){
-   const image=art['sunlit-worry'],k=min(235/image.width,157/image.height)
-   g.drawImage(image,(320-image.width*k)/2,2,image.width*k,image.height*k)
-  }else lily(g,t%4)
+  if(current.wrap.classList.contains('loss'))portrait(current.art,3.15)
+  else lily(g,t%4)
   current.paint?.(t)
  }
  function animate(now){
@@ -147,6 +150,6 @@ const restPanel=(()=>{
   draw(0)
   if(!reduced&&!film&&!current.wrap.classList.contains('loss'))current.raf=requestAnimationFrame(animate)
  }
- return {open,mount,motion,close,draw,resize,lily,get visible(){return !!current&&!current.support}}
+ return {open,mount,motion,close,draw,resize,lily,portrait,get visible(){return !!current&&!current.support}}
 })()
 

@@ -19,6 +19,7 @@ body:after{background:linear-gradient(#1b72ad4a,#29147c78)}
 #pondHome header{background:linear-gradient(#245ddb38,transparent)}
 #mapStage .homeTitle{width:85cqw;line-height:0;pointer-events:none;filter:drop-shadow(0 .6cqw .55cqw #13339474)}
 #mapStage.sideActivities .homeTitle{width:51cqw}
+#mapStage.shortHome .homeTitle{width:63cqw}
 .homeTitle canvas{width:100%;height:auto}
 #mapStage .shoreLink span,#noAds span,#pondDrop span,#pondDock .pondLink>span:last-child{
  -webkit-text-stroke:1.05cqw #351064;paint-order:stroke fill;text-shadow:0 .47cqw #32115a}

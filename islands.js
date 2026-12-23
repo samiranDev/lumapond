@@ -18,7 +18,7 @@ const pondMap=(()=>{
  const activities=['Pass','Daily','Spin','Events','Shop','Home','Map']
  dock.innerHTML='<canvas id="mapShelf" aria-hidden="true" width="780" height="220"></canvas>'+
   '<canvas id="activityMotion" aria-hidden="true" width="1170" height="450"></canvas>'+
-  [4,1,5,6,2].map(i=>'<button class="pondLink" data-illustration="'+i+'" aria-label="'+activities[i]+(i<5?', preview animation':'')+'"><span>'+activities[i]+'</span></button>').join('')
+  [4,1,5,6,2].map(i=>'<button class="pondLink" data-illustration="'+i+'" aria-label="'+activities[i]+'"><span>'+activities[i]+'</span></button>').join('')
  const seats=[null,[117,40],[351,50],null,[39,53],[195,32],[273,40]]
  const activityMotion=createFeatureDock($('activityMotion'),seats,gemstone,{
   0:$('pass').querySelector('canvas'),3:$('events').querySelector('canvas')
@@ -42,14 +42,14 @@ const pondMap=(()=>{
   const index=Number(b.dataset.illustration)
   if(index===5||index===6)selectPage(index===6)
   manualDock=2.6;activityMotion.replay(index)
-  if(index===3)rescue.events()
+  if(index===3)rewards.open()
   if(index===4)shop.open()
   if(index===0)pass.open()
   if(index===1)daily.open()
   if(index===2)spin.open()
  })
  // Anchor each halo to the actual reward, including the landscape layout.
- for(const id of ['giftHero','prizeWheel','quietHero','royalStage','shopBooth','passHero','inventoryHero']){
+ for(const id of ['giftHero','prizeWheel','quietHero','royalStage','shopBooth','passHero','inventoryHero','cupScene','prizeArt','rulesHero','profileHero','accountHero','referHero']){
   const sun=document.createElement('div')
   sun.className='giftSun';sun.setAttribute('aria-hidden','true')
   for(const side of [-1,1]){
@@ -63,12 +63,16 @@ const pondMap=(()=>{
   $(id).prepend(sun)
  }
  const spin=createPondSpin(coin,gemstone)
+ const openChest=createBoxReveal(coin,gemstone)
  for(let n=1;n<=route.length;n++){
   const stars=spin.balances.levelStars?.[n]
   if([0,1,2,3].includes(stars))best.set(n,stars)
   else if([10,20].includes(n)&&spin.balances.rescues?.[n])best.set(n,0)
  }
  const daily=createDailyTreasure(coin,gemstone,spin,dragon)
+ const leaderboard=createLeaderboard(spin)
+ const rewards=createPondRewards(spin,daily)
+ const boosters=createBoosters(spin,daily)
  const shop=createPondShop(spin,daily,coin,gemstone)
  const pass=createAdventurePass(spin,daily,coin,gemstone)
  const buttons=route.map((p,i)=>{
@@ -159,7 +163,7 @@ const pondMap=(()=>{
   box(-23,23,46,20,10,gradient(23,20,champagne))
   box(-21.3,24.7,42.6,16.6,9,gradient(24,17,['#bd43ef','#7b19b8','#480781']))
   c.drawImage(medal,-21,24,18,18)
-  avatar.setAttribute('aria-label','Profile badges in Inventory'+(frame?', '+frame.name+' frame equipped':''))
+  avatar.setAttribute('aria-label','My profile, '+playerIdentity.name(spin.balances)+(frame?', '+frame.name+' frame equipped':''))
   c.restore()
  }
  function goldenPortrait(){
@@ -207,6 +211,42 @@ const pondMap=(()=>{
   if(lift>.3)glint(15,-12,5*lift)
   c.restore()
  }
+ // Match the Inventory badge's frame, palette, wings and motion budget.
+ let lastCup=-1
+ function cupBadge(t){
+  const dial=reduced?0:round(pulse(6,7.6,t%9)**2*32)
+  if(dial===lastCup)return
+  lastCup=dial
+  const saved=c
+  try{
+   const face=$('cupBadge'),lift=dial/32
+   c=face.getContext('2d')
+   c.setTransform(4,0,0,4,152,128);c.clearRect(-38,-32,76,64)
+   c.lineJoin=c.lineCap='round'
+   badgeWings(.21+.39*lift)
+   c.translate(0,-lift*2)
+   for(const side of [-1,1]){
+    c.save();c.scale(side,1)
+    const handle=new Path2D('M15 -14Q25 -17 22 -9Q21 -3 12 0')
+    trim(handle,'#76280a',5);trim(handle,'#ffbd12',3.2);trim(handle,'#fffa90',1)
+    c.restore()
+   }
+   ink('M-4 4H4Q3 12 11 15H-11Q-3 12 -4 4Z',gradient(4,11,honey),'#65153d')
+   box(-15,13,30,9,3,'#5b1533')
+   box(-14,13,28,8,3,gradient(13,8,honey))
+   box(-11.5,15,23,4,1.5,gradient(15,4,['#d59cff','#7715c0','#49118f']))
+   ink('M-17 -18H17C17 1 9 9 0 9S-17 1 -17 -18Z',gradient(-17,26,honey),'#76280a')
+   ink('M-14 -16H14C14 -4 8 6 0 6S-14 -4 -14 -16Z',gradient(-16,22,['#7723c2','#d447ff','#7313b2','#320a86']),'#98470e',.8)
+   box(-19,-22,38,7.5,3,'#76280a')
+   box(-18.5,-21.5,37,6.4,3,gradient(-22,7,honey))
+   c.drawImage(medal,-10,-15,20,20)
+   glint(12,-19,3.2+4*lift)
+   if(!dial)for(const id of ['trackBadge','eventBadge','rulesTrophy']){
+    const ctx=$(id).getContext('2d')
+    ctx.clearRect(0,0,304,256);ctx.drawImage(face,0,0)
+   }
+  }finally{c=saved}
+ }
  // Standalone safe, with the same gold feathers as the No Ads badge.
  let lastDial=-1
  function vaultBadge(t){
@@ -248,6 +288,17 @@ const pondMap=(()=>{
    circle(0,-.5,3.7,gradient(-4,7,['#ffb6d2','#ff135c','#af0347']))
    circle(-1,-2,1.1,'white')
    glint(15,-17,3.8+3.5*lift)
+   c=$('referBadge').getContext('2d')
+   c.setTransform(4,0,0,4,152,128);c.clearRect(-38,-32,76,64)
+   c.lineJoin=c.lineCap='round'
+   badgeWings(.21+.39*lift)
+   for(const side of [-1,1]){
+    const x=side*10,y=side*3-6
+    circle(x,y,16,'#6d2454');circle(x,y,15,gradient(y-15,30,honey))
+    drawInventoryArt(c,side<0?'profile0':'profile2',x,y,26)
+   }
+   c.translate(0,11-2*lift);c.scale(.6,.6);coin(0,0)
+   glint(13,-5,5+lift*3)
   }finally{c=saved}
  }
  // Tiny articulated courier, tethered lid and independent wing beats.
@@ -392,14 +443,14 @@ const pondMap=(()=>{
   if(lifeNumber.textContent!==digits){
    lifeNumber.textContent=digits
    if(!demo)timer.textContent='Full'
-   lives.setAttribute('aria-label',demo?'Refill preview, 4 lives. Tap for full lives.':'5 lives, preview refill timer')
+   lives.setAttribute('aria-label',demo?'Refilling. 4 lives. Tap for full lives.':'5 lives, refill timer')
   }
   if(demo){
    const left=900-floor(refill)
    const text=String(floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')
    if(timer.textContent!==text){
     timer.textContent=text
-    lives.setAttribute('aria-label','4 lives. Refill preview, '+text+' remaining. Tap for full lives.')
+    lives.setAttribute('aria-label','4 lives. Refill in '+text+' remaining. Tap for full lives.')
    }
   }
  }
@@ -413,7 +464,7 @@ const pondMap=(()=>{
   }finally{c=saved}
   $('adCanvas').style.transform='translateY('+(-7*f)+'px) rotate('+(f*7*sin(age*8))+'deg)'
  }
- const special=createAirdrop(coin,gemstone,heart)
+ const special=createAirdrop(coin,gemstone,heart,spin,daily,()=>{refill=-1;setHearts()})
  drop.onclick=()=>{if(!drop.hidden)special.open()}
  function delivery(t,y){
   const x=padX,flight=ease(.32,springClock.land,arrival)
@@ -470,12 +521,13 @@ const pondMap=(()=>{
   }
   const top=height-waterView.scrollY,y=padY
   const visible=!onMap
-  if(visible)vaultBadge(springTime)
+  if(visible){vaultBadge(springTime);cupBadge(springTime)}
+  const delivering=visible&&!special.purchased
   if(reduced)arrival=5
-  else if(visible)arrival+=step
-  const eligible=visible&&arrival>=springClock.land
-  if(drop.hidden===eligible)drop.hidden=!eligible
-  const focus=visible&&arrival>0&&arrival<3.7
+  else if(delivering)arrival+=step
+  const eligible=delivering&&arrival>=springClock.land
+  if(drop.hidden===eligible){drop.hidden=!eligible;force=true}
+  const focus=delivering&&arrival>0&&arrival<3.7
   activityMotion.update(dt,force,focus||badgeAge>=0,onMap)
   look=focus&&!reduced?ease(.43,.98,arrival)-ease(2.86,3.35,arrival):0
   const frame=reduced?0:floor(springTime*30)
@@ -485,7 +537,7 @@ const pondMap=(()=>{
   try{
    c=fx;c.clearRect(-wing,0,390+wing*2,screenH);c.save();c.lineJoin=c.lineCap='round'
    if(!reduced&&onMap)scenery(top,springTime)
-   if(visible&&arrival>=0)delivery(reduced?0:springTime,y)
+   if(delivering&&arrival>=0)delivery(reduced?0:springTime,y)
    c.restore()
   }finally{c=saved}
  }
@@ -493,7 +545,9 @@ const pondMap=(()=>{
 
  const vault=createPondVault(spin,daily,shop,pass,special)
  $('vaultOpen').onclick=()=>vault.open()
- avatar.onclick=()=>vault.open(true)
+ const profile=createPlayerProfile(spin,special,vault,daily)
+ createReferrals(spin)
+ avatar.onclick=()=>profile.open()
  const fx=$('spring').getContext('2d')
  let screenH=0,padX=0,padY=0,wing=0
  function fitSpring(h){
@@ -501,13 +555,18 @@ const pondMap=(()=>{
   wing=room>=100?round(min(180,room)):0
   home.classList.toggle('sideActivities',wing>0)
   const edge=wing?-wing*.5:44
-  const row1=wing?h*.29:123,row2=row1+87
-  padX=390-edge;padY=row2
+  const row1=wing?min(h*.29,max(58,h-322)):clamp(h-523,110,123)
+  const spacing=wing?min(87,(h-row1-54)/3):clamp((h-row1-302)/3,73,87)
+  const row2=row1+spacing
+  home.classList.toggle('shortHome',!wing&&h<704)
+  padX=390-edge;padY=row2+spacing*2-4
   function place(el,x,y){
    el.style.left=x/390*100+'%';el.style.top=y/h*100+'%'
   }
   place($('pass'),edge,row1);place($('events'),edge,row2)
-  place($('vaultOpen'),edge,row2+87)
+  place($('vaultOpen'),edge,row2+spacing)
+  place($('rankOpen'),padX,row2)
+  place($('referOpen'),padX,row2+spacing)
   place(noAds,padX,row1);place(drop,padX,padY)
   const center=wing?293:195
   const padBottom=wing?(h-110+75)/2+min(101,(h-185)/2):h-281
@@ -888,8 +947,14 @@ const pondMap=(()=>{
    b.innerHTML='<span class="jewel">'+String(n).padStart(2,'0')+'</span>'+
     (count?'<span class="earned" aria-hidden="true">'+'<canvas width="64" height="64"></canvas>'.repeat(count)+'</span>':
      here?'<span class="pointer" aria-hidden="true">&#xf577;</span>':'')
-   if(modeOf(n)==='Rescue')b.insertAdjacentHTML('beforeend','<span class="explorerPin" aria-hidden="true"></span>')
-   for(const star of b.querySelectorAll('canvas'))star.getContext('2d').drawImage(medal,0,0,64,64)
+   for(const star of b.querySelectorAll('.earned canvas'))star.getContext('2d').drawImage(medal,0,0,64,64)
+   const feature=modeOf(n)==='Rescue'
+   const collected=spin.balances.rescues?.[n]?.claimed
+   b.classList.toggle('featureStop',feature)
+   b.classList.toggle('giftReady',feature&&!collected)
+   if(!feature)return
+   b.setAttribute('aria-label',b.getAttribute('aria-label')+', Explorer rescue'+(collected?', reward collected':''))
+   b.insertAdjacentHTML('beforeend','<span class="explorerPin" aria-hidden="true"></span>')
   })
   $('starCount').querySelector('b').textContent=sum
   $('starCount').setAttribute('aria-label',sum+' stars earned')
@@ -918,6 +983,8 @@ const pondMap=(()=>{
  scroll.addEventListener('scroll',indicator,{passive:true})
  function find(smooth=false){
   fitWater()
+  const fraction=home.getBoundingClientRect().width/$('pondHome').getBoundingClientRect().width
+  paintEdge('mapEdge',$('mapBed'),$('mapShelf'),fraction)
   if(!onMap)return
   const y=route[current-1].y*home.clientWidth/390,offset=(scroll.clientHeight-$('pondDock').offsetHeight)*.6
   scroll.scrollTo({top:current===1?scroll.scrollHeight:y-offset,behavior:smooth&&!reduced?'smooth':'instant'})
@@ -932,16 +999,23 @@ const pondMap=(()=>{
   canvas.inert=$('inputs').inert=true
   if(resume)fitPaused()
   drawTrim()
+  leaderboard.updateBadge()
   refresh()
   selectPage(!initial)
   if(!initial)buttons[current-1].focus({preventScroll:true})
  }
  function choose(n,action='play'){
+  const continuing=resume&&n===level&&action==='play'
+  const start=()=>enterLevel(n,action,continuing)
+  if(continuing||action==='demo')start()
+  else boosters.open(n,start)
+ }
+ function enterLevel(n,action,continuing){
   active=false
   document.body.classList.remove('mapping')
   canvas.inert=$('inputs').inert=false
   dismiss()
-  if(resume&&n===level&&action==='play'){
+  if(continuing){
    fitPaused();board()
   }else{
    level=n;fit();board()
@@ -951,9 +1025,9 @@ const pondMap=(()=>{
  }
  function record(n,count){
   best.set(n,max(count,best.get(n)||0))
-  spin.updateDaily(s=>saveClear(s,n,count))
+  rewards.record(n,count)
  }
- return {coin,gemstone,special,open,choose,showTrail:()=>selectPage(true),find,record,drawTrim,animate,fitWater,paintWaterLight,daily,shop,pass,vault,get resume(){return resume},get active(){return active},get current(){return current}}
+ return {coin,gemstone,special,openChest,open,choose,showTrail:()=>selectPage(true),refreshTrail:refresh,find,record,drawTrim,animate,fitWater,paintWaterLight,daily,shop,pass,vault,rewards,spin,boosters,leaderboard,profile,get resume(){return resume},get active(){return active},get current(){return current}}
 })()
 
 // Spin & Earn is isolated from the level engine and the native wallet.
@@ -983,27 +1057,31 @@ function sprig(x,y,angle,size){
 
 function createPondSpin(coin,gem){
  const sheet=$('pondSpin'),disc=$('prizeDisc'),hub=$('spinHub'),cta=$('spinAction')
- const status=$('spinStatus'),note=$('spinNote'),ad=$('rewardVideo'),video=ad.querySelector('video')
+ const status=$('spinStatus'),note=$('spinNote')
  const tab=document.querySelector('.pondLink[data-illustration="2"]')
  tab.setAttribute('aria-label','Spin and earn')
- // The preview allows back-to-back testing. Keep the original save format.
- const testSpins=true
- const key='luma.pond.preview.spin.v1',interval=testSpins?0:5*60*60*1000
- const prizes=[['coins',50],['gems',2],['coins',100],['gems',3],['coins',25],['gems',5],['coins',200],['gems',1]]
+ const key='luma.pond.preview.spin.v1'
+ const prizes=[['coins',50],['coins',75],['coins',100],['coins',125],['coins',25],['coins',150],['coins',200],['coins',250]]
+ // Keep the amount on any unopened receipt from the previous wheel.
+ const oldPrizes=[2,3,5]
+ function payout(){
+  const i=state.receipt
+  if(i===7&&state.spinVersion===2)return ['gems',1]
+  return !state.spinVersion&&[1,3,5].includes(i)?['gems',oldPrizes[(i-1)/2]]:prizes[i]
+ }
  const sector=tau/prizes.length
  const valid=n=>Number.isSafeInteger(n)&&n>=0
- let state={coins:0,gems:0,ticket:false,next:0,receipt:null}
- let local=true,drawn=false,rolling=false,watching=false,timer,angle=0,error=''
+ let state=pondEconomy.migrate({coins:0,gems:0,ticket:false,next:0,receipt:null})
+ let local=true,drawn=false,rolling=false,timer,angle=0
  const icons=$('wheelPrizes').getContext('2d'),badges=[]
- const treasure=createSpinTreasure(sheet,coin,gem,act)
+ const flights=new Set()
  function load(){
   if(!local)return
   try{
    const s=JSON.parse(localStorage.getItem(key))
    if(s&&valid(s.coins)&&valid(s.gems)&&valid(s.next)&&typeof s.ticket==='boolean'&&
       (s.receipt===null||valid(s.receipt)&&s.receipt<prizes.length)){
-    state=s
-    if(!interval&&state.next){state.next=0;save()}
+    state=pondEconomy.migrate(s)
    }
   }catch{local=false}
  }
@@ -1021,7 +1099,9 @@ function createPondSpin(coin,gem){
    total.parentNode.setAttribute('aria-label',n+' '+k)
   }
  }
- load();wallet()
+ load()
+ if(playerIdentity.ensure(state))save()
+ wallet()
  function face(el,draw){
   const saved=c
   try{
@@ -1158,88 +1238,51 @@ function createPondSpin(coin,gem){
  }
  new ResizeObserver(()=>{if(sheet.open)fit()}).observe($('pondHome'))
  window.addEventListener('resize',()=>{if(sheet.open)fit()})
- function remaining(){
-  const seconds=Math.max(0,Math.ceil((state.next-Date.now())/1000))
-  return [floor(seconds/3600),floor(seconds%3600/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
- }
+ let shownSpins=0
+ const spins=()=>pondEconomy.day(state,pondMap.daily.today()).spins
  function refresh(){
   if(!rolling)wallet()
-  const result=state.receipt!==null,waiting=state.next>Date.now()
-  const readyToSpin=testSpins||state.ticket
-  hub.disabled=rolling||(result&&!testSpins)||waiting||watching
-  cta.disabled=rolling||watching||(!result&&waiting)
+  shownSpins=spins()
+  const left=max(0,pondEconomy.spinLimit-shownSpins)
+  const result=state.receipt!==null,done=!left
+  hub.disabled=rolling||result||shownSpins>0
+  cta.disabled=rolling||(!result&&done)
+  cta.classList.toggle('demoClaim',!rolling&&!result&&!done&&shownSpins>0)
   sheet.classList.toggle('won',result&&!rolling)
   sheet.classList.toggle('rolling',rolling)
-  hub.setAttribute('aria-label',rolling?'Spinning':result?(testSpins?'Spin again':'Prize won'):waiting?'Waiting for next spin':readyToSpin?'Spin now':'Watch a demo ad for a spin')
+  hub.setAttribute('aria-label','Free daily spin')
+  if(cta.classList.contains('demoClaim'))cta.setAttribute('aria-label','Watch and spin, '+left+' video spins left, preview')
+  else cta.removeAttribute('aria-label')
   if(rolling){
    status.textContent='Good luck!'
    cta.textContent='Spinning'
   }else if(result){
-   const [kind,n]=prizes[state.receipt]
+   const [kind,n]=payout()
    status.textContent='You won '+n+' '+(n===1?'gem':kind)+'!'
-   cta.textContent=testSpins?'Spin again':'Continue'
-  }else if(waiting){
-   status.textContent='Next spin in'
-   cta.textContent=remaining()
+   cta.textContent='Continue'
   }else{
-   status.textContent=error||(readyToSpin?'Your spin is ready!':'One spin every 5 hours')
-   cta.textContent=readyToSpin?'Spin now':'Watch demo ad'
+   status.textContent=done?'All spins claimed':shownSpins?'Video spins left · '+left+'/'+pondEconomy.videoSpins:'Free daily spin'
+   cta.textContent=done?'Back tomorrow':shownSpins?'Watch & Spin':'Spin free'
   }
-  note.textContent=!local?'Session only • Storage unavailable':result&&!rolling?'Added to your balance':waiting?'One spin every 5 hours':'Each slot has a 12.5% chance'
+  note.textContent=!local?'Session only · Storage unavailable':result&&!rolling?'Added to your balance':done?'Resets at midnight':'Each prize has a 12.5% chance'
  }
  function open(){
   if(sheet.open)return
-  load();error='';fit()
+  load();fit()
   if(!drawn)paint()
   angle=state.receipt===null?0:-state.receipt*sector
   renderWheel(-1)
   refresh();sheet.showModal()
   startIdle()
-  if(interval)timer=setInterval(()=>{
-   if(rolling||watching||state.receipt!==null||state.ticket||!state.next)return
-   if(Date.now()>=state.next){if(cta.disabled)refresh()}
-   else cta.textContent=remaining()
-  },500)
+  timer=setInterval(()=>{if(!rolling&&spins()!==shownSpins)refresh()},1000)
  }
  function close(){
   stopIdle()
-  treasure.close()
-  watching=false;video.pause();ad.hidden=true;clearInterval(timer)
+  clearFlights()
+  clearInterval(timer)
   cancelAnimationFrame(raf);run=null
   rolling=false;sheet.close();wallet()
  }
- function stopVideo(){
-  video.pause();ad.hidden=true;watching=false
- }
- function failVideo(){
-  if(!watching)return
-  stopVideo();error='Video unavailable. Try again.';refresh()
- }
- function watch(){
-  watching=true;error='';ad.hidden=false
-  $('videoLeft').textContent='Watch to unlock a spin'
-  ad.querySelector('progress').value=0
-  if(!video.hasAttribute('src'))video.src='data:video/mp4;base64,'+$('localPromo').textContent.trim()
-  video.currentTime=0;refresh();$('spinClose').focus()
-  video.play().catch(failVideo)
- }
- video.onerror=failVideo
- video.ontimeupdate=()=>{
-  if(!watching||!isFinite(video.duration))return
-  ad.querySelector('progress').value=video.currentTime/video.duration
-  $('videoLeft').textContent=Math.ceil(video.duration-video.currentTime)+'s remaining'
- }
- video.onended=()=>{
-  if(!watching||!video.ended||!sheet.open)return
-  stopVideo();load()
-  if(Date.now()>=state.next&&state.receipt===null){state.ticket=true;save()}
-  refresh();cta.focus()
- }
- document.addEventListener('visibilitychange',()=>{
-  if(!watching)return
-  if(document.hidden)video.pause()
-  else video.play().catch(failVideo)
- })
  // One independent byte selects the prize. Eight equal slices divide the
  // 256 byte values exactly. A second byte moves the landing within the slice.
  function drawPrize(){
@@ -1259,7 +1302,7 @@ function createPondSpin(coin,gem){
   cancelAnimationFrame(idleFrame);idleFrame=0
  }
  function idle(now){
-  if(!sheet.open||document.hidden||run||reduced||watching||!$('treasureStage').hidden)return
+  if(!sheet.open||document.hidden||run||reduced)return
   if(now-idleLast>=1000/24){
    idleLast=now;idleTime=(now-idleStart)/1000
    actor(-1,0,-1,angle,idleTime)
@@ -1273,7 +1316,7 @@ function createPondSpin(coin,gem){
  }
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden)stopIdle()
-  else if(sheet.open&&!rolling&&!watching&&$('treasureStage').hidden)startIdle()
+  else if(sheet.open&&!rolling)startIdle()
  })
  let reflection
  function easeInOut(t){const k=clamp(t);return k*k*(3-2*k)}
@@ -1428,7 +1471,7 @@ function createPondSpin(coin,gem){
   const t=(now-run.start)/1000
   renderWheel(t)
   if(t>=stop&&rolling){
-   rolling=false;refresh();cta.focus()
+   rolling=false;refresh();cta.focus({preventScroll:true})
    if(!document.hidden)audio('win',1.12)
   }
   if(t<stop+.61)raf=requestAnimationFrame(motion)
@@ -1437,18 +1480,42 @@ function createPondSpin(coin,gem){
    if(state.receipt!==null)celebrate()
   }
  }
+ function clearFlights(){
+  for(const item of flights)item.remove()
+  flights.clear()
+ }
  function celebrate(){
-  const [kind,n]=prizes[state.receipt]
-  treasure.open(kind,n,state[kind])
+  if(reduced||document.hidden)return
+  const [kind]=payout()
+  const counter=$(kind==='coins'?'spinCoins':'spinGems').parentElement
+  const base=sheet.getBoundingClientRect(),from=hub.getBoundingClientRect()
+  const to=counter.querySelector('canvas').getBoundingClientRect()
+  const x=from.left+from.width/2,y=from.top+from.height/2
+  const dx=to.left+to.width/2-x,dy=to.top+to.height/2-y
+  status.animate([{scale:.88},{scale:1.08},{scale:1}],{duration:350})
+  for(let i=-2;i<=2;i++){
+   const item=pondMap.pass.icon({kind,amount:1},false)
+   const size=from.width*.6
+   Object.assign(item.style,{position:'absolute',pointerEvents:'none',zIndex:2,
+    left:x-base.left-size/2+'px',top:y-base.top-size/2+'px',width:size+'px'})
+   sheet.append(item);flights.add(item)
+   const motion=item.animate([
+    {transform:'scale(.32)',opacity:0},
+    {transform:'translate('+(dx*.24+i*size*.64)+'px,'+(dy*.18-size)+ 'px) scale(1)',opacity:1,offset:.36},
+    {transform:'translate('+dx+'px,'+dy+'px) scale(.54)',opacity:1}
+   ],{duration:580,delay:(i+2)*47,fill:'both',easing:'ease-in-out'})
+   motion.onfinish=()=>{flights.delete(item);item.remove()}
+  }
+  counter.animate([{scale:1},{scale:1.1},{scale:1}],{delay:540,duration:290})
  }
  function spin(){
-  if(!testSpins&&(!state.ticket||state.next>Date.now()||state.receipt!==null))return
+  if(!pondEconomy.spin(state,pondMap.daily.today(),shownSpins)){refresh();return}
   stopIdle()
   cancelAnimationFrame(raf);run=null
   const {index:i,offset}=drawPrize(),[kind,n]=prizes[i]
   // Award and deadline form one record. A close or reload restores the
   // same receipt, so a second tap cannot collect another prize.
-  state.ticket=false;state.receipt=i;state.next=interval?Date.now()+interval:0;state[kind]+=n
+  state.ticket=false;state.receipt=i;state.spinVersion=3;state.next=0;state[kind]+=n
   save()
   const from=angle%tau
   angle=from+tau*6-((from+i*sector)%tau)+offset
@@ -1459,20 +1526,18 @@ function createPondSpin(coin,gem){
   motion(run.start)
  }
  function act(){
-  if(!sheet.open||rolling||watching)return
-  treasure.close()
+  if(!sheet.open||rolling)return
+  clearFlights()
   unlock()
   const seen=state.receipt,hadTicket=state.ticket
   load()
   if(seen!==state.receipt||hadTicket!==state.ticket){refresh();return}
-  if(testSpins){spin();return}
+  if(shownSpins!==spins()){refresh();return}
   if(state.receipt!==null){
    cancelAnimationFrame(raf);run=null;renderWheel(-1)
-   state.receipt=null;save();refresh();return
+   state.receipt=null;save();refresh();startIdle();return
   }
-  if(state.next>Date.now()){refresh();return}
-  if(state.ticket)spin()
-  else watch()
+  spin()
  }
  hub.onclick=cta.onclick=act
  $('spinClose').onclick=close
@@ -1481,13 +1546,18 @@ function createPondSpin(coin,gem){
   if(e.key===key&&!rolling){load();refresh()}
  })
  // Daily gifts and their claim date are part of the same wallet write.
- // Loading an existing Spin balance never requires a migration or reset.
  function updateDaily(change){
   load()
   if(change(state)){save();wallet();return true}
   return false
  }
- return {open,updateDaily,get balances(){return state},get persistent(){return local},reload:load}
+ function paintBadge(el){
+  if(!drawn)paint()
+  const g=el.getContext('2d')
+  for(const id of ['prizeDisc','prizeRim'])g.drawImage($(id),0,0,200,200)
+  g.drawImage($('spinJewel'),72,72,56,56)
+ }
+ return {open,paintBadge,updateDaily,get balances(){return state},get persistent(){return local},reload:load}
 }
 
 // Sunlit treasure. Only the presentation depends on the clock. The wallet
@@ -1701,7 +1771,27 @@ function makePondChest(){
 }
 
 
-function createSpinTreasure(sheet,coin,gem,again,weekly=null){
+// A reward has already been saved when a box opens. Skipping or closing
+// this presentation never credits the wallet.
+function createBoxReveal(coin,gem){
+ const dialog=$('boxReveal'),fit=fitPocket(dialog)
+ const scene=createTreasureReveal(coin,gem,close)
+ let after
+ function close(){
+  if(!dialog.open)return
+  scene.close();dialog.close()
+  const done=after;after=null;done?.()
+ }
+ $('boxClose').onclick=close
+ dialog.oncancel=e=>{e.preventDefault();close()}
+ return (kind,count,detail,onComplete)=>{
+  if(dialog.open)return
+  after=onComplete
+  fit();dialog.showModal()
+  scene.open(kind,count,detail)
+ }
+}
+function createTreasureReveal(coin,gem,again,weekly=null){
  const stage=$(weekly?'dailyReveal':'treasureStage'),canvas=$(weekly?'dailyScene':'treasureScene')
  const button=$(weekly?'dailyContinue':'treasureAction'),total=$(weekly?'dailyTotal':'treasureTotal')
  const ctx=canvas.getContext('2d')
@@ -1815,7 +1905,7 @@ function createSpinTreasure(sheet,coin,gem,again,weekly=null){
     c.shadowBlur=10;c.shadowColor='#f5aa2d44';c.shadowOffsetY=3
     if(weekly){
      weekly.marble()
-     c.save();c.translate(13,8);c.scale(.54,.54);gem(0,0);c.restore()
+     c.save();c.translate(13,8);c.scale(.54,.54);coin(0,0);c.restore()
     }else if(kind==='coins'){
      c.save();c.scale(.76,.76);coin(-15,0);coin(15,0);c.restore()
      coin(0,1)
@@ -1856,7 +1946,7 @@ function createSpinTreasure(sheet,coin,gem,again,weekly=null){
     const f=pop((t-1.4)/.3)
     if(f>.001){
      c.scale(f,f)
-     label('+'+count+' '+(count===1?'gem':kind),0,2,wide?44:35,pondColors.cream,pondColors.ink,6)
+     label('+'+count+' '+(kind==='coins'&&!weekly?'gold':count===1?'gem':kind),0,2,wide?44:35,pondColors.cream,pondColors.ink,6)
     }
     c.restore()
    }
@@ -1881,12 +1971,12 @@ function createSpinTreasure(sheet,coin,gem,again,weekly=null){
   if(weekly){
    total.textContent=weekly()
    button.textContent='Continue'
-   button.setAttribute('aria-label','10 gems and '+total.textContent+'. Continue')
+   button.setAttribute('aria-label','300 coins and '+total.textContent+'. Continue')
    return
   }
-  total.textContent='Balance  ·  '+amount.toLocaleString('en-US')+' '+(kind==='gems'&&amount===1?'gem':kind)
-  button.textContent='Spin again'
-  button.setAttribute('aria-label','You won '+count+' '+(count===1?'gem':kind)+'. Spin again')
+  total.textContent=amount
+  button.textContent='Continue'
+  button.setAttribute('aria-label','You won '+count+' '+(count===1?'gem':kind)+'. Continue')
  }
  // The reveal and its chime run once. Only the ambient motion continues
  // while the result is visible, including after a manual reveal.
@@ -1934,7 +2024,8 @@ function createDailyTreasure(coin,gem,wallet,dragon){
  const sheet=$('pondDaily'),tab=document.querySelector('.pondLink[data-illustration="1"]')
  const grid=$('dailyCards'),book=$('dailyCollection'),msg=$('dailyMessage'),claim=$('dailyClaim')
  const toggle=$('dailyBook'),fx=$('dailyFlight'),closeButton=$('dailyClose')
- const gifts=['100 coins','2 gems','1 Surge','250 coins','5 gems','Echo + Storm','10 gems']
+ const dailyCoins=[100,150,0,250,200,0,300]
+ const gifts=dailyCoins.map((n,i)=>n?n+' coins':i===2?'1 Surge':'Echo + Storm')
  const names=['Sunburst','Dewdrop','Starberry','Moonbeam','Honeybee','Watermint']
  const tints=[['#fff475','#ff9820','#db3703'],['#93ffff','#00bfeb','#1744b5'],['#ffd3ee','#ff53af','#ad0762'],['#fee2ff','#ae70ff','#6437cc'],['#fffe80','#efd200','#d87504'],['#dbff90','#03dba6','#008775']]
  const milestones=[7,14,21,30],titles=['Jewel marble','Sun hat','Dart, the dragonfly','Royal Luma']
@@ -1942,7 +2033,7 @@ function createDailyTreasure(coin,gem,wallet,dragon){
  let album=false,weekName='',chest,raf,last=-1,claimAt=-1,from=-1
  const weeklyGift=()=>weekName
  weeklyGift.marble=()=>orb(max(0,data().marble),-2,-1,16)
- const weekly=createSpinTreasure(sheet,coin,gem,()=>{weekly.close();refresh();claim.focus();startMotion()},weeklyGift)
+ const weekly=createTreasureReveal(coin,gem,()=>{weekly.close();refresh();claim.focus();startMotion()},weeklyGift)
  const defaults=()=>({days:0,last:0,bonus:[0,0,0],marble:-1,hat:false,friend:false,royal:false})
  const empty=defaults()
  const data=()=>wallet.balances.daily||empty
@@ -2047,15 +2138,12 @@ function createDailyTreasure(coin,gem,wallet,dragon){
   c.restore()
  }
  function gift(i,t=0){
-  if(i===0||i===3){
-   const n=i===0?2:4
+  if(dailyCoins[i]&&i!==6){
+   const n=[2,3,0,5,4][i]
    for(let j=0;j<n;j++){
     c.save();c.translate(-10,10-j*6);c.scale(1,.48);coin(0,0);c.restore()
    }
    coin(10,2)
-  }else if(i===1||i===4){
-   if(i===4){gem(-13,-4);gem(13,-4)}
-   gem(0,i===4?6:0)
   }else if(i===2)powerGift(0,0,0,21,t)
   else if(i===5){powerGift(1,-15,-2.6,17.5,t);powerGift(2,15,2.6,17.5,t)}
   else{
@@ -2111,7 +2199,7 @@ function createDailyTreasure(coin,gem,wallet,dragon){
     card.className='dailyCard'+(hot?' today':got?' collected':next?' next':'')
     if(grand)card.id='dailyJackpot'
     const state=hot?'Today':got?'Claimed':next?'Tomorrow':grand?'Big reward!':'Locked'
-    const value=grand?'10 gems + marble':gifts[k]
+    const value=grand?'300 coins + marble':gifts[k]
     const day=hot?'Today':next?'Tomorrow':'Day '+(k+1)
     const mark=got?'<i class="icon" aria-hidden="true">&#xf636;</i>':''
     card.innerHTML='<span>'+day+'</span><canvas aria-hidden="true" width="360" height="246"></canvas><b>'+value+'</b>'+mark
@@ -2122,43 +2210,23 @@ function createDailyTreasure(coin,gem,wallet,dragon){
    }
   }
   const tomorrow=(i+1)%7
-  msg.textContent=album?(d.days>=30?'All four milestones unlocked!':'Next unlock  ·  Day '+milestones.find(day=>day>d.days)):can?'Today  ·  '+(i===6?'10 gems + marble':gifts[i]):'Tomorrow  \u00b7  '+(tomorrow===6?'10 gems + marble':gifts[tomorrow])
+  msg.textContent=album?(d.days>=30?'All four milestones unlocked!':'Next unlock  ·  Day '+milestones.find(day=>day>d.days)):can?'Today  ·  '+(i===6?'300 coins + marble':gifts[i]):'Tomorrow  \u00b7  '+(tomorrow===6?'300 coins + marble':gifts[tomorrow])
   if(!wallet.persistent)msg.textContent='Session only'
   claim.hidden=album;claim.textContent=can?'Claim gift':'Done'
-  claim.setAttribute('aria-label',can?'Claim '+(i===6?'10 gems and a marble':gifts[i]):'Done')
+  claim.setAttribute('aria-label',can?'Claim '+(i===6?'300 coins and a marble':gifts[i]):'Done')
   toggle.textContent=album?'Back to gifts':'My collection  ·  '+min(30,d.days)+'/30'
   startMotion()
  }
- // Project the rim of the spinning coin and the facets of the cut gem.
+ // Project the rim of the spinning coin.
  function toss(k,angle){
   const co=cos(angle),si=sin(angle)
-  if(k===0||k===3){
+  if(dailyCoins[k]){
    for(let j=-5;j<=5;j++){
     c.save();c.translate(j*.55*si,0);c.scale(max(.02,abs(co)),1)
     circle(0,0,17,gradient(-17,34,['#ffef72','#ffb105','#a14a00','#ffdb38']))
     if(j===5)coin(0,0)
     c.restore()
    }
-  }else if(k===1||k===4){
-   const facets=[]
-   function vertex(j,r,y){
-    const a=angle+j*PI/4
-    return [r*sin(a),y+r*cos(a)*.15,r*cos(a)]
-   }
-   for(let j=0;j<8;j++){
-    const A=vertex(j,18,-3),B=vertex(j+1,18,-3)
-    const C=vertex(j+1,11,-12),D=vertex(j,11,-12)
-    if(A[2]+B[2]<0)continue
-    const shine=cos(angle+j*PI/4+1)
-    facets.push([[A,B,[0,16]],'hsl(330,99%,'+(52+shine*18)+'%)'],
-     [[A,B,C,D],'hsl(329,100%,'+(72+shine*14)+'%)'])
-   }
-   for(const [pts,col] of facets){
-    const side=new Path2D()
-    for(const [x,y] of pts)side.lineTo(x,y)
-    side.closePath();c.fillStyle=col;c.fill(side);trim(side,'#ffd4ec',.8)
-   }
-   glint(-8,-9,3+2*co)
   }else if(k===2)dailySurge(19,angle)
   else{
    for(const side of (si>0?[-1,1]:[1,-1]))
@@ -2194,8 +2262,7 @@ function createDailyTreasure(coin,gem,wallet,dragon){
     const p=k*k*(3-2*k),arc=sin(p*PI)
     const x=mix(sx,tx,p)+arc*((j-3)*9+(sx<box.left+box.width/2?-36:36)),y=mix(sy,ty,p)-42*arc
     c.save();c.translate(x,y);c.scale(.68+.42*arc,.68+.42*arc)
-    if(from===0||from===3)coin(0,0)
-    else if(from===1||from===4)gem(0,0)
+    if(dailyCoins[from])coin(0,0)
     else if(from===2)dailySurge(16,t)
     else energy.draw(c,1+j%2,0,0,16,t)
     c.restore()
@@ -2232,8 +2299,7 @@ function createDailyTreasure(coin,gem,wallet,dragon){
    const d=s.daily??=defaults()
    if(d.last>=stamp||d.days%7!==i)return false
    d.last=stamp;d.days++
-   if(i===0||i===3)s.coins+=i===0?100:250
-   if(i===1||i===4||i===6)s.gems+=i===1?2:i===4?5:10
+   s.coins+=dailyCoins[i]
    if(i===2)d.bonus[0]++
    if(i===5){d.bonus[1]++;d.bonus[2]++}
    if(i===6)d.marble=(d.days/7-1)%names.length
@@ -2246,11 +2312,11 @@ function createDailyTreasure(coin,gem,wallet,dragon){
   if(!ok)return
   const d=data()
   if(i===2)msg.textContent='Surge added  ·  Tomorrow 250 coins'
-  if(i===5)msg.textContent='Tomorrow  ·  10 gems + marble'
+  if(i===5)msg.textContent='Tomorrow  ·  300 coins + marble'
   if(d.days===30)msg.textContent='Royal Luma unlocked!'
   if(i===6){
    weekName=names[d.marble]+' marble'+(d.days===14?' + Sun hat':d.days===21?' + Dart':'')
-   cancelAnimationFrame(raf);weekly.open('gems',10,wallet.balances.gems)
+   cancelAnimationFrame(raf);weekly.open('coins',dailyCoins[i],wallet.balances.coins)
   }else if(!reduced){
    from=i;claimAt=performance.now();claim.disabled=toggle.disabled=true;startMotion()
   }
@@ -2301,26 +2367,10 @@ function createDailyTreasure(coin,gem,wallet,dragon){
   return wallet.balances.rescues?.[n]
  }
  function earn(n){
-  wallet.updateDaily(s=>{
-   s.rescues??={}
-   if(s.rescues[n])return false
-   s.rescues[n]={gems:n===10?3+floor(Math.random()*3):5+floor(Math.random()*4),
-    coins:n===10?100:200,bonus:Math.random()<.25?floor(Math.random()*3):-1,claimed:false}
-   return true
-  })
+  return wallet.updateDaily(s=>pondEconomy.earnRescue(s,n))
  }
  function collect(n){
-  return wallet.updateDaily(s=>{
-   const box=s.rescues?.[n]
-   if(!box||box.claimed)return false
-   s.coins+=box.coins;s.gems+=box.gems
-   if(box.bonus>=0){
-    const d=s.daily??=defaults()
-    d.bonus[box.bonus]++
-   }
-   box.claimed=true
-   return true
-  })
+  return wallet.updateDaily(s=>pondEconomy.collectRescue(s,n,defaults))
  }
  return {open,dress,jewel,reserve,spend,rewardAt,earn,collect,today,defaults,names,orb,accessory,get persistent(){return wallet.persistent}}
 }
@@ -2385,16 +2435,17 @@ function createQuietPond(coin){
 }
 
 // A cosmetic fitting room. The offer has no billing or wallet write path.
-function createAirdrop(coin,gem,heart){
+function createAirdrop(coin,gem,heart,wallet,daily,refill){
  const sheet=$('specialDrop'),scene=$('specialScene'),context=scene.getContext('2d')
  const preview=$('specialPreview'),tryOn=$('specialTry'),note=$('specialNote')
  const gold=['#fffbcf','#ffeb4d','#ffae09','#e27409','#ffb217','#fff59f']
  const podium=$('giftArt'),gifts=[...$('royalBundle').querySelectorAll('canvas')]
  // If opened on a slow connection, refresh a stationary reduced-motion preview too.
  podium.addEventListener('load',()=>{if(sheet.open&&mode==='offer'&&reduced)render(2.3)})
- let mode,actor,start,last,raf,equipped=false,hiddenAt,played
+ let mode,actor,start,last,raf,trying=false,hiddenAt,played
+ const purchased=()=>!!wallet.balances.previewAirdrop
  const smooth=u=>{u=clamp(u);return u*u*(3-2*u)}
- const pack='Premium Golden Luma costume and five gold-rimmed marble styles, 2,000 coins, 20 gems, one health refill and three each of Surge, Echo and Storm.'
+ let quote,contents
  function fit(){
   const r=$('pondHome').getBoundingClientRect()
   Object.assign(sheet.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})
@@ -2496,8 +2547,8 @@ function createAirdrop(coin,gem,heart){
   hero(t,167,true);sparkle(t)
   for(let i=-2;i<=2;i++)jewel(i+2,i*61,287+4*sin(t*3+i),28,sphere.free(-.48,t*1.4+i))
   label('Golden Luma',0,361,40,'#ffea43','#6c2101',6)
-  label('Try the look on Home',0,410,26,'#fffdef',pondColors.ink,5)
-  label('and in your next game',0,442,26,'#fffdef',pondColors.ink,5)
+  label(contents,0,410,26,'#fffdef',pondColors.ink,5)
+  label('9 power shots + 1 refill',0,442,26,'#fffdef',pondColors.ink,5)
  }
  function render(t){
   const save=c;c=context;c.save()
@@ -2524,21 +2575,36 @@ function createAirdrop(coin,gem,heart){
   }
   raf=requestAnimationFrame(stepOffer)
  }
+ function showPrice(){
+  const q=quote
+  gifts[0].nextElementSibling.textContent=q.coins.toLocaleString('en-US')+' coins'
+  gifts[1].nextElementSibling.textContent=q.gems+' gems'
+  $('airdropTag').querySelector('b').textContent=q.discount+'%'
+  preview.innerHTML='View pack <s>'+usd(q.cents)+'</s> '+usd(q.due)
+  preview.setAttribute('aria-label','View pack, '+q.discount+'% off the demo list price of '+usd(q.cents)+', now US'+usd(q.due))
+  note.textContent='Separate coin and gem packs · '+usd(q.currencyList)
+ }
  function show(next){
   cancelAnimationFrame(raf);mode=next;played=0
   const offer=mode==='offer',won=mode==='celebrate',golden=mode==='gold'
   sheet.classList.toggle('showPack',offer)
   scene.height=offer?746:1010
-  $('specialTitle').innerHTML=offer?'Royal <em>Airdrop</em>':won?'Pack <em>preview</em>':'Try the <em>look</em>'
-  $('specialDetails').textContent=offer?pack:won?'Preview Golden Luma for this session. No items credited.':golden?'Golden Luma with gold-rimmed marbles':'Original Luma and marbles'
+  $('specialTitle').innerHTML=offer?'Royal <em>Airdrop</em>':won?'Golden <em>Luma</em>':'Try the <em>look</em>'
+  $('specialDetails').textContent=offer||won?'Golden Luma, five marble styles, '+contents+', one refill and three each of Surge, Echo and Storm.':golden?'Golden Luma with gold-rimmed marbles':'Original Luma and marbles'
   tryOn.textContent=offer?'Try on':won?'Back':golden?'Original':'Golden'
-  preview.textContent=offer?'Preview · $1.99':won?(equipped?'Remove look':'Wear for now'):'Back to pack'
-  note.textContent=offer?'Preview only. No real purchases.':won?'Session only · No charge or rewards':'Style preview · Same game rules'
+  if(offer)showPrice()
+  else{
+   preview.removeAttribute('aria-label')
+   preview.textContent=won?'Demo buy '+usd(quote.due):golden?'Wear for now':'Use original'
+   note.textContent=won?'Preview only · No charge':'Free try-on · This session only'
+  }
   start=performance.now();last=start;render(reduced?2.3:0)
   if(!reduced)raf=requestAnimationFrame(stepOffer)
  }
  function open(){
-  if(sheet.open)return
+  if(sheet.open||purchased())return
+  quote=pondEconomy.airdropPrice(wallet.balances)
+  contents=quote.coins.toLocaleString('en-US')+' coins + '+quote.gems+' gems'
   unlock();fit();sheet.showModal();show('offer');$('specialClose').focus()
  }
  function close(){
@@ -2546,9 +2612,13 @@ function createAirdrop(coin,gem,heart){
  }
  tryOn.onclick=()=>show(mode==='offer'?'gold':mode==='gold'?'original':mode==='original'?'gold':'offer')
  preview.onclick=()=>{
-  if(mode==='celebrate'){equipped=!equipped;pondMap.drawTrim();close()}
-  else if(mode==='offer'){show('celebrate');if(!reduced)bell(3)}
-  else show('offer')
+  if(mode==='offer'){show('celebrate');if(!reduced)bell(3);return}
+  if(mode==='celebrate'){
+   if(wallet.updateDaily(s=>pondEconomy.purchaseAirdrop(s,daily.defaults))){
+    refill();audio('win',1.12)
+   }
+  }else trying=mode==='gold'
+  pondMap.drawTrim();close()
  }
  $('specialClose').onclick=close
  sheet.oncancel=e=>{e.preventDefault();close()}
@@ -2561,7 +2631,16 @@ function createAirdrop(coin,gem,heart){
    start+=performance.now()-hiddenAt;hiddenAt=null;raf=requestAnimationFrame(stepOffer)
   }
  })
- return {open,jewel,removeLook(){equipped=false},get actor(){return actor??=createPondModel(1.5,true)},get equipped(){return equipped}}
+ return {open,jewel,get purchased(){return purchased()},
+  removeLook(){
+   trying=false
+   if(wallet.balances.previewAirdrop?.equipped)wallet.updateDaily(s=>{
+    if(!s.previewAirdrop)return false
+    s.previewAirdrop.equipped=false;return true
+   })
+  },
+  get actor(){return actor??=createPondModel(1.5,true)},
+  get equipped(){return wallet.balances.previewAirdrop?.equipped??trying}}
 }
 
 // One transparent wordmark per world. The name stays readable to assistive

@@ -78,20 +78,26 @@ const lesson=(()=>{
  function open(){
   const free=mode==='Frenzy'
   const saving=mode==='Rescue'
-  const title=saving?'Save the explorer!':free?'Marble Frenzy':'Clear all marbles'
-  const goal=saving?(level===10?'Clear both waves in time.':'Match all 3 key marbles.'):free?'Clear as many as you can. You can’t lose!':'Clear both waves before they reach the whirlpool.'
-  const tip=saving?(level===10?'Life rings add 5 seconds':'The last key opens the gate'):level===2?'Tap Luma to swap colors.':
-   level===3||level===11?'Bonus · Clear 3 blue for +500':
-   level===8||level===14?'Match frozen marbles twice.':
-   ''
-  const info=level===20?'Keys '+rescue.keys+' of 3':'Wave '+stage+' of 2'
+  const title=names[level-1]
+  const info='Level '+level
   const replay=level===1&&!firstSteps.active
-  const instructions=saving?'<b>'+names[level-1]+' · '+rescue.seconds+'s</b><div>'+(level===10?'Matches lift the crystal!':'Beat the rising water!')+'</div>':'<b>Match 3 of the same color.</b><div>Drag to aim. Release to shoot.</div>'
+  const goal=saving?(level===10?'Clear both waves before the crystal falls.':'Match all 3 keys before the flood.') :
+   free?'Clear as many as you can. You can’t lose!':
+   stage===2?'Clear the last wave before it reaches the whirlpool.':'Clear both waves before they reach the whirlpool.'
+  const tip=saving?(level===10?'Matches lift it. Rings add 5s.':'The last key opens the gate.'):
+   level===2?'Tap Luma to swap colors.':
+   level===3||level===11?'Bonus · Pop 3 blue for +500.':
+   level===7||level===17?'Pop the star to free a firefly.':
+   level===8||level===14?'Match frozen marbles twice.':
+   level===18?'Aim to slow the faster chain.':
+   level===6?'Match the red pair to start.':'Drag to aim. Release to fire.'
+  const instructions=saving?'<b>'+rescue.seconds+'s left · '+(level===10?'Wave '+stage+' of 2':rescue.keys+' of 3 keys')+'</b>':'<b>Match 3 of the same color.</b>'
+  const objective=replay?'<b>Match 3 in '+(stage===2?'wave 2':'both waves')+'.</b>':instructions+'<div>'+goal+'</div>'
   show('<div class="stage nap"><canvas width="640" height="328" aria-hidden="true"></canvas>'+
    '<section class="pauseFrame">'+frameTitle(info)+
    '<div class="task-name" id="goal-title">'+title+'</div>'+
    '<canvas class="example" width="600" height="232" aria-hidden="true"></canvas>'+
-   '<div class="goal-text" id="goal-text">'+instructions+(replay?'':'<div>'+goal+'</div>')+
+   '<div class="goal-text" id="goal-text">'+objective+
    (replay?btn('replayGuide','Restart with guide','guideReplay'):tip?'<strong>'+tip+'</strong>':'')+'</div>'+
    '<div class="wins">'+btn('back','<span class="icon" aria-hidden="true">&#xf00a0;</span>Resume','advance')+'</div></section></div>',false)
   if(saving)modal.querySelector('.nap').classList.add('saving')

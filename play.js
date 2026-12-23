@@ -39,10 +39,42 @@ function bell(n){
  }
 }
 function stopEffects(){marbleVoice.stop();for(let s of playing)s.pause();playing.clear();for(let o of notes)o.stop();notes.clear()}
+// Reserve space only after entry. Neither the artwork nor the sample receives input.
+const bannerGap=10
+function bannerSpace(){return ready&&slot?slot+bannerGap:0}
+function fitBanner(){
+ const space=bannerSpace()
+ $('pondHome').style.bottom=$('inputs').style.bottom=space+'px'
+ $('slot').hidden=$('shore').hidden=!space
+ document.body.style.setProperty('--banner-height',slot+'px')
+ document.body.style.setProperty('--banner-gap',(space?bannerGap:0)+'px')
+}
+// Cache a continuation of the dock's bottom edge whenever its artwork is rebuilt.
+// No readback, control reflections or extra drawing in the animation loop.
+function paintEdge(id,bed,trim,fraction=1,water=null){
+ const edge=$(id),g=edge.getContext('2d')
+ edge.width=bed.width;edge.height=bannerGap*2
+ function edgeOf(source,w=bed.width){
+  g.drawImage(source,0,source.height-1,source.width,1,(bed.width-w)/2,0,w,1)
+ }
+ if(water)edgeOf(water)
+ edgeOf(bed)
+ edgeOf(trim,bed.width*fraction)
+ // Soften detail away from the join instead of extending the trim as stripes.
+ const row=document.createElement('canvas')
+ row.height=1
+ for(let y=1;y<edge.height;y++){
+  row.width=Math.ceil(edge.width/(1+y*1.6))
+  const line=row.getContext('2d')
+  line.imageSmoothingQuality='high'
+  line.drawImage(edge,0,0,edge.width,1,0,0,row.width,1)
+  g.drawImage(row,0,y,edge.width,1)
+ }
+}
 function surfaceSize(){
  const st=getComputedStyle(document.querySelector('main'))
  const w=innerWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight)
- const h=innerHeight-parseFloat(st.paddingTop)-parseFloat(st.paddingBottom)-slot
+ const h=innerHeight-parseFloat(st.paddingTop)-parseFloat(st.paddingBottom)-bannerSpace()
  const desk=getComputedStyle(document.querySelector('aside')).display!=='none'
  const wide=!desk&&w>h*1.17
  let W,H,scale
@@ -52,11 +84,11 @@ function surfaceSize(){
 }
 function fit(){
  ;({W,H,scale,wide}=surfaceSize())
+ $('frame').classList.remove('resultView')
  $('frame').style.removeProperty('--menu-ratio')
  canvas.width=W*2;canvas.height=H*2;ctx.setTransform(2,0,0,2,0,0)
  $('frame').style.width=W*scale+'px'
- $('pondHome').style.bottom=slot+'px'
- $('slot').hidden=!slot;$('slot').style.height=slot+'px'
+ fitBanner()
  layout=jadeLayout()
  setup(level)
  if(modal.open)placeDialog()
@@ -76,9 +108,7 @@ function controls(reset=true){
  hit(wide?{x:40,y:197}:{x:323,y:39},'goal',mode==='Rescue'?names[level-1]+', '+(level===10?'clear both waves':'collect all three keys')+', how to play':'Level goal and matching lesson',wide?65:54,wide?68:114)
  layout.pads.forEach((p,i)=>hit(p,'power'+i,powers[i]+' · '+intro[i],70))
  hit(anchor,'swap','Swap loaded marble with the smaller marble on Luma’s back',78).style.pointerEvents='none'
- meters.feverButton=hit(layout.feverButton,'feverInfo','Frog Fever, how it works',wide?62:66)
- meters.feverButton.id='feverInfo'
- meters.spoken=-1
+ hit(layout.infoButton,'goal','How to clear level '+level+', '+names[level-1],wide?58:62).id='levelInfo'
 }
 function syncSidebar(n){
  const chapter=floor((n-1)/4),kind=modeOf(n)
@@ -93,7 +123,7 @@ function sync(){
  syncSidebar(pondMap.active?pondMap.current:level)
  layout.pads.forEach((p,i)=>{
   let b=$('inputs').querySelector('[data-action="power'+i+'"]')
-  b.setAttribute('aria-pressed',arm===i);b.setAttribute('aria-label',powers[i]+', '+intro[i]+', '+(fever?fever+' free':powerCount(i)+' left'))
+  b.setAttribute('aria-pressed',arm===i);b.setAttribute('aria-label',powers[i]+', '+intro[i]+', '+powerCount(i)+' left')
  })
 }
 function applyPondPalette(){
@@ -112,8 +142,8 @@ function swap(){
 function power(i){
  if(!available()||firstSteps.active)return
  firstSteps.dismissTip()
- if(!powerCount(i)&&!fever){panel('empty',i);return}
- arm=arm===i&&!fever?-1:i;audio('swap');sync()
+ if(!powerCount(i)){panel('empty',i);return}
+ arm=arm===i?-1:i;audio('swap');sync()
 }
 let fromPause=false
 // Dialogs stay in the pictured game screen, even when the desktop review has
@@ -125,7 +155,7 @@ function placeDialog(){
  style.left=(r.left+r.width/2)+'px';style.top=(r.top+r.height/2)+'px'
  modal.classList.toggle('screen-landscape',r.width>r.height*1.25)
  modal.classList.toggle('tiny-screen',r.width<280||r.height<280)
- $('screen-shade').style.height=r.height+'px'
+ $('screen-shade').style.height=r.height+(bannerSpace()?bannerGap:0)+'px'
  return r
 }
 function dismiss(){
@@ -160,7 +190,7 @@ function result(win){
  if(win)pondMap.record(level,victory.stars())
  if(mode==='Rescue')return rescue.result(win)
  if(win)return victory.open()
- support.open('loss')
+ if(!pondMap.rewards.secondChance())support.open('loss')
 }
 function action(a){
  if(pondMap.active){
@@ -184,8 +214,7 @@ function action(a){
  }
  if(a==='goal'){if(!ended&&!plunge)lesson.open();return}
  if(a.startsWith('celebrate'))return victory.sample(+a.slice(-1))
- if(a==='delivery'){support.open('delivery');audio('bloom');return}
- if(['pause','levels','settings','help','feverInfo'].includes(a)){panel(a);return}
+ if(['pause','levels','settings','help'].includes(a)){panel(a);return}
  if(['music','sound'].includes(a)){
   if(a==='music')pondMusic.toggle()
   else{sound=!sound;if(!sound)stopEffects();pondMusic.save()}
@@ -207,11 +236,12 @@ function action(a){
  if(a==='back'){if(fromPause)return panel('pause');dismiss();if(ended)result(!balls.length||mode==='Frenzy');return}
  if(a==='swap'){swap();return}
  if(a.startsWith('power')){power(+a.slice(5));return}
- dismiss();stopEffects()
- if(a==='demo'){setup(6);trick=.72;sync();return}
- else if(a.startsWith('go'))setup(+a.slice(2))
- else {setup(level+(a==='prev'?-1:a==='reset'?0:1));if(a==='gift'){stock[2]++;sync()}}
- board()
+ if(a==='demo'){dismiss();stopEffects();setup(6);trick=.72;sync();return}
+ const targetLevel=a.startsWith('go')?+a.slice(2):level+(a==='prev'?-1:a==='reset'?0:1)
+ const n=(targetLevel+names.length-1)%names.length+1
+ pondMap.boosters.open(n,()=>{
+  dismiss();stopEffects();setup(n);board();canvas.focus({preventScroll:true})
+ })
 }
 document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if(b&&ready)action(b.dataset.action)})
 modal.addEventListener('input',e=>{
@@ -299,14 +329,15 @@ function fitPaused(){
  const st=getComputedStyle(document.querySelector('main'))
  const desk=getComputedStyle(document.querySelector('aside')).display!=='none'
  const w=innerWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight)
- const h=innerHeight-parseFloat(st.paddingTop)-parseFloat(st.paddingBottom)-slot
+ const h=innerHeight-parseFloat(st.paddingTop)-parseFloat(st.paddingBottom)-bannerSpace()
  scale=min(w*(desk?.44:1)/W,(h-(desk?38:0))/H)
  // Menu layout may change orientation while the existing course is frozen.
- const view=pondMap.active?surfaceSize():{W,H,scale}
+ const resultView=ended&&modal.open&&modal.classList.contains('celebrate')
+ $('frame').classList.toggle('resultView',resultView)
+ const view=pondMap.active||resultView?surfaceSize():{W,H,scale}
  $('frame').style.setProperty('--menu-ratio',view.W+' / '+view.H)
  $('frame').style.width=view.W*view.scale+'px'
- $('pondHome').style.bottom=slot+'px'
- $('slot').hidden=!slot;$('slot').style.height=slot+'px'
+ fitBanner()
  controls(false);sync();firstSteps.position()
  if(modal.open)placeDialog()
 }
@@ -325,7 +356,7 @@ window.onresize=()=>{
   board();return
  }
  if(refitAfterResult){refitAfterResult=true;return}
- if((mode==='Rescue'||firstSteps.active)&&!ended){fitPaused();board();return}
+ if(!ended){fitPaused();board();return}
  fit();board()
 }
 window.addEventListener('scroll',()=>{if(modal.open)placeDialog()},{passive:true})
@@ -333,7 +364,7 @@ function step(dt){while(dt>1e-8){let h=min(1/120,dt);advance(h);dt-=h}}
 function loop(t){
  let dt=clamp((t-last)/1000,0,.075);last=t
  if(!paused&&!film&&!document.hidden){step(dt*(slow?.5:1));board()}
- if(pondMap.active&&!document.hidden&&!modal.open&&!$("pondSpin").open&&!$("pondDaily").open&&!$("specialDrop").open&&!$('quietPond').open&&!$('pondShop').open&&!$('lotusPass').open&&!$('pondVault').open)pondMap.animate(dt)
+ if(pondMap.active&&!document.hidden&&!$('boosters').open&&!$('quests').open&&!$('leaderboard').open&&!$('playerProfile').open&&!$('referDialog').open&&!modal.open&&!$("pondSpin").open&&!$("pondDaily").open&&!$("specialDrop").open&&!$('quietPond').open&&!$('pondShop').open&&!$('lotusPass').open&&!$('pondVault').open)pondMap.animate(dt)
  pondMusic.update()
  requestAnimationFrame(loop)
 }
@@ -397,26 +428,28 @@ function loadingScreen(total){
    games.onclick=()=>choose(true)
    $('loginBack').onclick=()=>choose(false)
    root.onkeydown=e=>{if(e.key==='Escape'&&!demo.hidden)choose(false)}
-   await new Promise(resolve=>{
-    $('guestPlay').onclick=$('previewPlay').onclick=()=>resolve()
+   const preview=await new Promise(resolve=>{
+    $('guestPlay').onclick=()=>resolve(false)
+    $('previewPlay').onclick=()=>resolve(true)
    })
+   if(preview)pondMap.profile.open(true)
+   else if(pondMap.spin.balances.previewLogin)pondMap.spin.updateDaily(s=>playerIdentity.logout(s))
   }
   root.hidden=true
   $('gameSurface').inert=document.querySelector('aside').inert=false
   ready=true
-  if(!shortcut)$('mapPlay').focus({preventScroll:true})
  }
  return {advance,finish,paint:()=>new Promise(resolve=>requestAnimationFrame(resolve))}
 }
 async function start(){
  document.body.classList.toggle('still',reduced)
- const files=['lotus-pass','shop','explorer','explorer-acting','rescue-kit','rainbow-garden','water','caustics','environments','bank-props','paradise','sunlit-water','sunlit-marbles',...energy.sheets,'reward','garden-props','sunlit-worry','sunlit-hero','rainbow-frame']
+ const files=['lotus-pass','shop','explorer','explorer-acting','rescue-kit','rainbow-garden','water','caustics','environments','bank-props','paradise','sunlit-water','sunlit-marbles',...energy.sheets,'reward','garden-props','rainbow-frame']
  const rescueLevel=Number(new URLSearchParams(location.search).get('rescue'))
  const selected=[10,20].includes(rescueLevel)
  if(selected)level=rescueLevel
  const direct=selected||['#victory','#pause','#play'].includes(location.hash)||new URLSearchParams(location.search).has('hud')
- files.push('inventory-badges','inventory-characters','inventory-glass','inventory-treasures','inventory-wardrobe','inventory-sets')
- const shortcut=direct||['#shop','#pass','#inventory','#vault','#badges'].includes(location.hash)
+ files.push('inventory-badges','inventory-characters','inventory-glass','inventory-treasures','inventory-wardrobe')
+ const shortcut=direct||['#leaderboard','#events','#packs','#shop','#pass','#inventory','#vault','#badges'].includes(location.hash)
  const loader=loadingScreen(files.length+5)
  const fonts=['670 44px Fredoka','20px Material'].map((f,i)=>document.fonts.load(f).then(()=>{
   if(i===0)paintWorldName($('welcomeLogo'),'Luma Pond',255)
@@ -438,12 +471,19 @@ async function start(){
  prepare();loader.advance();await loader.paint()
  fit();board()
  if(!direct)pondMap.open(true)
- else if(location.hash==='#victory')victory.preview()
- else if(location.hash==='#pause'){finishFeed();board();panel('pause')}
  loader.advance()
  await loader.paint()
  await loader.finish(shortcut)
- if(!direct&&location.hash==='#shop')pondMap.shop.open()
+ // Refitting at entry keeps loading, login and its offline explanation full-height.
+ fit();board()
+ if(!direct){
+  pondMap.find()
+  if(!shortcut&&!$('playerProfile').open)$('mapPlay').focus({preventScroll:true})
+ }else if(location.hash==='#victory')victory.preview()
+ else if(location.hash==='#pause'){finishFeed();board();panel('pause')}
+ if(!direct&&['#shop','#packs'].includes(location.hash))pondMap.shop.open(location.hash==='#packs'?'gems':'items')
+ if(!direct&&location.hash==='#leaderboard')pondMap.leaderboard.open()
+ if(!direct&&location.hash==='#events')pondMap.rewards.open()
  if(!direct&&location.hash==='#pass')pondMap.pass.open()
  if(!direct&&['#inventory','#vault'].includes(location.hash))pondMap.vault.open()
  if(!direct&&location.hash==='#badges')pondMap.vault.open(true)

@@ -5,6 +5,8 @@ const pals=['Pip','Rosie','Splash'].map(name=>({name}))
 const items=vaultCatalog({names:Array.from('abcdef')},{pals},pass,pass.powers,['','',''])
 const get=id=>items.find(i=>i.id===id)
 const s={coins:300,gems:15,receipt:0,ticket:true,rescues:{10:{claimed:true}}}
+const economy=require('./rewards.js')
+economy.migrate(s)
 const use=(id,enable=true)=>vaultEquip(s,get(id),enable)
 const on=id=>vaultStatus(get(id),s).on
 function blocked(item){
@@ -28,6 +30,11 @@ for(let n=1;n<=20;n++){
 for(let i=0;i<6;i++)assert(use('badge'+i)&&on('badge'+i))
 assert(!on('badge0')&&on('badge5'))
 for(const item of items.filter(i=>i.type==='wear'||i.type==='suite')){
+ blocked(item)
+ const [unit,n]=economy.prices[item.id]
+ s[unit]+=n
+ assert(economy.buy(s,item.id))
+ assert(!economy.buy(s,item.id))
  assert(use(item.id)&&on(item.id))
 }
 assert(on('hero')&&on('goggles')&&on('pendant')&&!on('captain')&&!on('shades')&&!on('bow'))

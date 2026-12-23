@@ -3,9 +3,21 @@
  pointer-events:none;position:absolute;right:78%;bottom:17%;width:82%;aspect-ratio:1;
  background:url(art/explorer.png) left top / 200% auto no-repeat;
  filter:drop-shadow(0 2px 1px #133268a0)}
-#modal.rescuing[open]{width:var(--screen-width);height:var(--screen-height);container-type:size;overflow:auto;
+#stops .featureStop:after{content:"Rescue";position:absolute;top:95%;left:50%;translate:-50% 0;
+ background:linear-gradient(#36cafa,#1465df,#163097);border-radius:2em;border:.5cqw solid #ffec69;
+ box-shadow:0 .6cqw #954529,0 1cqw 1cqw #42053f59;color:white;padding:.1em .62em;
+ font:640 3.55cqw/1.05 Fredoka;text-shadow:0 .12em #301964;pointer-events:none}
+#stops button.featureStop:not(.here):not(.passed) .jewel{
+ background:linear-gradient(#ff96da,#ff367e 25%,#be0660 70%,#ff2192) padding-box,
+ linear-gradient(#fffcca,#ffc40a,#fff384) border-box;--edge:#8e0d42}
+#stops .giftReady .jewel{outline:.55cqw solid #fff37d;outline-offset:.33cqw}
+#stops .featureStop:not(.giftReady) .explorerPin{background-position:right top}
+.rescuePage .handover{position:absolute;z-index:3;width:50%;left:27%;top:47%;pointer-events:none}
+.rescuePage .rescueArt.handing canvas{animation:none!important}
+.rescuePage .rescueArt.handing .handover{filter:drop-shadow(0 0 10px #ffd044)}
+#modal.rescuing[open]{width:var(--screen-width);height:var(--screen-height);max-width:var(--screen-width);max-height:var(--screen-height);container-type:size;overflow:auto;
  display:grid;place-items:safe center;background:linear-gradient(#2079d971,#361a9e85,#240454dd);text-align:center}
-#modal.rescuing::backdrop{background:#14389652;backdrop-filter:blur(4px)}
+#modal.rescuing::backdrop{background:transparent;backdrop-filter:none}
 .rescuePage{width:min(96cqw,55cqh);display:grid;align-items:center;justify-items:center;position:relative;isolation:isolate}
 .rescueLead,.rescueOptions{width:100%;container-type:inline-size;display:grid;justify-items:center;align-items:center}
 .rescueLead h2{font:650 10.5cqw/1.24 Fredoka;letter-spacing:-.035em;margin:0;position:relative;z-index:2;
@@ -36,7 +48,6 @@ body:not(.still) .rescuing[open] .rescuedLoot canvas{animation:prizeUp .5s cubic
  box-shadow:inset 0 2px 3px white,0 2px #86247f;text-shadow:0 .08em #580c79}
 .riverCard b{font:640 6.45cqw/1.25 Fredoka;align-self:end}
 .riverCard small{color:#8d2877;font:550 4.85cqw/1.35 Fredoka;align-self:start}
-.riverCard .silver{filter:grayscale(.9) brightness(1.27) drop-shadow(0 1px 1px #6c3579)}
 .rescueMain{width:84%;background:var(--pond-play);box-shadow:var(--candy-edge);border:.74cqw solid white;
  font:640 6.8cqw/1 Fredoka;color:white;border-radius:99px;min-height:max(48px,16cqw);margin:1.4cqw 0;
  paint-order:stroke fill;-webkit-text-stroke:.1em #921035;text-shadow:0 .07em #920920}

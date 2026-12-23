@@ -1,5 +1,6 @@
 // Inventory reads each reward at its source. A preview never writes to the
 // wallet. The same checks run again after loading the latest save on Equip.
+const market=typeof module==='undefined'?pondEconomy:require('./rewards.js')
 const profileBadges=['Bronze','Silver','Gold','Platinum','Diamond','Legend'].map((name,i)=>({
  id:'badge'+i,name,i,group:'Badges',type:'badge',goal:[0,3,6,10,15,20][i],
  about:'Frame your profile portrait with this badge.'
@@ -31,9 +32,9 @@ const wardrobeItems=[
  about:slot==='costume'?'Dress Luma on Home and during play.':'Wear this on Home and during play.'}))
 const jewelSets=['Crystal','Seashell','Moonlight'].map((name,i)=>({
  id:'suite'+i,name,i,type:'suite',group:'Marbles',about:[
-  'Cut gems catch the light as they roll.',
-  'A pearl floats inside each shell.',
-  'Golden moons drift through starlight.'
+  'A folded prism shines inside clear glass.',
+  'A silky ribbon curls around a pearl.',
+  'A glowing crescent cradles tiny stars.'
  ][i]
 }))
 function wornSet(s){return jewelSets.find(item=>item.id===s.marbleSet)}
@@ -78,7 +79,7 @@ function vaultCatalog(daily,shop,season,powers,intro){
   type:'pass',reward:r,about:r.detail
  }))
  const stock=powers.map((name,i)=>({
-  id:'shot'+i,name,i,group:'Powers',type:'shot',about:intro[i]+'. Used after regular shots.'
+  id:'shot'+i,name,i,group:'Powers',type:'shot',about:intro[i]+'. Spent only when fired.'
  }))
  return [...profile,...wardrobeItems,...jewelSets,...profileBadges,...pals,...weekly,...stock,...extras,...gold]
 }
@@ -87,17 +88,19 @@ function vaultStatus(item,s,golden=false){
  const {id,i,type}=item,d=s.daily,p=s.lotusPass
  const active=k=>!!p?.active.includes(k)
  let owned=false,on=false,source='',amount
- if(type==='profile'){
+ if(type==='airdrop'){
+  owned=!!s.previewAirdrop;on=s.previewAirdrop?.equipped;source='Royal Airdrop'
+ }else if(type==='profile'){
   owned=true;on=!golden&&(s.profile||0)===i;source='Profile'
  }else if(type==='badge'){
   const n=clearedLevels(s)
   owned=n>=item.goal;on=wornBadge(s)===item
   source=owned?'Profile frame':n+' / '+item.goal+' levels cleared'
  }else if(type==='wear'){
-  owned=true;on=!golden&&wardrobeFor(s)[item.slot]===id
+  owned=!!s.purchases?.includes(id);on=!golden&&wardrobeFor(s)[item.slot]===id
   source=item.slot==='costume'?'Frog costume':item.slot==='eyewear'?'Eyewear':'Neck accessory'
  }else if(type==='suite'){
-  owned=true;on=!golden&&s.marbleSet===id;source='Premium marble set'
+  owned=!!s.purchases?.includes(id);on=!golden&&s.marbleSet===id;source='Premium marble set'
  }else if(type==='pal'){
   owned=!!s.shop?.owned.includes(id);on=s.shop?.active===id
   source=owned?'Pond Pal':'Shop · '+item.pal.price+' gems'
@@ -113,6 +116,10 @@ function vaultStatus(item,s,golden=false){
   on=!golden&&(type==='orb'?d?.marble===i&&!active('set')&&!wornSet(s):id==='friend'?d?.friend:wardrobeFor(s).headwear===id)
   source='Daily · Day '+item.day
  }
+ if(!owned&&market.prices[id]){
+  const [unit,cost]=market.prices[id]
+  source=cost.toLocaleString('en-US')+' '+unit
+ }
  return {owned,on:owned&&!!on,source,amount}
 }
 
@@ -121,7 +128,8 @@ function vaultEquip(s,item,enable,golden=false){
  if(!owned||on===enable||item.type==='shot')return false
  const {id,i,type}=item,d=s.daily,p=s.lotusPass
  function remove(kind){if(p)p.active=p.active.filter(k=>k!==kind)}
- if(type==='profile'){
+ if(type==='airdrop')s.previewAirdrop.equipped=enable
+ else if(type==='profile'){
   if(!enable)return false
   s.profile=i
  }else if(type==='badge')s.profileBadge=enable?id:null
@@ -246,6 +254,10 @@ function createPondVault(wallet,daily,shop,pass,special){
  function draw(el,item,t,large){
   const g=el.getContext('2d'),x=el.width/2,y=el.height/2
   g.clearRect(0,0,el.width,el.height)
+  if(item.type==='airdrop'){
+   g.drawImage(special.actor.draw(t,-4),x-y,0,2*y,2*y)
+   return
+  }
   if(large&&(item.type==='wear'||['hat','royal','crown','wings'].includes(item.id))){
    model(g,wardrobeFor(wallet.balances,item),t)
    return
@@ -373,7 +385,12 @@ function createPondVault(wallet,daily,shop,pass,special){
   const state=status(item)
   $('vaultSource').textContent=(state.on?'Equipped · ':state.owned||item.type==='shot'?'':'Locked · ')+state.source
   $('vaultAbout').textContent=item.type==='badge'&&!state.owned?'Clear '+item.goal+' different levels to earn this badge.':item.about
-  if(item.type==='badge'&&!state.owned)mode='View map'
+  if(!state.owned&&market.prices[item.id]){
+   const [unit,cost]=market.prices[item.id],balance=wallet.balances[unit]
+   $('vaultSource').textContent=state.source+' · You have '+balance.toLocaleString('en-US')
+   if(cost>balance)$('vaultAbout').textContent='Need '+(cost-balance).toLocaleString('en-US')+' more '+unit+'. '+(unit==='gems'?'Rescue the explorer at levels 10 and 20 for gem boxes.':'Play levels or claim daily gifts.')
+   mode=cost>balance?(unit==='gems'?'Gem packs':'Daily bonuses'):'Buy · '+state.source
+  }else if(item.type==='badge'&&!state.owned)mode='View map'
   else if(item.type==='shot'||!state.owned){
    mode=item.day?'Open Daily':item.reward?'Open Pass':'Open Shop'
   }else mode=state.on?(item.type==='profile'?'Equipped':'Put away'):'Equip'
@@ -387,7 +404,7 @@ function createPondVault(wallet,daily,shop,pass,special){
  function loadout(){
   const worn=items.filter(item=>status(item).on)
   const slots=[
-   [worn.find(i=>i.type==='profile'),'profile0','Portrait'],
+   [worn.find(i=>i.type==='airdrop'||i.type==='profile'),'profile0','Portrait'],
    [worn.find(i=>i.type==='badge'),'badge0','Badge'],
    [worn.find(i=>i.group==='Pals'),'Pip','Pals'],
    [worn.find(i=>i.group==='Marbles'),'orb1','Marbles'],
@@ -422,6 +439,9 @@ function createPondVault(wallet,daily,shop,pass,special){
   })
  }
  function refresh(reset=false){
+  if(special.purchased&&!get('goldenLuma')){
+   items.unshift({id:'goldenLuma',name:'Golden Luma',group:'Looks',type:'airdrop',about:'Golden costume and five gold-rimmed marbles.'})
+  }
   const group=items.filter(item=>category==='All'||item.group===category)
   const owned=group.filter(item=>status(item).owned)
   const list=mine?owned:group
@@ -476,6 +496,12 @@ function createPondVault(wallet,daily,shop,pass,special){
  $('vaultBack').onclick=back
  detail.onclick=e=>{if(e.target===detail)back()}
  action.onclick=()=>{
+  if(mode==='Gem packs'){close();shop.open('gems');return}
+  if(mode==='Daily bonuses'){close();pondMap.rewards.open(true);return}
+  if(mode.startsWith('Buy · ')){
+   if(wallet.updateDaily(s=>market.buy(s,selected.id)))audio('win',1.12)
+   refresh();return
+  }
   if(mode==='Open Shop'){close();shop.open();return}
   if(mode==='Open Daily'){close();daily.open();return}
   if(mode==='Open Pass'){const tier=selected.reward.n;close();pass.open(tier);return}

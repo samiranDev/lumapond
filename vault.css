@@ -1,5 +1,6 @@
-#vaultOpen canvas{width:106%;top:44%;translate:-50% -50%}
-#vaultOpen span{font-size:3.8cqw;white-space:nowrap}
+#vaultOpen canvas,#rankOpen canvas,#referOpen canvas{width:106%;top:44%;translate:-50% -50%}
+#referOpen span{font-size:3.47cqw;white-space:nowrap}
+#vaultOpen span,#rankOpen span{font-size:3.8cqw;white-space:nowrap}
 body:has(#pondVault[open]) #mapStage{visibility:hidden}
 body:has(#pondVault[open]) #pondHome{filter:blur(3px)}
 #pondVault{position:fixed;inset:auto;margin:0;max-width:none;max-height:none;padding:0;overflow:hidden;
@@ -158,8 +159,8 @@ body:not(.still) #pondVault[open] #vaultStage canvas{animation:vaultFloat 3s eas
 
 /* Top-layer dialogs have their own clipping surface outside #frame. */
 @media(min-width:761px) and (min-height:571px) and (pointer:fine){
- dialog:is(#pondVault,#pondShop,#pondDaily,#pondSpin,#specialDrop,#lotusPass,#quietPond,#pondInfo){
-  border-radius:30px;clip-path:inset(0 round 30px)}
+ dialog:is(#pondVault,#pondShop,#pondDaily,#pondSpin,#specialDrop,#lotusPass,#quietPond,#pondInfo,.pocket,#modal.rescuing){
+  border-radius:var(--overlay-corners,30px);clip-path:inset(0 round var(--overlay-corners,30px))}
 }
 #mapLoading{overflow-x:clip}
 #modal.support .settings .guideTabs button{min-width:0;font-size:17px}

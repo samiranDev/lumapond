@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+ <defs>
+  <linearGradient id="bg" x2=".6" y2="1">
+   <stop stop-color="#64e9b2"/><stop offset="1" stop-color="#03815f"/>
+  </linearGradient>
+  <linearGradient id="leaf" x2="1" y2=".3">
+   <stop stop-color="#fff"/><stop offset="1" stop-color="#ffebc7"/>
+  </linearGradient>
+  <radialGradient id="sun" cx=".34" cy=".25" r=".76">
+   <stop stop-color="#ffff9e"/><stop offset=".63" stop-color="#ffcd21"/><stop offset="1" stop-color="#ff9324"/>
+  </radialGradient>
+  <ellipse id="petal" cx="48" cy="26" rx="11" ry="16" fill="url(#leaf)"/>
+ </defs>
+ <rect width="96" height="96" rx="22" fill="url(#bg)"/>
+ <path d="M46 68Q21 56 2 79Q9 94 25 96H71Q95 94 96 70Q72 56 52 76Z" fill="#046641" opacity=".3"/>
+ <path d="M48 88Q48 61 13 60Q19 88 48 88M49 88Q58 61 83 62Q74 88 49 88" fill="#bbf457"/>
+ <g transform="translate(0 -6) rotate(14 48 48)">
+  <use href="#petal"/><use href="#petal" transform="rotate(45 48 48)"/><use href="#petal" transform="rotate(90 48 48)"/>
+  <use href="#petal" transform="rotate(135 48 48)"/><use href="#petal" transform="rotate(180 48 48)"/>
+  <use href="#petal" transform="rotate(225 48 48)"/><use href="#petal" transform="rotate(270 48 48)"/><use href="#petal" transform="rotate(315 48 48)"/>
+  <circle cx="48" cy="48" r="18" fill="url(#sun)"/>
+  <path d="M40 46v2m16-2v2m-11 5q3 4 6 0" fill="none" stroke="#7c3f02" stroke-width="3" stroke-linecap="round"/>
+ </g>
+</svg>

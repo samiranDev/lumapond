@@ -1,9 +1,97 @@
 Marble Shooter - Luma Pond
-Current offline browser game, 22 December 2026
+Current offline browser game, 23 December 2026
 
 Open index.html in a browser and choose Play as guest. Keep the art folder
 beside the scripts. This version uses browser storage
 and runs independently of the native Android app.
+
+Wallet and optional demo ads
+PetalDay is a fictional app. Its sample banner appears only after entry.
+Loading, guest login and the offline explanation use the full available area.
+A 10 px non-interactive continuation of the artwork separates the controls
+from the sample. The banner, including Install, cannot open links or collect taps.
+Settings > Play > Banner size changes the default 64 px size or turns it
+off. Guided lessons hide the sample.
+The green buttons with a film icon grant the displayed reward instantly.
+No video plays, and there is no ad network or tracking. The shine respects
+reduced motion. A live implementation would need separate placement review.
+
+Each level pays 50 coins on its first win each day and 20 on repeats.
+The first win each day and the first clear of a level each add 50 coins.
+Only the two explorer rescue boxes at 10 and 20 award gems from levels.
+Ordinary levels, replays and daily activities do not grant new gems.
+Victory pays gold. Opening a rescue box grants its separate reward once.
+Pass points and stars still advance separately. Optional 2× coins doubles
+that win's gold, including any first-clear and daily extra, up to three times
+a day. This includes level 1 and replays. Gems are never multiplied.
+Rounds continued with Second Chance do not get a multiplier.
+
+Before starting a new round, tap Surge, Echo or Storm to see the effect,
+available stock and two prices. Select an owned booster to load it. Tap
+again to clear it. Play works without a booster or a video. The video
+button grants and selects one random booster per level per local day.
+The first guided lesson keeps purchases for later. Resume skips the picker.
+The three glass cores animate while open unless reduced motion is on.
+
+Open Ranks on Home, Star Cup in Events or index.html#leaderboard.
+The weekly Star Cup compares your stars with 11 simulated rivals. The first
+week includes previously saved ratings. After that, each Monday at midnight
+local time starts a fresh competition without changing your lifetime stars.
+Only your best star rating per level counts. You win ties. The top three
+appear on the podium, and your green row stays visible as you scroll.
+Every 3 stars earns 50 gold, up to 20 stages. Tap Claim to collect all
+pending gold, including anything left from previous weeks. With at least
+one star, final positions 1, 2 and 3 earn 1,000, 750 and 500 gold. Places
+4 to 6 earn 250 gold and 7 to 12 earn 100. Reopen Ranks to collect.
+Run node verify-leaderboard.cjs to check payouts, player IDs and gifts.
+
+Profile and Refer & Earn
+
+Tap the Home portrait to edit a nickname, choose a portrait, view progress,
+copy a player ID or browse badges. The random ID belongs to this local save.
+Login and Logout simulate Google Play Games without connecting to Google.
+The first preview link adds 500 gold and one each of Surge, Echo and Storm.
+Logging out keeps the save and gift history. There is no cloud recovery.
+
+On Home, Refer & Earn sits below Ranks and above the optional Airdrop.
+Ranks, Events and Pass use the same notification dot. Share your ID with a friend.
+After entering it, the friend can copy a thank-you code and send it back.
+Enter that code to earn your box. Each party gets one mystery box with a
+75% chance of 250 gold and a 25% chance of 5 gems. Unopened boxes persist.
+The preview checks IDs and duplicates locally. It cannot verify real accounts
+or friendships. Never use these client-side claims for a live economy.
+
+Open Events or index.html#events for Daily, Spin and Pass missions.
+Tasks live in the Season Pass. Optional daily demo buttons each grant
+one bonus of 100 coins or the featured spare power. Allowances
+reset at local midnight. If a seasonal event is active, two cards above
+Daily Rewards show a free gift of 150 coins and a separate
+shop bundle. Both are available once per event.
+
+On a loss after clearing half the scheduled marbles with at least four
+still visible, clear the front half once per attempt for 900 coins or
+with a demo ad twice daily. Available from level 3 outside Frenzy and
+rescue rounds. The board waits for a shot. These saves earn no extra
+score or victory multiplier. Retry and level selection are always free.
+
+Use Items, Gems and Coins in Shop. The Bundles tab appears during a
+seasonal event. The shortcut index.html#packs opens Gems. All prices
+are illustrative US dollars. Review and confirm to simulate a purchase.
+The first pack or bundle gets 50% off. All later coin and gem packs
+get 10% off the original price. Each card and confirmation shows both
+prices. Discounts never stack. Final prices round down to a whole cent.
+Coin packs contain 1,200 / 4,000 / 8,000 / 20,000 coins. Gem packs
+contain 20 / 75 / 150 / 260 / 360 gems. Each larger pack gives more
+per dollar within its category at both discount levels. The confirmation
+shows an example of what the currency can buy. Items are purchased separately.
+Christmas runs December 20–26 with 8,000 coins and 150 gems for $4.99.
+Black Friday runs from the day after US Thanksgiving through Monday
+with 20,000 coins and 260 gems for $7.99. Dates use local device time.
+The wallet holds coins and gems. Older prototype gold bars convert
+once at 400 coins per bar, preserving their value for marble sets.
+The first-pack discount is separate from the Season Pass preview.
+There is no payment provider, ad service, or cross-device recovery.
+Run node verify-rewards.cjs to check pricing, balances and limits.
 
 Start and support
 The animated frog, loading meter and ribbon appear in the right-hand phone
@@ -26,10 +114,10 @@ tie, scarf or pendant. Luma wears the outfit in Inventory, on Home and
 in play. Sun hat, Royal Luma, Lotus crown and Lotus wings also have live
 fittings. The royal cape replaces the coat and neckwear while it is on.
 Removing it restores those choices. The overhead frog wears a smaller
-version with a side clasp to keep both marbles visible. Fever and the
-temporary Golden Luma try-on have their own appearance.
+version with a side clasp to keep both marbles visible. The temporary
+Golden Luma try-on has its own appearance.
 
-Tap the profile portrait or open index.html#badges to see six badges.
+Tap the profile portrait and choose Badges or open index.html#badges.
 Bronze is the starter. Silver, Gold, Platinum, Diamond and Legend require
 3, 6, 10, 15 and 20 distinct level clears. Replaying a level can improve
 its stars. Old rescue records count once. The previous version did not
@@ -38,19 +126,22 @@ store ordinary clears across sessions, so lost counts cannot be recovered.
 Crystal, Seashell and Moonlight each include all five gameplay colors.
 They change the look of the regular marbles in play and on Home. The
 original physics, power rules and color indexes remain the same. The
-three sets and nine wearables are available free in this preview.
+three sets cost 4,000, 10,000 and 20,000 coins. Wearables cost 1,200–6,000 coins
+for accessories and 45–150 gems for costumes. Equipped choices from
+earlier saves stay owned. The previous preview recorded only the last
+equipped choice in each slot.
 
-Choose Inventory > Marbles, tap a set and select Equip.
+Choose Inventory > Marbles, tap a set, buy it once and select Equip.
 Inventory, Home and play use the same glass, highlights and rolling
-diamond, shell or moon at every size. The jewel moves with the chain and
+folded prism, pearl spiral or crescent at every size. The inclusion rolls and
 reverses during pullback. The Golden Luma try-on uses rolling crowns. Lotus pearls are
-Home cosmetics. No level movement, scoring or unlock rules changed.
+Home cosmetics. They do not affect scoring or chain movement.
 Reduced motion or turning off Rolling glass freezes the material animation.
 All five finishes use local layered Canvas rendering in treasures.js.
 The starter marbles and the separate Android release are unchanged.
-Power counts show spare shots. Regular shots are used first.
+Power counts show saved shots. No automatic refill on restart.
 Daily, Shop and Pass items keep their original unlocks. A locked item
-opens its source. Temporary Golden Luma remains an Airdrop try-on.
+opens its source. Golden Luma appears in Looks after a demo purchase.
 When local storage is unavailable, changes last only for this session.
 
 Inventory sorting and Settings share the same picker. Tap a row or use
@@ -61,7 +152,7 @@ First game
 On a fresh profile, tap Play. A translucent hand shows each gesture twice
 and then waits. Tap the red pair. Drag from the frog toward the green pair
 and release. In wave two, tap the frog to swap, tap the green pair and drag
-to the yellow pair for the free Fever shot. The chain waits for each choice.
+to the yellow pair for the last shot. The chain waits for each choice.
 Wrong gestures spend nothing. The practice wave starts with green marbles
 on both ends so they meet after the red match. Skip keeps the current board
 and releases the controls. Ordinary Level 1 starts retain their blue end.
@@ -71,7 +162,7 @@ For another child, open Level 1, tap the wave counter and choose Restart
 with guide. The guide replaces the current round. Reduced motion uses a
 still hand.
 
-Regular levels start directly. Marble Hunt, Frenzy, fireflies, ice, Crystal
+After the booster picker, regular levels start directly. Marble Hunt, Frenzy, fireflies, ice, Crystal
 Drop and Floodgate Escape each show a short tip the first time they appear.
 Keep playing or tap Got it to dismiss. The wave or goal counter still opens
 help on demand. Without browser storage the reminders reset on reload.
@@ -94,7 +185,7 @@ starts a single season lasting 30 local calendar days. Tap the information
 button for missions. Select the blue information button beside the points
 total for the scoring rules. Scroll down to preview all 50 tiers, or tap the key
 meter to jump to the next tier. A welcome gift is ready straight away.
-Select Activate to review and confirm the free Gold preview. Earlier Gold
+Tap $4.99 for the one-season Gold Pass preview. Earlier Gold
 rewards become available too. There is no charge or renewal.
 
 Every 15 points unlocks a tier. Wins including replays earn 10 points,
@@ -107,15 +198,16 @@ or equip it again. Earned rewards on active tracks remain claimable
 after the season ends. Progress stays in this browser's local wallet.
 Run node verify-pass.cjs from this directory to check these rules.
 
-Lumaâ€™s Shop
+Luma’s Shop
 Open Shop on Home or the map, or open index.html#shop. Claim 150 coins
-and 1 gem once per local calendar day. Daily Rewards is a separate gift.
+once per local calendar day. Daily Rewards is a separate gift.
 Tap an item to see its effect and price. Confirm to spend earned currency
-or go back for free. Spin & Earn is available if you need more currency.
+or go back for free. Spin & Earn is available if you need more coins.
 
-One spare Surge costs 150 coins, Echo 200 and Storm 250. Spare shots
-carry over between levels and are used after the levelâ€™s regular stock.
-Fever shots stay free. Pip costs 3 gems, Rosie 5 and Splash 8. Unlocking
+Surge costs 150 gold coins or 2 gems, Echo 200 or 3, Storm 250 or 4.
+The Shop and the pre-level picker share these prices and stock. Unused
+shots carry over. Firing spends one booster even if the shot misses.
+Pip costs 3 gems, Rosie 5 and Splash 8. Unlocking
 a pal brings it to Home. Switch pals or put one away for free in Shop.
 Pip hops and opens his beak, Rosie flutters both pairs of wings
 and Splash steers with a moving tail. Reduced motion holds their poses.
@@ -126,7 +218,7 @@ Spin, Daily and rescue rewards. They stay in this browser at this address
 when storage is available. No account, real payment or ad is required.
 
 Save the explorer
-Tap Events on Home or choose level 10 or 20 on the map. You can also
+Tap Events > Save the explorer or choose level 10 or 20 on the map. You can also
 open index.html?rescue=10 or index.html?rescue=20. Tap the goal to
 review the rules. Aim through the scene as you would on any other board.
 The clock starts on your first shot and waits during shots, cascades,
@@ -134,7 +226,7 @@ wave changes and pauses.
 
 10  Crystal Drop
 Clear two waves before the chain reaches the winch or the 75 seconds
-run out. Luma starts with three free Fever shots. As the lead marble
+run out. As the lead marble
 advances, the rope on the track shortens and the winch lets the crystal
 down. The brake also slips every five seconds. Matches wind it back up
 even if a group ahead is stationary. Pullbacks lift it farther. A striped
@@ -153,10 +245,11 @@ the remaining marbles and they do not give you extra points.
 
 A first successful rescue earns a free mystery box. The wood box at
 level 10 has 3 to 5 gems and 100 coins. The silver box at level 20 has
-5 to 8 gems and 200 coins. Each has a 25% chance of an extra power.
-Tap Open for free to add the contents to the existing browser wallet.
+5 to 8 gems and 200 coins. New rescue boxes award only gems and gold.
+The explorer hands over the box. Tap Open now to skip the handoff, or
+to open the box with reduced motion. Reveal now skips the lid animation.
 Unopened boxes remain in Events when browser storage is available.
-The box is separate from the regular Pond Delivery after Victory.
+Existing unopened boxes retain their original contents.
 Replays cannot grant a second box. Storage is local to this browser
 and address. No real purchases or new Android features are involved.
 
@@ -166,11 +259,11 @@ sound effects and reduced motion. Style contains HUD style, accent and route
 finish. Play contains rolling glass, ripples, half speed and banner space.
 The close button and bottom action return to the screen you came from.
 
-Open Pause and choose How to play for Match, Swap, Chain and Fever.
+Open Pause and choose How to play for Match, Swap, Chain and Boosters.
 Watch combo starts the Level 6 demo and replaces the current round.
-Tap the little frog in the power dock to see your current Fever progress.
-An exhausted power explains how to earn free shots. Try again and Pond
-Delivery use the same lotus frame. On unusually narrow rotated boards or
+Tap the blue info button to pause and review the current level's goal.
+Resume returns to the same board. Try again uses the
+lotus frame. On unusually narrow rotated boards or
 with large test banners, scroll inside the compact panel.
 
 The rainbow garden sits behind Luma's juggling act. Water stays bright blue.
@@ -194,7 +287,7 @@ stop back into view. Use the cottage to return Home.
 Tap the profile to pick a portrait. Tap the heart to preview a missing life.
 A 15-minute countdown replaces Full in the same space. Tap again to
 return to five hearts. This preview does not charge lives for playing.
-Pass opens Lotus Pass. Events opens the rescue missions.
+Pass opens Lotus Pass. Events includes seasonal gifts, daily rewards and rescues.
 
 Tap No Ads on Home to preview a monthly plan or a permanent unlock.
 Both show a one-time gift of 1,500 coins, 4 Surge, 2 Echo and 5 Storm.
@@ -206,12 +299,17 @@ entire offer.
 
 Tap Airdrop on Home to open Royal Airdrop. Golden Luma lands on a
 winged cushion. Five gold-rimmed marbles fan out below the crown.
-The panel lists the coin, gem, health and power items. Try on switches
-between Golden Luma and the original. Preview shows a celebration. Wear for now
-applies the costume and five gold-rimmed marble colors for this session.
-Use the same steps to remove the look or reload. This is separate from
-the free Royal Luma reward. The $1.99 price and consumables are examples.
-There is no payment, inventory grant, store service or account.
+The panel lists the coin, gem, health and power items. Try On switches
+between Golden Luma and the original. Wear for now previews the outfit for
+this session. View pack opens the separate demo confirmation. The full
+pack shows 90% off an illustrative $19.90 list price. The $1.99
+demo grants the outfit, five gold-rimmed marble styles, 4,000 coins,
+75 gems, a refill and three each of Surge, Echo and Storm. It removes
+Airdrop from Home for this save. Put away or equip the look in Inventory.
+The matching Shop packs bought separately cost $4.18 with the introductory
+discount or $5.38 afterward. The comparison excludes the outfit and extras.
+Airdrop preserves the Shop discount and the free Royal Luma reward.
+All grants are local. There is no payment or store connection.
 
 Daily and Spin use slow golden rays behind the rewards. Reduced motion
 keeps the lights still. Daily shows a stack of gifts on a lily pad, the
@@ -219,9 +317,9 @@ number claimed this week and a seven-day calendar. In landscape the
 calendar sits beside the gifts and buttons. Each claim is free. Skipping days
 preserves the reward sequence and all collection progress.
 
-Days 1 through 6 give 100 coins, 2 gems, Surge, 250 coins, 5 gems, then
-Echo and Storm. A bonus power stays available across levels until launched
-after the normal stock is spent. Day 7 opens Luma's chest for 10 gems and
+Days 1 through 6 give 100 coins, 150 coins, Surge, 250 coins, 200 coins,
+then Echo and Storm. A bonus stays available until launched.
+Day 7 opens Luma's chest for 300 coins and
 a collectible marble. The trail then repeats. Six marble colors rotate.
 My collection lets you change the marble, try the Sun hat at 14 collected
 days, meet Dart at 21 and wear Royal Luma at 30. These appear on Home.
@@ -232,21 +330,18 @@ last only for this session. There are no accounts, ads or real purchases.
 The Surge, Echo and Storm gifts use the same animated glass as gameplay.
 Surge stays inside the sphere. Reduced motion skips the reward flight.
 
-Spin opens Spin & Earn over the softly blurred pond. For testing,
-tap Spin now or the wheel center. Tap Spin again after a win. There is no
-ad or five-hour wait. The demo video stays inactive. Luma grips the wheel,
-winds up and pushes. The wheel reflects in his eyes. After the stop,
-a hinged treasure chest opens, Luma jumps up and the prize appears.
-Tap Reveal now to skip ahead. Luma keeps waving and blinking while the
-prize floats and the water ripples. Closing the popup stops the animation.
-Reduced motion goes straight to a still prize. The reward is credited once.
+Spin opens Spin & Earn over the softly blurred pond. Spin free once each
+day. Watch & Spin grants up to five more spins per local day. No video
+plays in this preview. All eight wedges pay coins. Luma grips the wheel,
+winds up and pushes. Coins fly from the stopped wheel to the counter.
+Reduced motion skips the flight. Continue dismisses the receipt.
 
 Spin uses the Home pond, cream type, purple counters and a green Spin button.
 Eight jewel-colored wedges turn inside a purple rim with gold trim,
 glass droplets and lights. The centre stays a gold star in a blue jewel. Its ring follows
 the speed of the spin and sparks travel to the winning section.
-The spin prize appears in an original 3D chest with a hinged red lid,
-rounded gold bands, a blue star clasp and a soft reflection on the water.
+The hinged chest and Luma reveal are reserved for actual boxes, including
+referrals, explorer rescues, the Day 7 gift, Lotus chests and podium chests.
 The model is drawn in islands.js. No reference frames or video are bundled.
 
 Each of the eight slots has a 12.5% chance on every spin. The first random
@@ -260,12 +355,12 @@ the highlighted level or choosing Home and Resume continues the same
 board. Picking a different level starts another round. A win advances
 the map up to level 20. The inventory keeps distinct level clears for the badge system.
 
-Tap the little frog by the powers to check progress. Once the opening
-marbles settle on Level 6, tap the little frog and choose Watch combo.
-Each match lights one pearl. Luma wakes up, smiles and turns gold with
-a crown. Each free power shot uses one pearl. There is no timer.
-The four expressions use the original 3D frog model. No jar or lotus
-is used for Fever. The top stars sit in three equal spaces with colors
+Crystal, Seashell and Moonlight rotate with the glass. The starter
+marbles keep their original artwork. The Lotus pearl and Pearl set show
+a luminous pearl among pink petals in violet glass on Home, in Inventory
+and on the Pass.
+
+The top stars sit in three equal spaces with colors
 matched to each style. Power marbles and their rims scale together.
 
 In portrait, Pause is on the lower left. Open Pause, then Settings, Style and
@@ -275,7 +370,7 @@ the environment. A fresh load defaults to Rainbow unless the link
 specifies a style. Landscape keeps the controls on the sides.
 
 In the playable preview, tap a power in the dock to load it and tap again
-to cancel. Drag to aim, then release to fire. Try this before earning Fever.
+to cancel. Drag to aim, then release to fire.
 
 Outside rescues each wave moves as soon as it enters. Between shots, aiming or
 selecting a power slows the current. The four former turn-based levels
@@ -291,14 +386,14 @@ in Settings. Reduced motion keeps the new glass but stops its rotation.
 
 The left panel shows level, score and star progress. The right panel
 shows the wave, marbles left and any Marble Hunt count. The dock shows
-stock and Fever progress. Select a power to see its name and effect.
+stock and the level info button. Select a power to see its name and effect.
 Inside Surge, flames curl around a molten sun.
 Echo contains a twisting rainbow ribbon. Storm has branching lightning.
 At Luma's mouth, only the contents move. A small contact shadow replaces
 the burst of light and moving sparks. The motion accelerates on release.
 Reduced motion stops all three cores. The dock retains its selection light.
 Power impacts, match effects, 400 ms anticipation,
-fiery pullback, Fever and the existing victory performance are preserved.
+fiery pullback and the existing victory performance are preserved.
 After the last match, blue and gold trails race along the lane, popping
 pearls in sequence. They meet at Luma in a soft glow before the dance.
 On a loss, the gaps close and the entire remaining chain spirals into

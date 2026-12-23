@@ -1,0 +1,200 @@
+#cupEvent{grid-column:1/-1;display:flex;justify-content:center;gap:10px;align-items:center;
+ background:linear-gradient(#c06bff,#8e1ade 36%,#520a91);border-radius:18px;border:2px solid #ffda62;
+ box-shadow:inset 0 2px #fbcbff,0 3px #9e4c15;color:#ffed89;font:660 22px/1 Fredoka;text-shadow:0 2px #520957}
+#cupEvent canvas{width:62px;filter:drop-shadow(0 2px 2px #451168)}
+#cupEvent span{font-size:16px;color:white}
+#leaderboard{text-align:center;color:#fffce3;place-items:center}
+#cupStandings{font-size:min(1cqw,.535cqh);display:grid;grid-template-rows:81em 16em minmax(0,1fr);height:100cqh;
+ width:min(100cqw,117em);min-height:0;padding:0 3.7em 4.5em}
+#cupScene{position:relative;isolation:isolate}
+#cupScene .giftSun{top:64%;width:142%;--morning:.48;--noon:.76;
+ background:radial-gradient(closest-side,#fff9aa 10%,#ffa329b5 39%,transparent 86%)}
+#prizeArt{position:relative;isolation:isolate}
+#prizeArt .giftSun{top:50%;width:148%;--morning:.53;--noon:.86}
+#cupPrize>div{overflow:hidden}
+.plinth strong,.cupName bdi{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plinth strong{padding:0 .18em}
+#ranks .cupName{min-width:0;width:100%}
+#cupTitle{margin:.55em auto 0;font-size:8.6em;line-height:1.3}
+#cupTimer{position:absolute;left:50%;translate:-50%;top:4.78em;z-index:1;white-space:nowrap;
+ background:var(--glass-jade);border:2px solid #ffe47a;
+ box-shadow:inset 0 2px 2px #fff9,0 2px #872076,0 4px 4px #14015477;color:white;text-shadow:0 .1em #48086e;
+ font:620 4.3em/1.3 Fredoka;border-radius:2em;padding:.06em .9em .09em 1.86em}
+#cupInfo,#leaderboard #cupClose{position:absolute;z-index:3;top:max(6px,3cqh);width:clamp(44px,12cqw,50px);aspect-ratio:1;min-height:0;
+ box-shadow:var(--exit-edge)}
+#cupInfo{left:3%;border-radius:50%;font:680 31px/.9 Fredoka;color:white;text-shadow:0 2px #062975;background:var(--soda)}
+#podium{width:90em;position:absolute;bottom:0;left:50%;translate:-50%;display:grid;grid-template-columns:31% 38% 31%;align-items:end}
+.place,.ribbonRank,.cupFace{--metal:linear-gradient(110deg,#811575,#ffb4f8,#933acb,#5a167f);--ink:#663b79;--shine:#fff4ff}
+:is(.place,.ribbonRank).rank1,.rank1 :is(.ribbonRank,.cupFace){--metal:linear-gradient(105deg,#f5950a,#fffaa1 26%,#ffd31a 47%,#ef8600 82%,#fff65c);--ink:#8a3a00;--shine:#fff696}
+.place.rank2,.rank2 :is(.ribbonRank,.cupFace){--metal:linear-gradient(105deg,#5880ba,#f0fcff 26%,#afd8fa 47%,#5386b9 82%,#cbf7ff);--ink:#224786;--shine:#e1faff}
+.place.rank3,.rank3 :is(.ribbonRank,.cupFace){--metal:linear-gradient(105deg,#c8520f,#ffdfab 26%,#ff963e 47%,#be4905 82%,#ffab46);--ink:#802312;--shine:#ffe8b9}
+.place{position:relative;display:grid;justify-items:center;filter:drop-shadow(0 1em .8em #5c265083)}
+.place.rank1{grid-column:2;grid-row:1;z-index:1}
+.place.rank2{grid-column:1;grid-row:1}
+.place.rank3{grid-column:3;grid-row:1}
+.cupFace{position:relative;isolation:isolate;border-radius:100%;background:var(--metal);box-shadow:inset 0 2px 2px #fffc,0 2px 1px var(--ink),0 3px 5px #34144b77}
+.cupFace:before{content:"";position:absolute;inset:7%;border-radius:inherit;box-shadow:inset 0 3px 5px #48114cb0;
+ background:radial-gradient(ellipse at 50% 80%,#c9ffff,#1687ef 63%,#1f2887)}
+.cupFace canvas{position:absolute;inset:6%;width:88%;height:88%}
+.place .cupFace{width:20em;aspect-ratio:1;border-radius:25% 25% 16% 16%;margin-bottom:1em}
+.place.rank1 .cupFace{width:21em}
+.place.rank1 .cupFace:before{background:radial-gradient(#ffb9e6,#d840fb 49%,#6513b2)}
+.plinth:after{content:"";position:absolute;width:20em;aspect-ratio:128/54;top:10em;left:50%;translate:-50%;background:url(art/cup-laurel.svg) center/contain no-repeat;filter:drop-shadow(0 .35em .18em #71361255)}
+.rank1 .plinth:after{width:23em}
+.rank2 .plinth:after{filter:grayscale(1) sepia(.5) hue-rotate(165deg) saturate(2) drop-shadow(0 .35em .18em #26487766)}
+.rank3 .plinth:after{filter:hue-rotate(-22deg) brightness(.88) drop-shadow(0 .35em .18em #7c3b1866)}
+.place .cupFace canvas{inset:-3% 0 0;width:100%;height:100%;filter:drop-shadow(0 .5em .4em #38044866)}
+.place .plinth{position:relative;width:100%;height:21.6em;border-radius:2em 2em 0 0;
+ background:linear-gradient(90deg,#b47743,#ffe8c4 8%,#fff2db 51%,#f9d8a4 92%,#bf8357);box-shadow:inset 0 1em 1em #fff}
+.plinth:before{content:"";position:absolute;top:1em;left:-2%;width:104%;height:2.7em;background:var(--metal);border-radius:4em;
+ box-shadow:inset 0 .6em .6em #fffc,0 .5em .3em var(--ink)}
+.rank1 .plinth{height:27.5em}
+.plinth strong{display:block;margin-top:.85em;color:var(--ink);font:670 5.7em/1.06 Fredoka;text-shadow:0 .06em white}
+.plinth b,.ribbonRank b{position:relative;display:inline-grid;place-items:center;aspect-ratio:1;width:1.54em;border-radius:50%;background:var(--metal);
+ color:var(--shine);font-weight:670;text-shadow:0 .07em var(--ink);-webkit-text-stroke:.095em var(--ink);paint-order:stroke fill;
+ box-shadow:inset 0 0 0 .07em var(--shine),inset 0 -.16em .2em var(--ink),0 .08em var(--ink),0 .1em .15em #4915395e}
+.plinth b{z-index:1;font-size:5.5em;margin-top:.03em;transform:translateY(-.12em)}
+.rank1 .plinth b{font-size:6.3em}
+#cupMeter{position:relative;display:flex;align-items:center;justify-content:center;z-index:1;
+ background:var(--berry);border:2px solid #fff3b0;border-radius:4.2em;box-shadow:var(--gold-rim)}
+#cupStages{position:absolute;bottom:100%;font:640 4.2em/1.26 Fredoka;padding:.1em 1em 0;white-space:nowrap;
+ color:#741444;background:linear-gradient(#ffed7e,#ffb60e);border-radius:.8em .8em 0 0;border:2px solid #ffd539;border-bottom:none;
+ box-shadow:0 -2px #ce6603,inset 0 2px #fffbba}
+#cupTrack{position:relative;width:70%;height:9.7em;border-radius:6em;background:#38036b;border:.8em solid #ffbe19;
+ box-shadow:inset 0 1em 2em #1b0234,0 .5em .4em #3a0634,0 -.22em #fff57c}
+#trackBadge{position:absolute;z-index:1;width:20em;top:50%;left:-11em;translate:0 -50%;filter:drop-shadow(0 2px 2px #310052)}
+#cupFill{height:100%;border-radius:inherit;background:linear-gradient(#c1ff34,#88f200 28%,#40b900 76%,#36ed00);box-shadow:inset 0 1px 3px #17810c}
+#cupCount{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:.15em;font:660 5.4em/1 Fredoka;text-shadow:0 .09em #34134c;
+ -webkit-text-stroke:.12em #2e0748;paint-order:stroke fill}
+#cupCount:before,.cupScore:before{content:"";background:url(art/cup-star.svg) center/contain no-repeat;width:1.14em;aspect-ratio:1}
+#cupClaim{position:absolute;right:1%;display:grid;justify-items:center;align-content:center;width:24%;height:100%;min-height:44px;font:650 4em/1.1 Fredoka}
+#cupClaim canvas{width:3.6em;height:3.6em;position:absolute;top:-19%}
+#cupClaim b{position:relative;margin-top:1.6em;padding:.1em .55em .17em;border-radius:.32em;color:white;background:linear-gradient(#ff4650,#ba0236);
+ box-shadow:0 2px #5f0534;text-shadow:0 .1em #800528}
+#cupClaim:enabled b{font-size:max(12px,.93em);white-space:nowrap;background:var(--confirm);box-shadow:var(--confirm-edge);text-shadow:0 .08em #095001}
+#cupClaim:disabled{cursor:default;filter:none}
+#cupReceipt{display:none;position:absolute;top:0;left:50%;translate:-50% -100%;border-radius:2em;background:#5c117f;border:2px solid #fff493;color:#ffea5b;white-space:nowrap;padding:.15em .8em;font:620 5em Fredoka}
+.earned #cupReceipt{display:block;animation:cupPaid 1.6s both}
+@keyframes cupPaid{0%,85%{opacity:1}100%{opacity:0}}
+#cupTable{min-height:0;min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;margin-top:3.9em;
+ background:linear-gradient(#aa31e7,#6717aa 18%,#471084);border-radius:4.2em;box-shadow:var(--gold-rim);
+ border:2px solid #fff3b0;container-type:inline-size;overflow:hidden}
+#cupLabel{display:grid;grid-template-columns:1fr 18.5% 20%;align-items:center;padding:1.6cqw 4cqw;color:white;
+ text-shadow:0 .09em #471356;font:610 max(12px,4.2cqw)/1.1 Fredoka}
+#cupLabel b{text-align:left;font:650 1.15em/1.18 Fredoka;color:#fff494}
+#cupFooter{font:530 max(12px,3.8cqw)/1.3 Fredoka;padding:1.3cqw 0;color:#ffecff}
+#ranks{list-style:none;margin:0;padding:0 2cqw 2.7cqw;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;
+ scrollbar-color:#bc83ed #320863;scrollbar-width:thin;scroll-padding-block:19cqw}
+#ranks li{display:grid;grid-template-columns:10% 16% 1fr 19% 20%;align-items:center;justify-items:center;padding:0 2cqw 0 1.3cqw;
+ height:16.7cqw;border-radius:3cqw;color:#15294c;background:var(--reward-paper);box-shadow:inset 0 .65cqw .6cqw white,0 .9cqw #be8d77,0 1.9cqw 1.2cqw #1a0339}
+#ranks li+li{margin-top:2.4cqw}
+#ranks li.playerRank{position:sticky;top:0;bottom:0;z-index:1;
+ background:linear-gradient(#d4ff76,#94eb42 18%,#5abf2c 89%,#70d13a);box-shadow:inset 0 .65cqw #ebffa0,0 .9cqw #257212,0 .8cqw 0 2.1cqw #330559,0 1.7cqw 2cqw #17062b9c,0 -.3cqw 1.5cqw #23065070}
+#ranks .cupFace{width:14cqw;height:14cqw}
+.cupName{justify-self:start;text-align:left;padding-left:1.8cqw;font:660 5.6cqw/1 Fredoka}
+.cupName small{display:block;font:560 .66em/1.15 Fredoka;white-space:nowrap;color:#8a4c58;margin-top:.14em}
+.playerRank .cupName small{color:#154e24}
+.cupScore{position:relative;display:flex;justify-content:center;align-items:center;gap:.15em;width:100%;font:650 5.35cqw/1.55 Fredoka;
+ border-radius:.6em;background:#a1583e36;box-shadow:inset 0 .12em .12em #4f14394d,0 .08em #fff9}
+.playerRank .cupScore{background:#35860977;box-shadow:inset 0 .13em .14em #15520070,0 .08em #c4ff79}
+.cupScore:before{width:1.48em;filter:drop-shadow(0 .04em .025em #70194d)}
+.ribbonRank{position:relative;font:650 5.6cqw/1 Fredoka}
+.ribbonRank:before{content:"";position:absolute;inset:50% 14% -25%;background:var(--metal);clip-path:polygon(0 0,100% 0,100% 100%,50% 73%,0 100%)}
+#ranks li:nth-child(n+4) .ribbonRank:before{display:none}
+#ranks li:nth-child(n+4) .ribbonRank b{background:none;box-shadow:none;color:#654a66;-webkit-text-stroke:0;text-shadow:0 .07em white}
+.rankPrize{position:relative;display:grid;justify-items:center;width:100%;font:650 3.95cqw/1 Fredoka}
+.rankPrize canvas{width:13.8cqw;height:13.8cqw;position:absolute;bottom:1.7cqw;filter:drop-shadow(0 .4cqw .26cqw #56144380)}
+.rankPrize b{position:relative;white-space:nowrap;color:#fff7b8;margin-top:2.2em;padding:.08em .35em .16em;border-radius:.45em;background:#7b2742;text-shadow:0 .07em #6c0c22}
+.rankPrize .loot2,#prizeArt .loot2{filter:grayscale(1) sepia(.7) hue-rotate(166deg) saturate(2.2) drop-shadow(0 1px 1px #163e65aa)}
+.rankPrize .loot3,#prizeArt .loot3{filter:hue-rotate(-22deg) saturate(1.25) drop-shadow(0 1px 1px #96360caa)}
+#cupPrize:not([hidden]),#cupRules:not([hidden]){position:absolute;inset:0;z-index:2;display:grid;place-items:safe center;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+#cupPrize:not([hidden]){padding:62px 5% 20px;background:#230442ad;backdrop-filter:blur(5px)}
+#cupPrize>div{width:min(100%,470px);color:#632357;font:540 clamp(16px,4.5cqw,21px)/1.25 Fredoka;border-radius:24px;padding:1em;border:3px solid #f5821c;box-shadow:var(--gold-rim)}
+#cupPrize h3{margin:0;color:#641595;font-size:1.5em}
+#leaderboard:has(#cupRules:not([hidden])) #cupStandings{visibility:hidden}
+#cupRules{padding:12px 4cqw 20px}
+#rulesLayout{display:grid;width:min(100%,500px);gap:.78em;font:540 clamp(15px,min(4.42cqw,2.24cqh),22px)/1.17 Fredoka}
+#rulesHero{display:grid;justify-items:center;position:relative;isolation:isolate}
+#rulesTitle{padding:.17em .4em;margin:.4em auto .55em;font-size:clamp(21px,min(7.3cqw,4.2cqh),39px);outline:none}
+#rulesHero .giftSun{top:66%;width:min(137%,69cqh);--morning:.52;--noon:.76}
+#rulesTrophy{width:min(60cqw,23cqh,242px);filter:drop-shadow(0 5px 3px #5e185c80)}
+#rulesSteps{display:grid;gap:.8em;position:relative}
+#rulesSteps article{display:grid;grid-template-columns:23% 1fr;gap:.62em;align-items:center;text-align:left;
+ padding:.66em .77em .7em .48em;border-radius:1.12em;border:2px solid #fff3a4;box-shadow:var(--gold-rim);
+ background:radial-gradient(ellipse at 12% 54%,#ac66ff,transparent 40%),linear-gradient(#9148f5,#53199e 78%,#6c26ba)}
+#rulesSteps article:nth-child(2){background:radial-gradient(ellipse at 12% 54%,#42ceff,transparent 40%),linear-gradient(#278bef,#1742a6 80%,#2566cb)}
+#rulesSteps article>:first-child{filter:drop-shadow(0 .15em .1em #300b60aa)}
+#rulesSteps i{aspect-ratio:1;background:url(art/cup-star.svg) center/85% no-repeat}
+#rulesSteps h3{margin:0 0 .1em;color:#ffef68;font:670 1.25em/1.15 Fredoka;text-shadow:0 .08em #78254a;
+ -webkit-text-stroke:.09em #591760;paint-order:stroke fill}
+#cupRules p{margin:0;font-weight:520;text-shadow:0 .09em #260858}
+#rulesEnd{position:relative;display:grid;justify-items:center;align-content:center;gap:.72em}
+#rulesEnd p{font-size:.88em;line-height:1.24;max-width:23em}
+#leaderboard #cupOkay{font-size:1.36em;border:2px solid #ffff9d;width:74%;min-height:46px}
+@container (height < 640px) and (aspect-ratio <= .88){
+ #cupRules{padding:6px 4cqw 13px}
+ #rulesLayout{gap:.65em;font-size:14px}
+ #rulesTrophy{width:16cqh}
+ #rulesSteps article{padding:.36em .54em;grid-template-columns:18% 1fr}
+ #rulesTitle{margin-bottom:.32em}
+}
+@container (aspect-ratio > .88){
+ #cupRules{padding:10px 3cqw 14px}
+ #rulesLayout{width:min(100%,960px);grid-template-columns:39% 58%;gap:.65em 3%;font-size:clamp(14px,min(2.2cqw,4.4cqh),21px)}
+ #rulesSteps{grid-column:2;grid-row:1/3;align-self:center}
+ #rulesHero{align-self:end}
+ #rulesTrophy{width:min(75%,40cqh)}
+ #rulesTitle{font-size:min(3.6cqw,33px);margin:.18em 0 .34em}
+ #rulesEnd{align-self:start}
+ #leaderboard:has(#cupRules:not([hidden])) #cupClose{left:6px;right:auto}
+}
+@container (aspect-ratio > 1.35) and (height < 410px){
+ #rulesSteps article{padding:.39em .62em;grid-template-columns:18% 1fr}
+ #rulesTitle{margin-left:1.65em}
+ #rulesSteps{gap:.66em}
+ #rulesLayout{gap:.32em 3%}
+ #rulesEnd{gap:.4em}
+}
+#cupCollect,#cupOkay{background:var(--confirm);box-shadow:var(--confirm-edge);font:640 1.24em Fredoka;color:white;text-shadow:0 2px #083a2b;border-radius:3em;width:80%}
+#cupPrize>div{background:radial-gradient(ellipse at 50% 42%,#fff7b8,#fff9ee 68%,#ffdc95);display:grid;justify-items:center;gap:.55em}
+#cupPrize strong{font-size:1.3em}
+#prizeArt canvas{display:block;width:min(47cqw,30cqh,220px);filter:drop-shadow(0 4px 3px #8e16563d)}
+#cupCollect{width:94%}
+@container (aspect-ratio > 1.35) and (height < 460px){
+ #cupPrize:not([hidden]){padding:12px 60px}
+ #cupPrize>div{width:min(100%,560px);grid-template-columns:32% 1fr;align-items:center;
+  font-size:clamp(15px,3.1cqw,20px);padding:.85em;gap:.55em}
+ #prizeArt{grid-column:1;grid-row:1/4;width:100%}
+ #prizeArt canvas{width:100%}
+ #cupPrize h3,#prizeResult,#cupCollect{grid-column:2}
+ #cupCollect{font-size:1.1em;width:100%;min-height:44px}
+}
+@container (aspect-ratio > .79){
+ #cupStandings{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:4em;grid-template-rows:1fr 16em;
+  width:100cqw;height:min(100cqh,123em);font-size:min(.48cqw,.94cqh);padding:3.3em}
+ #cupTable{grid-column:2;grid-row:1/3;margin:0}
+ #leaderboard #cupClose{right:3%;top:3%}
+ #cupInfo{left:2.2%;top:3%}
+ #cupTitle{font-size:7.7em}
+ #cupTimer{top:4em}
+ #cupLabel{padding-right:16cqw;grid-template-columns:1fr 21% 20%;min-height:54px}
+ #cupClaim:enabled b{margin-top:1.25em}
+}
+@container (aspect-ratio > 1.35){
+ #leaderboard #cupClose{right:53%;top:5px}
+ #cupInfo{top:5px}
+ #cupLabel{padding-right:4cqw;grid-template-columns:1fr 18.5% 20%;min-height:0}
+}
+@container (aspect-ratio > 2.45){
+ #cupStandings{grid-template-columns:55fr 45fr}
+ #leaderboard #cupClose{right:48%}
+}
+#leaderboard:has(#cupPrize:not([hidden]),#cupRules:not([hidden])) #cupClose{right:3%;top:12px}
+.playerRank .cupName bdi{font-size:.82em}
+@media (prefers-reduced-motion:no-preference){
+ body:not(.still) #leaderboard[open] .place{animation:cupRise .48s cubic-bezier(.18,.75,.28,1.15) both}
+ body:not(.still) #leaderboard[open] .rank1.place{animation-delay:.12s}
+ body:not(.still) #leaderboard[open] .rank2.place{animation-delay:.06s}
+ body:not(.still) #cupFill{transition:width .32s}
+}
+@keyframes cupRise{from{transform:translateY(95%)}to{transform:none}}

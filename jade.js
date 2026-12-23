@@ -9,7 +9,7 @@ let hudStyle=max(0,hudStyles.findIndex(s=>s.id===new URLSearchParams(location.se
 function jadeLayout(){
  const pads=[0,1,2].map(i=>wide?{x:W-41,y:81+i*112}:{x:119+i*76,y:H-49})
  return {pads,levelBtn:wide?{x:40,y:42}:{x:38,y:39},
-  pause:wide?{x:40,y:351}:{x:43,y:H-49},feverButton:wide?{x:40,y:282}:{x:347,y:H-50}}
+  pause:wide?{x:40,y:351}:{x:43,y:H-49},infoButton:wide?{x:40,y:282}:{x:347,y:H-50}}
 }
 // Read the shared material stops once. No layout or style reads during play.
 const pondColors=(()=>{
@@ -33,7 +33,7 @@ let barChoice=-2,barStyle=1,meters,panels,medal
 const gild=['#fff9bf','#ffde57','#e68913','#ffd955','#fff4ac']
 const champagne=[...pondColors.trim,'#f3be55','#fff3b6']
 function resetHud(){
- meters={score:0,arm:-1,lifts:[0,0,0],time:0,stars:[-1,-1,-1],playSince:Infinity,face:-1,pearls:0,changed:0}
+ meters={score:0,arm:-1,lifts:[0,0,0],time:0,stars:[-1,-1,-1],playSince:Infinity}
  drawPanels()
 }
 function trim(path,fill,width){
@@ -258,9 +258,8 @@ function drawPanels(){
  barStyle=barChoice===-2?hudStyles[hudStyle].accent:barChoice<0?worldBars[world]:barChoice
  const saved=c
  if(!medal)medal=makeMedal()
- if(!feverFaces.length)for(let i=0;i<4;i++)feverFaces.push(shooter3d.feverFace(i))
  panels=layer(W,H)
- const {levelBtn:b,pause}=layout
+ const {levelBtn:b,pause,infoButton:info}=layout
  if(wide){
   if(hudStyle===1){
    pondTile(40,119,70,76,23)
@@ -271,10 +270,13 @@ function drawPanels(){
   floatingHead()
   dockShelf()
  }
+ polishedButton(info.x,info.y,23,true)
+ label('i',info.x,info.y-2,35,ivory,'#094b90',3)
  polishedButton(pause.x,pause.y,23)
  label('pause',pause.x,pause.y,27,ivory,'#004c1d',2.3,'Material')
  for(const {x,y} of layout.pads)dockSeat(x,y)
  c=saved
+ paintEdge('playEdge',base,panels,1,pondBed)
 }
 // Build one high-resolution jewel from the bundled rounded star glyph.
 // Soft amber contact shadow and a narrow warm bevel at both display sizes.
@@ -405,50 +407,6 @@ function objective(){
   hudText(min(3,hunt)+'/3',hx+9,hy,15)
  }
 }
-// The resting frog, two wake-up poses and the crowned face use the same
-// original model as the shooter. Only the three pearls represent progress.
-const feverFaces=[]
-function feverGauge(){
- const {x,y}=layout.feverButton,hot=fever>0,count=hot?fever:charge
- const stage=hot?3:charge
- if(meters.face!==stage||meters.pearls!==count){
-  meters.changed=clock
-  meters.face=stage;meters.pearls=count
- }
- const button=meters.feverButton
- const key=stage*4+count
- if(meters.spoken!==key){
-  meters.spoken=key
-  const status=hot?count+' free '+(count===1?'shot':'shots'):count+' of 3 matches'
-  button.setAttribute('aria-label','Frog Fever, '+status+'. How it works')
- }
- const age=reduced?1:clock-meters.changed
- const hop=stage?sin(PI*clamp(age/.32)):0
- c.save();c.translate(x,y)
- if(wide)c.scale(.88,.88)
- if(hot)light(0,-2,34,'#ffb112',.58)
- c.save()
- c.translate(0,-3*hop)
- c.shadowColor='#00221fba';c.shadowBlur=5;c.shadowOffsetY=3
- c.drawImage(feverFaces[stage],-34,-42,68,68)
- c.restore()
- // Each pearl lights up on a match and goes dark when its shot is spent.
- for(let i=0;i<3;i++){
-  const X=(i-1)*14,Y=i===1?14:12,lit=i<count
-  const r=5.7+(lit&&i===count-1?hop:0)
-  circle(X,Y+1,r+.8,'#002825')
-  circle(X,Y,r,gradient(Y-r,2*r,lit?champagne:['#93e3d6','#165956','#69b493']))
-  circle(X,Y,r-1,gradient(Y-r,2*r,lit?['#ffffa1','#ffe01c','#ff9908']:['#00312d','#006258','#0d8873']))
-  if(lit){
-   circle(X-1.5,Y-2,1.45,'#fff')
-   if(hop>0&&i===count-1)glint(X,Y,6*hop)
-  }
- }
- c.restore()
- const Y=y+(wide?29:31)
- if(hudStyle===1)box(x-25,Y-9,50,18,9,'#06362cf0')
- hudText(hot?count+' free':'Fever',x,Y,14,hot?'#fff293':'#fff4bf',580)
-}
 function powerDock(){
  layout.pads.forEach(({x,y},i)=>{
   // Expand the glass and its lip around one center. The atlas includes a
@@ -457,20 +415,18 @@ function powerDock(){
   circle(x,y+.8,r+1.8,'#042e2cc9')
   circle(x,y,r+1.3,gradient(y-r,r*2,on?gild:champagne))
   c.save()
-  if(!powerCount(i)&&!fever)c.globalAlpha=.52
+  if(!powerCount(i))c.globalAlpha=.52
   energy.draw(c,i,x,y,r+1,clock,reduced?Number(on):lift,on&&!reduced?clock-meters.liftStart:-1)
   c.restore()
   circle(x,y,r+.35,on?'#fff8af':gradient(y-r,r*2,champagne),on?2.3:1.45)
   if(on&&!reduced)glint(x-r*.64,y-r*.81,4.8)
-  if(fever)return
   const X=x+r*.705,Y=y+r*.625
   circle(X,Y+1.3,11.7,'#021512a6')
   circle(X,Y,11,gradient(Y-11,22,champagne))
   circle(X,Y,9.35,gradient(Y-9,18,on?['#beff55','#60c919']:['#fffffe','#fff6c5']))
   c.font='650 15px Fredoka';c.textAlign='center';c.textBaseline='middle'
-  c.fillStyle='#073b32';c.fillText(fever||powerCount(i),X,Y)
+  c.fillStyle='#073b32';c.fillText(powerCount(i),X,Y)
  })
- feverGauge()
 }
 function hudMessage(){
  if(firstSteps.visible&&!wait&&!entry)return ''

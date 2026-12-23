@@ -1,0 +1,67 @@
+/* The picker fits the game surface only. It never extends onto the ad. */
+#boosters[open]{display:flex;overflow:auto;overscroll-behavior:contain;
+ box-sizing:border-box;padding:0;translate:-50% -50%;
+ background:radial-gradient(ellipse,#6139baad,#290d6099 55%,#12194ab8);backdrop-filter:blur(5px)}
+.boostPanel{margin:auto;position:relative;width:min(89cqw,53cqh,425px);min-width:min(88cqw,265px);
+ font-size:clamp(12px,min(4.55cqw,2.8cqh),20px);padding:3.1em .8em .85em;
+ color:#692457;background:var(--reward-paper);border:3px solid #ffda51;border-radius:1.9em;
+ box-shadow:inset 0 0 0 2px #fff9e5,0 0 0 3px #bf1983,0 0 0 5px #ff7cdd,0 6px 0 5px #99085b,0 15px 19px #23094c99;
+ transform:translateY(1.22em)}
+#boostTitle{position:absolute;top:-3.35em;left:-5%;width:110%;max-width:none;margin:0;padding:0;
+ background:url(art/rainbow-frame.png) center top/100% auto no-repeat;border:none;border-radius:0;box-shadow:none;font-size:inherit;
+ mask-image:linear-gradient(black 79%,transparent 100%)}
+#boosters #boostTitle{pointer-events:none}
+#boostBuy:empty{display:none}
+#boostCards button[aria-pressed=true]:after{content:'';position:absolute;top:.04em;left:.08em;width:.6em;height:.32em;
+ border:solid white;border-width:0 0 .18em .18em;transform:rotate(-45deg);z-index:2}
+#boostClose{top:-1.28em;right:-3%;font-size:1.65em;min-height:0;width:max(42px,1.55em)}
+#boostLevel{font-size:1.16em;letter-spacing:-.015em}
+#boostPurse{font-size:.92em;margin:.5em auto .8em}
+#boostCards{display:grid;grid-template-columns:repeat(3,1fr);gap:.44em}
+#boostCards button{position:relative;border-radius:.96em;padding:.22em .1em .39em;color:#fff;
+ font:630 1em/1 Fredoka;text-shadow:0 .09em #460553;background:radial-gradient(ellipse at 50% 32%,#f9a8ff,#9d37d6 58%,#620890);
+ border:2px solid #ffd955;box-shadow:inset 0 .12em .18em #fff9,0 .16em #9f4466,0 .29em .26em #95294a45}
+#boostCards button[aria-pressed=true]{background:radial-gradient(ellipse at 50% 32%,#baff94,#21bc6f 56%,#046759);
+ outline:3px solid #00ae6a;outline-offset:1px;box-shadow:inset 0 0 0 2px #fff9ac}
+#boostCards button[aria-pressed=true]:before{content:'';font:normal 1.15em Fredoka;display:grid;place-items:center;
+ position:absolute;left:-.28em;top:-.32em;border-radius:50%;width:1.28em;height:1.28em;color:white;background:#038751;
+ border:2px solid #fff997;z-index:1;text-shadow:0 2px #064b29}
+#boostCards button b{position:absolute;right:-.27em;top:-.35em;background:var(--glass-jade);border:2px solid #ffea8d;
+ min-width:1.55em;padding:.14em .15em;border-radius:3em}
+#boostCards canvas{width:90%;margin:auto;filter:drop-shadow(0 .15em .1em #28065280)}
+#boostEffect,#boostNotice{margin:.85em auto .5em;font:570 .96em/1.15 Fredoka;min-height:1.15em;text-wrap:balance}
+#boostNotice{color:#822d62;margin:.7em auto .55em;font-size:.9em}
+.shotPrices{display:flex;justify-content:center;align-items:center;gap:.6em;width:100%;min-height:max(44px,2.55em);font-weight:560}
+#shopPrices{font-size:5.2em}
+.shotPrices button,#boostPlay,#boostVideo{display:flex;align-items:center;justify-content:center;
+ border-radius:2em;border:2px solid #116215;color:#fff;min-height:max(44px,2.55em);
+ -webkit-text-stroke:.1em #144118;paint-order:stroke fill;text-shadow:0 .09em #174222;font-weight:650;
+ box-shadow:var(--confirm-edge);background:var(--confirm)}
+.shotPrices button{flex:1;gap:.15em;background:var(--soda);border-color:#0d5895;box-shadow:inset 0 .13em .14em #bfffff,0 .18em #1844a1;
+ -webkit-text-stroke-color:#103a89;text-shadow:0 .09em #123493}
+.shotPrices button[data-unit=gems]{background:linear-gradient(#ff96fc,#ce52f2 40%,#902dcf 62%,#781fbe);
+ border-color:#781196;box-shadow:inset 0 .13em .14em #ffd2fa,0 .18em #570986;
+ -webkit-text-stroke-color:#590377;text-shadow:0 .09em #590377}
+#boostVideo{width:100%;gap:.3em;font-size:.94em;margin:.83em 0 0;white-space:nowrap;min-height:max(44px,2.85em)}
+#boostVideo:enabled:before{content:'';width:2.05em;height:1.8em;background:url(art/reward-video.svg) center/contain no-repeat}
+#boostPlay{width:86%;font-size:1.32em;min-height:max(48px,2.2em);margin:auto}
+#boostVideo:disabled,.shotPrices button:disabled{cursor:default;color:#715775;background:#f0dfdb;
+ text-shadow:none;-webkit-text-stroke:0;box-shadow:0 .14em #bc988d;border-color:#d6b3a8}
+.shotPrices button canvas,#shopDetail .shotPrices canvas{width:1.6em;filter:none}
+#boosters button:focus-visible{outline:3px solid #0a66e1;outline-offset:2px}
+@container (min-aspect-ratio: 6/5){
+ .boostPanel{width:min(92cqw,830px);min-width:0;display:grid;grid-template-columns:1fr 1fr;align-items:center;
+ gap:1.3em;padding:.8em 1em;transform:none;font-size:clamp(12px,min(2.53cqw,5.4cqh),19px)}
+ #boostTitle{position:static;width:72%;margin:-1.6em auto 0}
+ #boostPurse{margin:.35em auto .55em}
+ #boostCards canvas{width:min(78%,18cqh)}
+ #boostEffect{margin-bottom:0}
+ #boostClose{top:-.38em;right:-.45em}
+ .boostActions{padding-inline-end:2.2em}
+ #boostVideo{font-size:.88em}
+}
+
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) #boostCards [aria-pressed=true] canvas{animation:boostPick .33s ease-out}
+}
+@keyframes boostPick{0%{scale:.93}55%{scale:1.1}100%{scale:1}}

@@ -109,7 +109,10 @@ const sphere=(()=>{
   const size=2*r
   g.drawImage(bodies[i],x-r,y-r,size,size)
   g.save();g.beginPath();g.arc(x,y,r*.972,0,tau);g.clip()
-  for(let k=0;k<9;k+=3){
+  if(finish?.interior){
+   g.translate(x,y);g.scale(r/100,r/100)
+   finish.interior(g,m)
+  }else for(let k=0;k<9;k+=3){
    const f=m[k+2]<0?-1:1,z=abs(m[k+2])
    if(z<.49)continue
    const a=(k+3)%9,b=(k+6)%9

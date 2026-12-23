@@ -1,0 +1,97 @@
+#playerProfile [hidden],#referDialog [hidden]{display:none}
+#profileScroll,#referScroll{min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;display:grid;place-items:safe center;padding:10px 4cqw 18px}
+#profileLayout{width:min(100%,456px);display:grid;justify-items:center;text-align:center;gap:clamp(12px,2.5cqh,24px);
+ font:600 clamp(16px,min(5cqw,2.55cqh),22px)/1.15 Fredoka,sans-serif}
+#profileTitle{font-size:clamp(22px,min(7.9cqw,4.6cqh),40px);margin:.48em 0 .35em;z-index:1;padding:.12em .42em}
+#profileNote{margin:0}
+#profileHero{position:relative;isolation:isolate;display:grid;justify-items:center;align-items:center;width:100%;gap:10px}
+#profileHero .giftSun{width:min(136%,73cqh);--morning:.5;--noon:.76;top:35%}
+#profileFace{width:min(52cqw,21cqh,226px);filter:drop-shadow(0 5px 3px #48114c96)}
+#profileStats{display:flex;align-items:center;justify-content:center;gap:.55em}
+#profileStats span{display:flex;align-items:center;gap:.2em;border:2px solid #ffd54b;border-radius:2em;padding:.2em .6em;
+ background:var(--berry);box-shadow:inset 0 2px 2px #fff8,0 2px #7e2c1e;text-shadow:0 2px #470754;white-space:nowrap}
+#profileStars:before{content:"";width:1.4em;aspect-ratio:1;background:url(art/cup-star.svg) center/contain no-repeat}
+#profileFrames,#copyPlayerId,#saveProfile,#profileLogin,#accountConfirm{border-radius:2em;min-height:44px;font-weight:650;background:var(--soda);
+ color:white;text-shadow:0 .09em #0e317e;box-shadow:var(--exit-edge);border:2px solid #fff3a8;padding:.2em .9em}
+#profileForm,#accountCard{display:grid;min-width:0;width:100%;position:relative;gap:.51em;padding:1em;
+ background:var(--reward-paper);color:#651856;border-radius:24px;box-shadow:var(--gold-rim);border:2px solid #fff5bf}
+#profileLabel,#profileIdentity{display:flex;align-items:center;justify-content:space-between;gap:4px;text-align:left}
+#nameCount,#profileNote{font-size:max(13px,.8em);color:#7a4667;font-weight:540}
+#playerName{width:100%;min-width:0;min-height:46px;padding:.24em .5em;border-radius:14px;background:white;
+ color:#441169;border:2px solid #ce8c58;box-shadow:inset 0 3px 5px #64084d26;font:600 1.17em/1.3 Fredoka,sans-serif}
+#profileForm :focus-visible{outline:3px solid #6325c5;outline-offset:2px}
+#playerName[aria-invalid=true]{border-color:#cd0e35}
+#profileForm:has([aria-invalid=true]) :is(#profileNote,#nameCount){color:#af133c}
+#portraitChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55em;margin:.25em 0}
+#portraitChoices button{position:relative;aspect-ratio:1;border-radius:50%;border:3px solid #ffe684;min-width:0;
+ background:radial-gradient(#adffff,#219ddd 64%,#1941a2);box-shadow:0 0 0 2px #c97323,0 4px 3px #81422580}
+#portraitChoices button[aria-pressed=true]{box-shadow:0 0 0 3px #25a218,0 5px 3px #00450066;background:radial-gradient(white,#83ef12,#31872a)}
+#portraitChoices button[aria-pressed=true]:after{content:"";position:absolute;right:-6%;bottom:-4%;width:32%;aspect-ratio:1;border-radius:50%;
+ background:linear-gradient(#98ff21,#0aa113);border:2px solid white;box-shadow:0 1px 3px #094807}
+#portraitChoices button[aria-pressed=true]:before{content:"";position:absolute;right:5%;bottom:11%;width:16%;height:8%;
+ border:solid white;border-width:0 0 3px 3px;rotate:-45deg;z-index:1}
+#profileIdentity{margin-top:.28em}
+#playerId{display:block;user-select:all;color:#522380;font:600 clamp(12px,3.65cqw,16px)/1.5 Fredoka,sans-serif;white-space:nowrap}
+#copyPlayerId{padding-inline:.6em;font-size:.89em}
+#saveProfile,#accountConfirm{background:var(--confirm);box-shadow:var(--confirm-edge);font-size:1.26em;text-shadow:0 2px #115815;min-height:48px}
+#profileActions{display:flex;gap:.46em;font-size:clamp(14px,4.3cqw,18px);justify-content:center;align-items:center}
+#profileActions button{padding-inline:.68em;white-space:nowrap}
+#profileLogin{display:flex;gap:.25em;align-items:center}
+#profileLogin canvas{width:1.6em}
+#profileLogin:not(.hasGift) canvas{display:none}
+#profileAccount{width:min(100%,430px);text-align:center;display:grid;justify-items:center;align-items:center;gap:.65em;font:580 clamp(15px,min(4.7cqw,2.45cqh),21px)/1.2 Fredoka}
+#accountTitle{margin:.38em auto .48em;font-size:clamp(21px,min(7cqw,4cqh),34px);padding:.15em .38em;z-index:1}
+#accountHero{position:relative;isolation:isolate;display:grid;justify-items:center;width:100%}
+#accountHero .giftSun{width:min(125%,67cqh);--morning:.55;--noon:.7}
+#accountChest{width:min(27cqh,56cqw,228px);filter:drop-shadow(0 5px 4px #46034666)}
+#accountCard h3{margin:0;font-size:1.32em}
+#accountOffer{background:var(--berry);color:#fffcd8;padding:.3em 1em;border-radius:2em;border:2px solid #ffca2e;text-shadow:0 2px #451057}
+#accountLoot{display:flex;justify-content:space-around;gap:4px}
+#accountLoot span{width:23%;font-size:1.12em}
+#accountNote{margin:0;font-weight:510;font-size:.96em}
+#accountBack{font-weight:620;color:#6a167c;background:none;box-shadow:none;border:none;text-shadow:none;min-height:44px}
+@container (height < 744px) and (aspect-ratio <= .88){
+ #profileLayout{gap:10px}
+ #profileHero{grid-template-columns:38% 1fr;gap:6px}
+ #profileFace{width:min(100%,16cqh)}
+ #profileActions{grid-column:1/3;font-size:14px}
+ #profileActions button{padding-inline:.52em}
+ #profileHero .giftSun{left:20%;top:30%;width:91%}
+ #profileStats{flex-direction:column;gap:5px;font-size:14px}
+ #profileForm{padding:.57em;gap:.24em}
+ #profileLayout{gap:8px}
+ #profileTitle{margin:.24em auto}
+ #accountCard{padding:.62em;gap:.38em}
+ #accountChest{width:15cqh}
+ #profileScroll{padding-block:7px 13px}
+ #portraitChoices{width:min(100%,264px);justify-self:center}
+}
+@container (aspect-ratio > .88){
+ #profileLayout{width:min(100%,895px);grid-template-columns:42% 55%;grid-template-rows:auto 1fr;gap:10px 3%}
+ #profileTitle{grid-column:1;align-self:end;font-size:clamp(21px,4.7cqw,36px)}
+ #profileHero{grid-column:1;grid-row:2;align-self:center}
+ #profileFace{width:min(80%,42cqh,270px)}
+ #profileForm{grid-column:2;grid-row:1/3;align-self:center;max-width:440px}
+ #profileClose{left:8px;right:auto}
+ #profileStats{font-size:clamp(13px,2.3cqw,19px)}
+ #playerId{font-size:clamp(12px,2cqw,16px)}
+ #profileActions{font-size:clamp(13px,1.92cqw,17px)}
+ #profileActions button{padding-inline:.45em}
+ #profileAccount{width:min(100%,880px);grid-template-columns:36% 61%;gap:.45em 3%;font-size:clamp(14px,2.3cqw,20px)}
+ #accountCard{grid-column:2;grid-row:1/3;gap:.4em;padding:.7em}
+ #accountHero{grid-column:1;grid-row:2;align-self:start}
+ #accountTitle{align-self:end;font-size:min(3.5cqw,29px)}
+ #accountChest{width:min(70%,42cqh)}
+}
+@container (aspect-ratio > .88) and (height < 460px){
+ #profileScroll,#referScroll{padding:7px 3cqw 13px}
+ #profileForm{gap:.23em;padding:.59em}
+ #profileHero{gap:6px}
+ #portraitChoices{width:min(100%,256px);justify-self:center}
+ #profileTitle{margin-block:.27em;font-size:min(4cqw,30px)}
+ #profileFace{width:min(67%,38cqh)}
+ #playerName,#saveProfile{min-height:44px}
+ #accountCard{gap:.24em;padding:.55em;font-size:14px}
+ #accountLoot span{max-width:56px}
+ #accountTitle{margin-left:1em}
+}

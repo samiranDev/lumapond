@@ -8,8 +8,20 @@ function createPondShop(wallet,daily,coin,gem){
   {name:'Rosie',kind:'butterfly',price:5},
   {name:'Splash',kind:'dragon',price:8}
  ]
- const catalog=powers.map((name,i)=>({name,price:[150,200,250][i],unit:'coins',id:i}))
+ const catalog=powers.map((name,i)=>({name,price:pondEconomy.boosters[i].coins,unit:'coins',id:i}))
   .concat(pals.map(p=>({...p,unit:'gems'})))
+ let category='items'
+ const tabs=[...$('shopTabs').children]
+ const offers=createPondOffers(wallet,text=>{
+  refresh();notify(text)
+  const active=tabs.find(b=>b.dataset.category===category)
+  active.focus({preventScroll:true})
+ })
+ for(const b of tabs)b.onclick=()=>{
+  if(!selected&&category===b.dataset.category)return
+  selected=null;category=b.dataset.category;message.textContent=''
+  refresh();restart()
+ }
  const cards=[],status=()=>wallet.balances.shop
  const owned=item=>!!item.kind&&status()?.owned.includes(item.name)
  const wearing=item=>owned(item)&&status().active===item.name
@@ -49,7 +61,7 @@ function createPondShop(wallet,daily,coin,gem){
   }
  }
  function animate(now){
-  if(!sheet.open||document.hidden)return
+  if(!sheet.open||document.hidden||category!=='items')return
   if(!reduced)raf=requestAnimationFrame(animate)
   const frame=reduced?0:floor(now*.03)
   if(lastFrame===frame)return
@@ -87,7 +99,7 @@ function createPondShop(wallet,daily,coin,gem){
  function offer(item){
   if(wearing(item))return 'Put away'
   if(owned(item))return 'Equip'
-  if(wallet.balances[item.unit]<item.price)return 'Spin & Earn'
+  if(wallet.balances[item.unit]<item.price)return 'Gem packs'
   return 'Buy for '+amount(item.price,item.unit)
  }
  function refresh(){
@@ -99,9 +111,17 @@ function createPondShop(wallet,daily,coin,gem){
    $(id).style.fontSize=n>999999?'.68em':n>9999?'.85em':''
    $(id).parentElement.setAttribute('aria-label',amount(n,key))
   }
+  const hasBundle=!!pondEconomy.calendar()
+  if(!hasBundle&&category==='bundles')category='items'
+  for(const b of tabs){
+   b.hidden=b.dataset.category==='bundles'&&!hasBundle
+   b.setAttribute('aria-pressed',b.dataset.category===category)
+  }
+  $('shopOffers').hidden=category==='items'
+  if(category!=='items')offers.render(category)
   gift.disabled=!readyGift()
   gift.querySelector('strong').textContent=gift.disabled?'Claimed':'Claim'
-  goods.hidden=!!selected;detail.hidden=!selected
+  goods.hidden=!!selected||category!=='items';detail.hidden=!selected
   catalog.forEach((item,i)=>{
    const card=cards[i],label=wearing(item)?'Equipped':owned(item)?'Owned':''
    card.querySelector('strong').textContent=label||item.price
@@ -113,9 +133,19 @@ function createPondShop(wallet,daily,coin,gem){
   const item=selected,need=item.price-wallet.balances[item.unit]
   $('shopItem').textContent=item.name+(item.kind?'':' shot')
   $('shopAbout').textContent=item.kind?'A baby '+item.kind+' to keep Luma company on Home. Yours to keep.':intro[item.id]+'. Adds one spare shot.'
-  $('shopStatus').textContent=owned(item)?(wearing(item)?'With Luma on Home':'In your collection'):
-   need>0?amount(item.price,item.unit)+' · Need '+need+' more':item.kind?'Equips on Home':'Spare shots saved: '+daily.reserve(item.id)
-  confirm.textContent=action=offer(item)
+  confirm.hidden=!item.kind
+  $('shopPrices').hidden=!!item.kind
+  if(!item.kind){
+   $('shopStatus').textContent='In stock · '+daily.reserve(item.id)
+   shotPrices($('shopPrices'),item.id,wallet,daily,ok=>{
+    if(ok){audio('win',1.12);back();notify('+1 '+item.name+' saved')}
+    else{refresh();notify('Check your balance')}
+   })
+  }else{
+   $('shopStatus').textContent=owned(item)?(wearing(item)?'With Luma on Home':'In your collection'):
+    need>0?amount(item.price,item.unit)+' · Need '+need+' more':'Equips on Home'
+   confirm.textContent=action=offer(item)
+  }
  }
  function back(){
   const previous=selected
@@ -126,44 +156,44 @@ function createPondShop(wallet,daily,coin,gem){
   const ok=wallet.updateDaily(s=>{
    const shop=s.shop??=newShop(),stamp=daily.today()
    if(stamp<=shop.last)return false
-   shop.last=stamp;s.coins+=150;s.gems++
+   shop.last=stamp;s.coins+=150
    return true
   })
   refresh()
-  if(ok){audio('win',1.1);notify('+150 coins and 1 gem')}
+  if(ok){audio('win',1.1);notify('+150 coins')}
  }
  confirm.onclick=()=>{
   const item=selected
-  if(!item)return
+  if(!item?.kind)return
   wallet.reload()
   // A wallet change in another tab must never turn an equip into a purchase.
   if(action!==offer(item)){refresh();return}
-  if(action==='Spin & Earn'){close();wallet.open();return}
+  if(action==='Gem packs'){tabs.find(b=>b.dataset.category==='gems').click();return}
   const ok=wallet.updateDaily(s=>{
    if(action!==offer(item))return false
    const shop=s.shop??=newShop()
    if(!owned(item)){
     if(s[item.unit]<item.price)return false
     s[item.unit]-=item.price
-    if(item.kind)shop.owned.push(item.name)
-    else (s.daily??=daily.defaults()).bonus[item.id]++
+    shop.owned.push(item.name)
    }
    if(item.kind)shop.active=wearing(item)?null:item.name
    return true
   })
   if(!ok){refresh();return}
   back();audio('win',1.12)
-  notify(item.kind?item.name+(wearing(item)?' joined Luma!':' put away'):'+1 '+item.name+' shot saved')
+  notify(item.name+(wearing(item)?' joined Luma!':' put away'))
  }
  function fit(){
   const r=$('pondHome').getBoundingClientRect()
   Object.assign(sheet.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})
  }
- function open(){
+ function open(initial='items'){
   if(sheet.open)return
-  wallet.reload();selected=null;message.textContent=''
+  category=initial;wallet.reload();selected=null;message.textContent=''
   fit();sheet.showModal()
   sheet.querySelectorAll('[data-money]').forEach(money)
+  $('shopTabs').querySelector('i').replaceChildren(pondMap.pass.icon({kind:'chest'},false))
   refresh();restart();$('shopClose').focus()
   if(!wallet.persistent)notify('Saving unavailable')
  }
@@ -171,6 +201,7 @@ function createPondShop(wallet,daily,coin,gem){
   cancelAnimationFrame(raf);clearTimeout(timer)
   sheet.close();pondMap.animate(0,true)
  }
+ window.addEventListener('pond-calendar',()=>{refresh();if(sheet.open)restart()})
  $('shopClose').onclick=close
  $('shopBack').onclick=back
  sheet.oncancel=e=>{e.preventDefault();selected?back():close()}

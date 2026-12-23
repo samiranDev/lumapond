@@ -507,31 +507,6 @@ function createPondModel(D,royal=false){
   }
   return tile
  }
- // A small Luma peers over the three Fever pearls. Render once per
- // expression and copy the shared scratch tile before normal play starts.
- function feverFace(stage){
-  lastPose=''
-  depth.fill(-1000);rgba.fill(0)
-  const awake=stage===3,skin=awake?0xffbd17:lime
-  blink=[1.04,.46,0,0][stage]
-  gaze=[0,-.6,.42,0][stage];down=stage===2?1:.3
-  grin=[4,8,14,27][stage];pout=0
-  const head=model(gaze*.11,0,[.07,-.14,.08,0][stage],0,[6,1,-6,-9][stage],0)
-  ball(head,0,5,0,83,49,55,skin,1,0,1)
-  for(const s of [-1,1]){
-   ball(head,s*42,-23,20,36,36,37,skin,1,10)
-   ball(head,s*42,-23,38,26,26,26,0xffba19,2,0,2)
-   ball(head,s*59,4,37,10,6,4,awake?0xff6945:0xff9261)
-   for(let digit=-1;digit<=1;digit++){
-    ball(world,s*(65+digit*11),47+digit*3,53,7.5,10,9,skin,1,3)
-   }
-  }
-  if(awake)tiara(model(.08,0,-.12,0,-64,5))
-  shade()
-  const copy=document.createElement('canvas')
-  copy.width=w;copy.height=h;copy.getContext('2d').drawImage(tile,0,0)
-  return copy
- }
  // Wheel host. Solve each elbow between the shoulder and a rim contact
  // supplied in the wheel's coordinates so the palms stay on the moving grip.
  let gripLayer,gripPixels
@@ -581,7 +556,7 @@ function createPondModel(D,royal=false){
   drawPose(primitives,kind,t);shade()
   return tile
  }
- return {draw,shooter,feverFace,wheelPose,companion}
+ return {draw,shooter,wheelPose,companion}
 }
 const luma3d=createPondModel(2),shooter3d=createPondModel(1)
 
